@@ -380,14 +380,49 @@ export const Cover11: React.FC = () => (
   </CoverFrame>
 );
 
+/* ===================== EP12: Perundungan (Si Halus Luka Sunyi) ===================== */
+/** Tas sekolah generik (tanpa logo) tergeletak di lantai */
+const SchoolBag: React.FC = () => (
+  <svg width={230} height={250} viewBox="0 0 230 250" style={{ overflow: "visible" }}>
+    <path d="M70 46 Q70 6 115 6 Q160 6 160 46" fill="none" stroke={C.ink} strokeWidth={18} strokeLinecap="round" />
+    <path d="M70 46 Q70 6 115 6 Q160 6 160 46" fill="none" stroke="#C0563F" strokeWidth={8} strokeLinecap="round" />
+    <rect x={22} y={40} width={186} height={200} rx={48} fill="#E06A4E" stroke={C.ink} strokeWidth={OUTLINE} />
+    <path d="M22 104 Q115 132 208 104" fill="none" stroke={C.ink} strokeWidth={6} />
+    <rect x={56} y={142} width={118} height={74} rx={22} fill="#F0906F" stroke={C.ink} strokeWidth={6} />
+    <rect x={104} y={136} width={22} height={20} rx={5} fill="#FFE14D" stroke={C.ink} strokeWidth={5} />
+  </svg>
+);
+
+/** Hati kecil (SVG, bukan emoji) */
+const HeartDoodle: React.FC<{ size: number; color?: string; rot?: number }> = ({ size, color = "#FF6F91", rot = 0 }) => (
+  <svg width={size} height={size} viewBox="-30 -30 60 60" style={{ overflow: "visible", rotate: `${rot}deg` }}>
+    <path d="M0 22 C-40 -4 -24 -38 0 -14 C24 -38 40 -4 0 22 Z" fill={color} stroke={C.ink} strokeWidth={5} strokeLinejoin="round" />
+    <path d="M-16 -14 Q-12 -22 -4 -20" fill="none" stroke="rgba(255,255,255,0.75)" strokeWidth={4} strokeLinecap="round" />
+  </svg>
+);
+
 export const Cover12: React.FC = () => (
-  <CoverFrame ep={12} accent="#2FA7B8" tint="#BFDCCB" line1="LANTAI KAMAR MANDI" line2="BASAH?" sub="orang tua kita taruhannya 🛁">
-    <ScanLine y={1450} />
-    <div style={{ position: "absolute", left: 80, top: 1010 }}>
-      <Worker size={640} expr="shocked" pose="shrug" shirt="#7A9E7E" pants="#3B3B4F" hair="#D9D9E0" seed={7} />
+  <CoverFrame ep={12} accent="#5E8BE8" tint="#F1CDBF" line1="ANAK NGGAK MAU" line2="SEKOLAH?" sub="bisa jadi ini tandanya, dengerin dulu" subSize={subFit("bisa jadi ini tandanya, dengerin dulu")}>
+    <div style={{ position: "absolute", left: 20, top: 1440, rotate: "-8deg", scale: "0.85" }}>
+      <SchoolBag />
     </div>
-    <div style={{ position: "absolute", left: 640, top: 1000, rotate: "-6deg" }}>
-      <SiHalus size={360} variant="slip" mood="grin" />
+    <ScanLine y={1450} />
+    {/* anak berseragam generik (kemeja putih, celana biru tua, tanpa logo) duduk memeluk lutut */}
+    <div style={{ position: "absolute", left: 200, top: 1092 }}>
+      <Worker size={560} expr="sad" pose="hugKnees" shirt="#FFFFFF" pants="#2F3F6E" seed={14} />
+    </div>
+    {/* orang dewasa menaruh tangan di bahunya: ditemani, aman */}
+    <div style={{ position: "absolute", left: 428, top: 960 }}>
+      <Worker size={680} expr="normal" pose="comfort" shirt="#F2A65A" pants="#4A3B5C" hijab="#8C6BB1" seed={15} flip />
+    </div>
+    <div style={{ position: "absolute", left: 412, top: 1104 }}>
+      <HeartDoodle size={60} rot={10} />
+    </div>
+    <div style={{ position: "absolute", left: 336, top: 1136 }}>
+      <HeartDoodle size={40} color="#FF9BB3" rot={-14} />
+    </div>
+    <div style={{ position: "absolute", left: 70, top: 1000, rotate: "-6deg" }}>
+      <SiHalus size={250} variant="sunyi" mood="sad" />
     </div>
   </CoverFrame>
 );
@@ -681,6 +716,19 @@ export const Cover18: React.FC = () => (
     </div>
     <div style={{ position: "absolute", left: 780, top: 1010, rotate: "8deg" }}>
       <SiHalus size={280} variant="powerbank" mood="busted" />
+    </div>
+  </CoverFrame>
+);
+
+/** Cover lantai licin (dulu EP12), disimpan untuk dipakai ulang sebagai EP19. Isi sama persis, tag EP tetap ditulis 12 sampai dipakai. */
+export const Cover19: React.FC = () => (
+  <CoverFrame ep={12} accent="#2FA7B8" tint="#BFDCCB" line1="LANTAI KAMAR MANDI" line2="BASAH?" sub="orang tua kita taruhannya 🛁">
+    <ScanLine y={1450} />
+    <div style={{ position: "absolute", left: 80, top: 1010 }}>
+      <Worker size={640} expr="shocked" pose="shrug" shirt="#7A9E7E" pants="#3B3B4F" hair="#D9D9E0" seed={7} />
+    </div>
+    <div style={{ position: "absolute", left: 640, top: 1000, rotate: "-6deg" }}>
+      <SiHalus size={360} variant="slip" mood="grin" />
     </div>
   </CoverFrame>
 );

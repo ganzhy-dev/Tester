@@ -5,13 +5,13 @@ import { AbsoluteFill, Sequence, interpolate, spring, staticFile, useCurrentFram
 import { BODY, C, HEAD, clamp } from "./brand";
 import { HalusVariant, SiHalus } from "./Characters";
 import { Backdrop, Captions, HandleTag, Scanner, Word, flashAt } from "./Kit";
-import { Cover1, Cover10, Cover11, Cover12, Cover13, Cover14, Cover15, Cover16, Cover17, Cover18, Cover2, Cover3, Cover4, Cover5, Cover6, Cover7, Cover8, Cover9 } from "./Covers";
+import { Cover1, Cover10, Cover11, Cover12, Cover13, Cover14, Cover15, Cover16, Cover17, Cover18, Cover19, Cover2, Cover3, Cover4, Cover5, Cover6, Cover7, Cover8, Cover9 } from "./Covers";
 import { HOOKCTA } from "./ep/hookcta";
 import { INSERTS } from "./ep/inserts";
 import { InsertCard, InsertData } from "./Insert";
 
 // lazy (hindari impor melingkar Covers -> Ep2 -> Episode)
-const getCover = (ep: number): React.FC => [Cover1, Cover2, Cover3, Cover4, Cover5, Cover6, Cover7, Cover8, Cover9, Cover10, Cover11, Cover12, Cover13, Cover14, Cover15, Cover16, Cover17, Cover18][ep - 1];
+const getCover = (ep: number): React.FC => [Cover1, Cover2, Cover3, Cover4, Cover5, Cover6, Cover7, Cover8, Cover9, Cover10, Cover11, Cover12, Cover13, Cover14, Cover15, Cover16, Cover17, Cover18, Cover19][ep - 1];
 const easeIn = (x: number) => x * x * x;
 
 /** Label kecil di atas caption hook (mis. episode yang dibuka dengan kasus viral) */
