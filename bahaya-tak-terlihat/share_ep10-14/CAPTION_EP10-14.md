@@ -38,19 +38,27 @@ Komentar pin: `hari ini aku yang cuci piring sama jemur baju. kalian ambil kerja
 
 ---
 
-## EP12 — Lantai Kamar Mandi Basah? (orang tua terpeleset)
-Video: `video/EP12_LantaiLicin_1080p60.mp4` · Cover: `Cover_EP12.jpg`
+## EP12 — Anak Nggak Mau Sekolah? (perundungan)
+Video: `video/EP12_Perundungan_1080p60.mp4` · Cover: `Cover_EP12.jpg`
+(Materi lantai licin pindah ke EP19. Captionnya ada di bagian paling bawah.)
 
 ```
-Satu langkah di lantai kamar mandi yang licin bisa ngubah hidup orang tua kita 🛁
+Anak tiba-tiba nggak mau sekolah? Jangan buru-buru dimarahin. Dengerin dulu 🤍
 
-Kabar baiknya, pencegahannya sederhana: keset anti-slip, pegangan di dinding, lampu yang terang, dan sandal kamar mandi yang nggak licin. WHO mencatat jatuh adalah penyebab kematian karena cedera tak disengaja nomor dua di dunia, paling banyak pada usia 60 tahun ke atas. Kabar baiknya, kebanyakan jatuh bisa dicegah.
+Perundungan sering nggak kelihatan, tapi tandanya bisa kita kenali: murung, gampang kaget, pola tidur dan makan berubah, barang sering hilang, atau sering minta uang. Cerita ke orang dewasa itu minta tolong, bukan ngadu. Kalau lihat teman dirundung, jangan ikut nonton atau ngerekam. Panggil orang dewasa dan temani dia.
 
-Kirim video ini ke saudara yang tinggal bareng orang tua. Di rumahmu, kamar mandinya udah ada pegangan belum? 👇
+Butuh bantuan?
+📞 SAPA 129 / WA 08111-129-129
+📞 Healing119: 119 ext. 8 (gratis, 24 jam)
+🚓 Polisi 110 kalau ada bahaya
 
-#lansia #orangtua #kamarmandi #antislip #keselamatanrumah #k3 #bahayataktelihat #fyp
+Simpan dan kirim ke grup orang tua atau grup kelas. Tulis "aku dengerin" di komen, biar yang lagi berjuang tahu dia nggak sendirian.
+
+#perundungan #stopbullying #kesehatanmental #parenting #remaja #sekolah #bahayataktelihat #fyp
 ```
-Komentar pin: `aku baru pasang keset anti-slip buat ibu minggu ini 🙏 kalian udah?`
+Komentar pin: `aku dengerin 🤍 kalau kamu lagi ngalamin, cerita ke satu orang dewasa yang kamu percaya ya. Itu bukan salahmu.`
+
+Catatan etika: jangan balas komentar yang menyebut nama, sekolah, atau foto anak terkait kasus mana pun. Sembunyikan atau hapus komentar seperti itu.
 
 ---
 
@@ -88,3 +96,16 @@ Komentar pin: `botol aman ✅ nemu satu botol isi minyak tanah di garasi, langsu
 
 ## Jadwal posting yang disarankan
 Satu video per hari, pukul 19.00–21.00 WIB. Balas komentar di satu jam pertama setelah tayang.
+
+---
+
+## EP19 — Lantai Kamar Mandi Basah? (orang tua terpeleset), dipindah dari EP12
+```
+Satu langkah di lantai kamar mandi yang licin bisa ngubah hidup orang tua kita 🛁
+
+Kabar baiknya, pencegahannya sederhana: keset anti-slip, pegangan di dinding, lampu yang terang, dan sandal kamar mandi yang nggak licin. WHO mencatat jatuh adalah penyebab kematian karena cedera tak disengaja nomor dua di dunia, paling banyak pada usia 60 tahun ke atas. Kabar baiknya, kebanyakan jatuh bisa dicegah.
+
+Kirim video ini ke saudara yang tinggal bareng orang tua. Di rumahmu, kamar mandinya udah ada pegangan belum? 👇
+
+#lansia #orangtua #kamarmandi #antislip #keselamatanrumah #k3 #bahayataktelihat #fyp
+```
