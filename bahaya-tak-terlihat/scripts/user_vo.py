@@ -100,7 +100,8 @@ for line in open(f"data/scripts/ep{ep}.txt", encoding="utf-8"):
 hyp_norm = [norm(h["w"]) for h in hyp]
 
 
-POS = [0]  # indeks kata ASR setelah kalimat sebelumnya
+POS = [0]
+SNAPLOG = []  # indeks kata ASR setelah kalimat sebelumnya
 
 
 def locate(sent):
@@ -112,7 +113,7 @@ def locate(sent):
     lo = POS[0]
     hi = min(len(hyp), lo + 3 * n + 25)
     for i in range(lo, hi):
-        for L in (n - 2, n - 1, n, n + 1, n + 2):
+        for L in range(max(1, n - 6), n + 3):  # angka ("2021") = 1 kata ASR tapi banyak kata naskah
             if L <= 0 or i + L > len(hyp):
                 continue
             r = difflib.SequenceMatcher(None, " ".join(target), " ".join(hyp_norm[i:i + L])).ratio()
@@ -122,12 +123,54 @@ def locate(sent):
     top = max(b[0] for b in best)
     good = [b for b in best if b[0] >= (max(0.6, top - 0.08) if top >= 0.6 else top - 0.08)]
     if top >= 0.8:
-        r, i, L = max(good, key=lambda b: (b[1], b[0]))  # retake: take terakhir yang cukup mirip
+        # pilih span paling mirip (bukan indeks terbesar: itu memotong kata pertama kalimat);
+        # retake = take yang benar-benar lebih belakang (>= 60% panjang kalimat), ambil yang terakhir
+        r, i, L = max(good, key=lambda b: (b[0], -b[1]))
+        while True:
+            later = [b for b in good if b[1] >= i + max(3, int(0.6 * n))]
+            if not later:
+                break
+            r, i, L = max(later, key=lambda b: (b[0], -b[1]))
     else:  # kecocokan rendah: jangan loncat jauh, cari di dekat posisi sekarang saja
         near = [b for b in best if b[1] <= lo + 6] or best
         r, i, L = max(near, key=lambda b: (b[0], -b[1]))
     POS[0] = i + L
-    return hyp[i]["s"], hyp[i + L - 1]["e"], r
+    s0, e0 = hyp[i]["s"], hyp[i + L - 1]["e"]
+    prev_e = hyp[i - 1]["e"] if i > 0 else 0.0
+    next_s = hyp[i + L]["s"] if i + L < len(hyp) else len(x) / SR
+    a, b = snap_start(s0, prev_e), snap_end(e0, next_s)
+    SNAPLOG.append((round(s0 - a, 2), round(b - e0, 2)))
+    if os.environ.get("DEBUG_SPAN"):
+        print(f"SPAN {r:.2f} | {sent[:40]!r} -> {' '.join(h['w'] for h in hyp[i:i + L])[:60]!r}")
+    return a, b, r
+
+
+# Whisper sering memberi akhir kata terlalu cepat -> ujung kata kepotong ("ngadet").
+# Titik potong digeser ke bagian yang benar-benar hening (energi 10 ms < SIL dB).
+FR = int(0.01 * SR)
+ENV = 20 * np.log10(np.sqrt(np.convolve(x ** 2, np.ones(FR) / FR, "same")[::FR]) + 1e-9)
+SIL = -38.0
+
+
+def quiet(t, n):
+    k = int(t * 100)
+    return k >= 0 and k + n <= len(ENV) and (ENV[k:k + n] < SIL).all()
+
+
+def snap_end(e, next_s):
+    lim = max(e + 0.05, min(e + 0.9, next_s - 0.03))
+    t = e
+    while t < lim and not quiet(t, 12):
+        t += 0.01
+    return min(t + 0.06, max(lim, e + 0.06))
+
+
+def snap_start(s, prev_e):
+    lim = min(s - 0.02, max(s - 0.45, prev_e + 0.03))
+    t = s
+    while t > lim and not quiet(t - 0.04, 4):
+        t -= 0.01
+    return max(0.0, t - 0.03)
 
 
 # 3) rakit
@@ -146,7 +189,7 @@ for sec in sections:
             s, e, r = loc
             if r < 0.7:
                 low.append(f"{sent} (cocok {r:.2f})")
-            seg = x[int(max(0, s - 0.06) * SR):int((e + 0.12) * SR)].copy()
+            seg = x[int(max(0, s) * SR):int(e * SR)].copy()
             f = int(0.008 * SR)
             seg[:f] *= np.linspace(0, 1, f); seg[-f:] *= np.linspace(1, 0, f)
             dur = len(seg) / SR
@@ -203,6 +246,7 @@ try:
 except FileNotFoundError:
     print("tidak ada data/epN_words_old.json -> tanpa warp")
 
+print(f"snap: rata-rata ujung +{np.mean([b for a, b in SNAPLOG]):.2f}s, maks +{max(b for a, b in SNAPLOG):.2f}s, awal -{np.mean([a for a, b in SNAPLOG]):.2f}s")
 print(f"ep{ep}: hook {hd:.2f}s | isi {main_end:.2f}s | cta {cd:.2f}s | total video {total:.2f}s")
 if low:
     print("PERLU DICEK (kalimat tidak ketemu / kurang mirip):")
