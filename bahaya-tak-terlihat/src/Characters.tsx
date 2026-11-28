@@ -6,8 +6,9 @@ import { C, OUTLINE } from "./brand";
  * Tokoh utama: pekerja biasa yang sering apes. Desain orisinal:
  * kepala bulat besar, mata oval, pipi merah, garis tepi tebal.
  */
-export type Expr = "normal" | "sleepy" | "shocked" | "happy" | "dizzy" | "pain" | "smirk";
-export type Pose = "idle" | "wave" | "point" | "coverEars" | "holdTool" | "shrug";
+export type Expr = "normal" | "sleepy" | "shocked" | "happy" | "dizzy" | "pain" | "smirk" | "sad";
+/** hugKnees = duduk memeluk lutut (kepala menunduk); comfort = tangan depan menjangkau ke bawah-depan (menepuk bahu) */
+export type Pose = "idle" | "wave" | "point" | "coverEars" | "holdTool" | "shrug" | "hugKnees" | "comfort";
 
 export const Worker: React.FC<{
   size?: number;
@@ -62,7 +63,10 @@ export const Worker: React.FC<{
     coverEars: ["M105 345 Q35 290 66 214", "M295 345 Q365 290 334 214", [66, 214], [334, 214]],
     holdTool: ["M105 345 Q118 430 172 452", "M295 345 Q282 430 228 452", [172, 452], [228, 452]],
     shrug: ["M105 345 Q40 360 52 298", "M295 345 Q360 360 348 298", [52, 298], [348, 298]],
+    hugKnees: ["M105 352 Q62 452 182 452", "M295 352 Q338 452 218 452", [182, 452], [218, 452]],
+    comfort: ["M105 345 Q62 420 82 482", "M295 345 Q372 338 412 404", [82, 482], [412, 404]],
   };
+  const seated = pose === "hugKnees";
   const [aL, aR, hL, hR] = arms[pose];
 
   const eye = (cx: number, side: number) => {
@@ -83,6 +87,18 @@ export const Worker: React.FC<{
         );
       case "pain":
         return <path key={cx} d={`M${cx - 22 * side} ${cy - 18} L${cx + 18 * side} ${cy} L${cx - 22 * side} ${cy + 18}`} fill="none" {...s} />;
+      case "sad":
+        // mata menunduk (kelopak turun sedikit) + alis miring naik di tengah
+        return (
+          <g key={cx}>
+            <ellipse cx={cx} cy={cy} rx={30} ry={34} fill={C.white} {...s} />
+            <circle cx={cx - 4 * side} cy={cy + 14} r={13} fill={C.ink} />
+            <circle cx={cx - 4 * side + 5} cy={cy + 9} r={4} fill={C.white} />
+            <path d={`M${cx - 34} ${cy - 8} A34 38 0 0 1 ${cx + 34} ${cy - 8} L${cx + 34} ${cy - 40} L${cx - 34} ${cy - 40} Z`} fill={skin} stroke="none" />
+            <line x1={cx - 30} x2={cx + 30} y1={cy - 8} y2={cy - 8} {...s} />
+            <path d={`M${cx + 34 * side} ${cy - 30} L${cx - 24 * side} ${cy - 46}`} fill="none" {...s} strokeWidth={7} />
+          </g>
+        );
       default: {
         const big = expr === "shocked";
         const rx = big ? 36 : 30;
@@ -129,10 +145,45 @@ export const Worker: React.FC<{
         return <path d={`M160 ${y + 8} q10 -12 20 0 t20 0 t20 0 t20 0`} fill="none" {...s} />;
       case "smirk":
         return <path d={`M170 ${y + 4} Q215 ${y + 22} 240 ${y - 8}`} fill="none" {...s} />;
+      case "sad":
+        return <path d={`M178 ${y + 14} Q200 ${y - 2} 222 ${y + 14}`} fill="none" {...s} />;
       default:
         return <path d={`M170 ${y} Q200 ${y + 24} 230 ${y}`} fill="none" {...s} />;
     }
   };
+
+  const headEl = (
+    <g transform={seated ? "translate(0 52) rotate(-5 200 330)" : undefined}>
+        {/* kepala */}
+        {hijab && <path d="M48 200 Q42 36 200 30 Q358 36 352 200 Q358 334 292 366 L108 366 Q42 334 48 200 Z" fill={hijab} {...s} />}
+        {!hijab && <circle cx={65} cy={205} r={26} fill={skin} {...s} />}
+        {!hijab && <circle cx={335} cy={205} r={26} fill={skin} {...s} />}
+        {earplug && (
+          <>
+            <circle cx={65} cy={205} r={13} fill={C.orange} {...s} strokeWidth={4} />
+            <circle cx={335} cy={205} r={13} fill={C.orange} {...s} strokeWidth={4} />
+          </>
+        )}
+        {hijab ? <ellipse cx={200} cy={206} rx={116} ry={128} fill={skin} {...s} /> : <circle cx={200} cy={190} r={138} fill={skin} {...s} />}
+        {hijab && !helmet && <path d="M82 178 Q86 72 200 66 Q314 72 318 178 Q292 120 200 118 Q108 120 82 178 Z" fill={hijab} {...s} />}
+        {!helmet && !hijab && (
+          <path d="M66 180 Q68 46 200 46 Q332 46 334 180 Q300 112 230 118 Q215 92 190 120 Q110 112 66 180Z" fill={hair} {...s} />
+        )}
+        {helmet && (
+          <g>
+            <path d="M66 150 Q66 34 200 34 Q334 34 334 150 Z" fill={C.yellow} {...s} />
+            <rect x={44} y={142} width={312} height={26} rx={13} fill={C.yellow} {...s} />
+            <path d="M200 40 L200 140" stroke="#E0B21F" strokeWidth={16} />
+          </g>
+        )}
+        <ellipse cx={118} cy={248} rx={22} ry={13} fill={C.pink} opacity={0.55} />
+        <ellipse cx={282} cy={248} rx={22} ry={13} fill={C.pink} opacity={0.55} />
+        {eye(150, -1)}
+        {eye(250, 1)}
+        <path d="M195 222 Q206 236 194 242" fill="none" {...s} strokeWidth={5} />
+        {mouth()}
+    </g>
+  );
 
   return (
     <svg
@@ -141,6 +192,27 @@ export const Worker: React.FC<{
       viewBox="-30 -20 460 660"
       style={{ overflow: "visible", translate: `${jx}px ${bob + jy}px`, scale: flip ? "-1 1" : undefined, ...style }}
     >
+      {seated && (
+        <g>
+          {/* duduk memeluk lutut: badan, lutut di depan dada, lengan melingkari lutut */}
+          <ellipse cx={200} cy={598} rx={176} ry={20} fill="rgba(0,0,0,0.28)" />
+          <rect x={95} y={338} width={210} height={230} rx={70} fill={shirt} {...s} />
+          <ellipse cx={146} cy={584} rx={40} ry={18} fill={C.ink} />
+          <ellipse cx={254} cy={584} rx={40} ry={18} fill={C.ink} />
+          <rect x={110} y={372} width={88} height={208} rx={44} fill={pants} {...s} />
+          <rect x={202} y={372} width={88} height={208} rx={44} fill={pants} {...s} />
+          {[aL, aR].map((a) => (
+            <g key={a}>
+              <path d={a} fill="none" stroke={C.ink} strokeWidth={46} strokeLinecap="round" />
+              <path d={a} fill="none" stroke={shirt} strokeWidth={32} strokeLinecap="round" />
+            </g>
+          ))}
+          <circle cx={hL[0]} cy={hL[1]} r={24} fill={skin} {...s} />
+          <circle cx={hR[0]} cy={hR[1]} r={24} fill={skin} {...s} />
+        </g>
+      )}
+      {!seated && (
+        <>
       {/* bayangan */}
       <ellipse cx={200} cy={612} rx={130} ry={18} fill="rgba(0,0,0,0.28)" />
       {/* kaki */}
@@ -167,34 +239,9 @@ export const Worker: React.FC<{
       <path d={aR} fill="none" stroke={shirt} strokeWidth={32} strokeLinecap="round" />
       <circle cx={hL[0]} cy={hL[1]} r={24} fill={skin} {...s} />
       <circle cx={hR[0]} cy={hR[1]} r={24} fill={skin} {...s} />
-      {/* kepala */}
-      {hijab && <path d="M48 200 Q42 36 200 30 Q358 36 352 200 Q358 334 292 366 L108 366 Q42 334 48 200 Z" fill={hijab} {...s} />}
-      {!hijab && <circle cx={65} cy={205} r={26} fill={skin} {...s} />}
-      {!hijab && <circle cx={335} cy={205} r={26} fill={skin} {...s} />}
-      {earplug && (
-        <>
-          <circle cx={65} cy={205} r={13} fill={C.orange} {...s} strokeWidth={4} />
-          <circle cx={335} cy={205} r={13} fill={C.orange} {...s} strokeWidth={4} />
         </>
       )}
-      {hijab ? <ellipse cx={200} cy={206} rx={116} ry={128} fill={skin} {...s} /> : <circle cx={200} cy={190} r={138} fill={skin} {...s} />}
-      {hijab && !helmet && <path d="M82 178 Q86 72 200 66 Q314 72 318 178 Q292 120 200 118 Q108 120 82 178 Z" fill={hijab} {...s} />}
-      {!helmet && !hijab && (
-        <path d="M66 180 Q68 46 200 46 Q332 46 334 180 Q300 112 230 118 Q215 92 190 120 Q110 112 66 180Z" fill={hair} {...s} />
-      )}
-      {helmet && (
-        <g>
-          <path d="M66 150 Q66 34 200 34 Q334 34 334 150 Z" fill={C.yellow} {...s} />
-          <rect x={44} y={142} width={312} height={26} rx={13} fill={C.yellow} {...s} />
-          <path d="M200 40 L200 140" stroke="#E0B21F" strokeWidth={16} />
-        </g>
-      )}
-      <ellipse cx={118} cy={248} rx={22} ry={13} fill={C.pink} opacity={0.55} />
-      <ellipse cx={282} cy={248} rx={22} ry={13} fill={C.pink} opacity={0.55} />
-      {eye(150, -1)}
-      {eye(250, 1)}
-      <path d="M195 222 Q206 236 194 242" fill="none" {...s} strokeWidth={5} />
-      {mouth()}
+      {headEl}
     </svg>
   );
 };
@@ -203,13 +250,14 @@ export const Worker: React.FC<{
  * Maskot bahaya tak terlihat — "makhluk halus" versi K3.
  * Varian: co2 (kabut ngantuk), vibe (getaran), noise (bising).
  * EP16–18: salad (kuman di makanan segar), finish (lari FOMO, jantung), powerbank (baterai menggembung).
+ * EP12 (perundungan): sunyi = "Si Halus Luka Sunyi", abu-biru pemalu dengan awan mendung kecil di kepala.
  */
-export type HalusVariant = "co2" | "vibe" | "noise" | "heat" | "dust" | "gas" | "stress" | "burnout" | "doom" | "volt" | "load" | "slip" | "lpg" | "bottle" | "steam" | "salad" | "finish" | "powerbank";
+export type HalusVariant = "co2" | "vibe" | "noise" | "heat" | "dust" | "gas" | "stress" | "burnout" | "doom" | "volt" | "load" | "slip" | "lpg" | "bottle" | "steam" | "salad" | "finish" | "powerbank" | "sunyi";
 
 export const SiHalus: React.FC<{
   size?: number;
   variant: HalusVariant;
-  mood?: "grin" | "laugh" | "scared" | "busted";
+  mood?: "grin" | "laugh" | "scared" | "busted" | "sad";
   opacity?: number;
   style?: React.CSSProperties;
 }> = ({ size = 420, variant, mood = "grin", opacity = 1, style }) => {
@@ -235,6 +283,7 @@ export const SiHalus: React.FC<{
     salad: ["#5FC25A", "#2E8B3E"],
     finish: ["#FF6A45", "#D9381F"],
     powerbank: ["#FFA62B", "#DB6414"],
+    sunyi: ["#AFC0DA", "#7F93B8"],
   };
   const [col, col2] = PAL[variant];
   const s = { stroke: C.ink, strokeWidth: OUTLINE, strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
@@ -444,6 +493,16 @@ export const SiHalus: React.FC<{
         </g>
       )}
       {variant === "steam" && <path d="M110 40 Q150 -10 190 40" fill="none" stroke="#FFFFFF" strokeWidth={12} strokeLinecap="round" opacity={0.9} />}
+      {variant === "sunyi" && (
+        <g transform={`translate(${150 + 6 * Math.sin(t * 1.4)} -38)`}>
+          {[0, 1, 2].map((i) => {
+            const p = (t * 0.8 + i / 3) % 1;
+            return <path key={i} d={`M${-34 + i * 34} ${34 + p * 46} q-7 12 0 18 q7 -6 0 -18 Z`} fill="#8FB4E8" stroke={C.ink} strokeWidth={3} opacity={Math.sin(p * Math.PI)} />;
+          })}
+          <path d="M-62 30 Q-78 4 -50 -6 Q-46 -36 -14 -32 Q4 -56 32 -38 Q62 -42 60 -10 Q84 4 66 30 Z" fill="#C9D3E3" {...s} strokeWidth={5} />
+          <path d="M-36 -12 Q-30 -24 -14 -22" fill="none" stroke="rgba(255,255,255,0.8)" strokeWidth={6} strokeLinecap="round" />
+        </g>
+      )}
       {variant === "slip" && <path d="M150 -40 Q118 6 120 26 A30 30 0 0 0 180 26 Q182 6 150 -40 Z" fill="#9BE8F7" {...s} strokeWidth={5} />}
       {variant === "load" && (
         <g transform={`rotate(${3 * Math.sin(t * 2)} 150 20)`}>
@@ -463,7 +522,18 @@ export const SiHalus: React.FC<{
         <path d="M95 48 L110 8 L135 42 L150 0 L165 42 L190 8 L205 48" fill={col2} {...s} />
       )}
       {/* mata */}
-      {mood === "scared" || mood === "busted" ? (
+      {mood === "sad" ? (
+        <>
+          {[110, 190].map((cx, k) => (
+            <g key={cx}>
+              <ellipse cx={cx} cy={140} rx={22} ry={24} fill={C.white} {...s} />
+              <circle cx={cx + (k ? -3 : 3)} cy={150} r={10} fill={C.ink} />
+              <circle cx={cx + (k ? 1 : 7)} cy={146} r={3.5} fill={C.white} />
+              <path d={k ? "M168 92 L214 104" : "M132 92 L86 104"} {...s} strokeWidth={6} />
+            </g>
+          ))}
+        </>
+      ) : mood === "scared" || mood === "busted" ? (
         <>
           <ellipse cx={110} cy={135} rx={28} ry={34} fill={C.white} {...s} />
           <ellipse cx={190} cy={135} rx={28} ry={34} fill={C.white} {...s} />
@@ -488,6 +558,8 @@ export const SiHalus: React.FC<{
       {/* mulut */}
       {shout ? (
         <ellipse cx={150} cy={210} rx={42} ry={36 + Math.sin(t * 24) * 6} fill="#5A1030" {...s} />
+      ) : mood === "sad" ? (
+        <path d="M128 214 Q150 198 172 214" fill="none" {...s} />
       ) : mood === "scared" || mood === "busted" ? (
         <path d="M120 215 q15 -14 30 0 t30 0" fill="none" {...s} />
       ) : (
