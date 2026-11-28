@@ -14,7 +14,7 @@ for n in 12 13 14 15 16; do
   echo "SIAP ep$n"
 done
 while pgrep -f "render_all.sh EP10" >/dev/null || pgrep -f "remotion render" >/dev/null; do sleep 30; done
-for id in EP11-BebanIbu EP12-LantaiLicin EP13-GasBocor EP14-BotolNyaru EP15-AirPanas; do
+for id in EP11-BebanIbu EP12-Perundungan EP13-GasBocor EP14-BotolNyaru EP15-AirPanas; do
   ./scripts/render_all.sh $id 2>&1 | tail -1; echo "RENDER $id"
 done
 echo SELESAI

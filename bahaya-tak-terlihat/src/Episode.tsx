@@ -147,7 +147,7 @@ export const warpOldToNew = (x: number, w: [number, number][]) => {
 
 /** End card seragam untuk semua episode */
 export const EndCard: React.FC<{ revealAt: number; ep?: number; ctaAt?: number; ctaText?: string; ctaDur?: number }> = ({ revealAt, ep = 1, ctaAt, ctaText, ctaDur = 3 }) => {
-  const trio: HalusVariant[] = ep >= 16 ? ["salad", "finish", "powerbank"] : ep >= 13 ? ["lpg", "bottle", "steam"] : ep >= 10 ? ["volt", "load", "slip"] : ep >= 7 ? ["stress", "doom", "burnout"] : ep >= 4 ? ["heat", "gas", "dust"] : ["co2", "noise", "vibe"];
+  const trio: HalusVariant[] = ep === 12 ? ["volt", "sunyi", "load"] : ep >= 16 ? ["salad", "finish", "powerbank"] : ep >= 13 ? ["lpg", "bottle", "steam"] : ep >= 10 ? ["volt", "load", "slip"] : ep >= 7 ? ["stress", "doom", "burnout"] : ep >= 4 ? ["heat", "gas", "dust"] : ["co2", "noise", "vibe"];
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const t = frame / fps;

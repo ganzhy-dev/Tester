@@ -39,7 +39,7 @@ export const RemotionRoot: React.FC = () => (
     <Composition id="EP9-Doomscrolling" component={Ep9} durationInFrames={Math.ceil(HOOKCTA[9].total * FPS)} fps={FPS} width={W} height={H} />
     <Composition id="EP10-Tersetrum" component={Ep10} durationInFrames={Math.ceil((HOOKCTA[10]?.total ?? 70) * FPS)} fps={FPS} width={W} height={H} />
     <Composition id="EP11-BebanIbu" component={Ep11} durationInFrames={Math.ceil((HOOKCTA[11]?.total ?? 70) * FPS)} fps={FPS} width={W} height={H} />
-    <Composition id="EP12-LantaiLicin" component={Ep12} durationInFrames={Math.ceil((HOOKCTA[12]?.total ?? 70) * FPS)} fps={FPS} width={W} height={H} />
+    <Composition id="EP12-Perundungan" component={Ep12} durationInFrames={Math.ceil((HOOKCTA[12]?.total ?? 70) * FPS)} fps={FPS} width={W} height={H} />
     <Composition id="EP13-GasBocor" component={Ep13} durationInFrames={Math.ceil((HOOKCTA[13]?.total ?? 70) * FPS)} fps={FPS} width={W} height={H} />
     <Composition id="EP14-BotolNyaru" component={Ep14} durationInFrames={Math.ceil((HOOKCTA[14]?.total ?? 70) * FPS)} fps={FPS} width={W} height={H} />
     <Composition id="EP15-AirPanas" component={Ep15} durationInFrames={Math.ceil((HOOKCTA[15]?.total ?? 70) * FPS)} fps={FPS} width={W} height={H} />
