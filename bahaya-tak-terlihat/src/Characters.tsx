@@ -265,8 +265,10 @@ export const SiHalus: React.FC<{
    * Desain dasar Si Halus tidak berubah.
    */
   creep?: boolean | { hp?: number; timer?: string; aura?: string };
+  /** Versi 2.5D (Cast25): gradasi volume + highlight spekular + rim light. Desain dasar tetap. */
+  volume?: boolean | { rim?: string };
   style?: React.CSSProperties;
-}> = ({ size = 420, variant, mood = "grin", opacity = 1, creep, style }) => {
+}> = ({ size = 420, variant, mood = "grin", opacity = 1, creep, volume, style }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const t = frame / fps;
@@ -442,6 +444,22 @@ export const SiHalus: React.FC<{
       )}
       {creep && <CreepAura t={t} color={typeof creep === "object" && creep.aura ? creep.aura : C.lime} />}
       <path d={d} fill={col} {...s} opacity={variant === "slip" ? 0.88 : 1} />
+      {volume && (
+        <g>
+          <defs>
+            <radialGradient id={`halusVol-${variant}`} cx="0.34" cy="0.26" r="0.86">
+              <stop offset="0" stopColor="#FFFFFF" stopOpacity={0.5} />
+              <stop offset="0.32" stopColor="#FFFFFF" stopOpacity={0.08} />
+              <stop offset="0.62" stopColor={col2} stopOpacity={0.15} />
+              <stop offset="1" stopColor={C.ink} stopOpacity={0.42} />
+            </radialGradient>
+          </defs>
+          <path d={d} fill={`url(#halusVol-${variant})`} stroke="none" />
+          <path d="M246 96 Q266 170 258 262" fill="none" stroke={typeof volume === "object" && volume.rim ? volume.rim : "#FFFFFF"} strokeWidth={7} strokeLinecap="round" opacity={0.75} />
+          <ellipse cx={102} cy={80} rx={24} ry={13} transform="rotate(-32 102 80)" fill="#FFFFFF" opacity={0.85} />
+          <circle cx={132} cy={64} r={6} fill="#FFFFFF" opacity={0.8} />
+        </g>
+      )}
       {creep && <CreepMoss t={t} />}
       {variant === "doom" && <path d={d} fill="url(#doomGlow)" stroke="none" />}
       <path d="M70 120 Q80 60 140 52" fill="none" stroke="rgba(255,255,255,0.6)" strokeWidth={14} strokeLinecap="round" />
