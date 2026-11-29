@@ -4,9 +4,10 @@ import type { Role } from "./GameUI";
  * Dua opsi token untuk versi 2.5D (Cast25.tsx). Semua pasangan teks diverifikasi >= 4.5:1
  * (WCAG AA teks normal) lewat contrast() di bawah; angka hasil dicatat di komentar.
  *
- * A "Hangat terang" (REKOMENDASI): lanjutan tema hangat EP10+, krem/peach + aksen jenuh per peran.
- *   Cocok untuk cover terang & tokoh ekspresif (audiens TikTok 69% perempuan 18–34).
- * B "Malam game": latar biru-ungu gelap + aksen neon per peran, teks putih (nuansa lobby game, generik).
+ * B "Malam game" (UTAMA): navy-ungu gelap + sinar radial + aksen lime neon + judul kuning tebal, neon per peran.
+ *   Dasar: data views — video teratas (1.216) & EP1–9 (122–279) semua gaya ini; versi hangat EP10–12 hanya 141–176.
+ *   Tokoh tetap ekspresif & cerah (kulit/baju jenuh, rim neon) agar tetap menarik untuk audiens 69% perempuan 18–34.
+ * A "Hangat terang" (cadangan, sederhana): lanjutan tema hangat EP10+, krem/peach + aksen jenuh per peran.
  */
 
 export type PaletteId = "A" | "B";
@@ -35,6 +36,12 @@ export type Palette25 = {
   /** rim light default (B memakai neon per peran) */
   rim: string;
   scan: string;
+  /** aksen merek (garis neon, ring) */
+  accent: string;
+  /** isi judul besar (ber-outline tinta) */
+  title: string;
+  /** warna sinar radial latar */
+  rays: string;
   /** warna baju (main) + aksen/glow (neon) per peran. Label teks: tinta di atas neon (>= 8.1:1), JANGAN teks putih di atas main (sebagian < 4.5). */
   role: Record<Role, { main: string; neon: string }>;
 };
@@ -60,6 +67,9 @@ export const PAL25: Record<PaletteId, Palette25> = {
     shadow: "rgba(122,52,18,0.30)",
     rim: "#FFF8E6",
     scan: "rgba(200,255,61,0.10)",
+    accent: "#F08A5D",
+    title: "#FFD23F",
+    rays: "#FFFFFF",
     role: {
       tank: { main: "#3E7FD6", neon: "#7FB6FF" },
       marksman: { main: "#FF7A1F", neon: "#FFB067" },
@@ -76,9 +86,9 @@ export const PAL25: Record<PaletteId, Palette25> = {
     wallTop: "#3B2D86",
     floorA: "#1C1646",
     floorB: "#241C58",
-    grout: "#49E3FF",
-    groutOpacity: 0.35,
-    skirting: "#FF4FD8",
+    grout: "#C8FF3D",
+    groutOpacity: 0.32,
+    skirting: "#C8FF3D",
     window: "#2B3F8F",
     windowGlow: "#9FE8FF",
     ink: "#0E0820",
@@ -86,8 +96,11 @@ export const PAL25: Record<PaletteId, Palette25> = {
     textMuted: "#C9C3F5", // vs panel 10.7:1 · wallL 8.4
     panel: "#15113A",
     shadow: "rgba(0,0,0,0.50)",
-    rim: "#7DF9FF",
-    scan: "rgba(200,255,61,0.06)",
+    rim: "#C8FF3D",
+    scan: "rgba(200,255,61,0.07)",
+    accent: "#C8FF3D", // lime neon merek; ink vs lime 16.3:1
+    title: "#FFD23F",
+    rays: "#6C5CFF",
     role: {
       tank: { main: "#3F86E0", neon: "#5CC8FF" },
       marksman: { main: "#FF7F2A", neon: "#FFB347" },
