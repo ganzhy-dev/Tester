@@ -354,7 +354,7 @@ export const MiniMap: React.FC<{ size?: number; markers?: MapMarker[]; title?: s
     <g key={`${x}-${y}`}>
       <rect x={x} y={y} width={w} height={h} rx={6} fill={fill} stroke={C.ink} strokeWidth={3} />
       {label && (
-        <text x={x + w / 2} y={y + h / 2 + 6} textAnchor="middle" fontFamily={BODY} fontWeight={800} fontSize={15} fill={C.ink}>
+        <text x={x + w / 2} y={y + h / 2 + 4} textAnchor="middle" fontFamily={BODY} fontWeight={800} fontSize={11} fill={C.ink}>
           {label}
         </text>
       )}
@@ -371,9 +371,9 @@ export const MiniMap: React.FC<{ size?: number; markers?: MapMarker[]; title?: s
         {/* kamar */}
         {[30, 70, 110, 150].map((x) => room(x - 14, 52, 28, 32, "#FFF3E2"))}
         {[30, 70, 110, 150].map((x) => room(x - 14, 116, 28, 32, "#FFF3E2"))}
-        {room(18, 14, 52, 16, "#BFE3FF", "DAPUR")}
-        {room(130, 14, 52, 16, "#D9F2C2", "JEMUR")}
-        {room(76, 170, 48, 20, "#FFD0E2", "PINTU")}
+        {room(18, 13, 50, 18, "#BFE3FF", "DAPUR")}
+        {room(132, 13, 50, 18, "#D9F2C2", "JEMURAN")}
+        {room(78, 172, 44, 16, "#FFD0E2", "PINTU")}
         {/* penanda */}
         {markers.map((m, i) => {
           const cx = 14 + m.x * 172;

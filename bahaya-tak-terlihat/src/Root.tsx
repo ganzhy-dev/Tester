@@ -4,6 +4,7 @@ import { Cover1, Cover2, Cover3, Cover4, Cover5, Cover6, Cover7, Cover8, Cover9,
 import { AvatarA, AvatarB, ProfilePicture } from "./Avatar";
 import { CharTest } from "./CharTest";
 import { Moodboard } from "./Moodboard";
+import { CastLineup, CastSheet, HalusCreep } from "./CastLineup";
 import { FPS, H, W } from "./brand";
 import { HOOKCTA } from "./ep/hookcta";
 import { Ep1 } from "./ep/Ep1";
@@ -68,6 +69,9 @@ export const RemotionRoot: React.FC = () => (
     <Still id="Avatar-B" component={AvatarB} width={1080} height={1080} />
     <Still id="Moodboard-EP10-12" component={Moodboard} width={W} height={H} />
     <Still id="ProfilePicture" component={ProfilePicture} width={1080} height={1080} />
+    <Still id="Cast-Lineup" component={CastLineup} width={W} height={H} />
+    <Still id="Cast-Sheet" component={CastSheet} width={W} height={H} />
+    <Still id="SiHalus-Creep" component={HalusCreep} width={1080} height={1080} />
     <Composition id="CharTest" component={CharTest} durationInFrames={60} fps={FPS} width={W} height={H} />
   </>
 );

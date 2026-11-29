@@ -259,8 +259,14 @@ export const SiHalus: React.FC<{
   variant: HalusVariant;
   mood?: "grin" | "laugh" | "scared" | "busted" | "sad";
   opacity?: number;
+  /**
+   * Mode "monster hutan" (seri Kos Tiga Lajur): aura buff di bawah, bar HP, label timer spawn,
+   * tanduk kecil + lumut/daun. `true` = default; objek untuk mengatur hp (0..1), timer, warna aura.
+   * Desain dasar Si Halus tidak berubah.
+   */
+  creep?: boolean | { hp?: number; timer?: string; aura?: string };
   style?: React.CSSProperties;
-}> = ({ size = 420, variant, mood = "grin", opacity = 1, style }) => {
+}> = ({ size = 420, variant, mood = "grin", opacity = 1, creep, style }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const t = frame / fps;
@@ -434,7 +440,9 @@ export const SiHalus: React.FC<{
           <path d="M322 366 L322 382 M340 366 L340 382" stroke={C.ink} strokeWidth={6} strokeLinecap="round" />
         </g>
       )}
+      {creep && <CreepAura t={t} color={typeof creep === "object" && creep.aura ? creep.aura : C.lime} />}
       <path d={d} fill={col} {...s} opacity={variant === "slip" ? 0.88 : 1} />
+      {creep && <CreepMoss t={t} />}
       {variant === "doom" && <path d={d} fill="url(#doomGlow)" stroke="none" />}
       <path d="M70 120 Q80 60 140 52" fill="none" stroke="rgba(255,255,255,0.6)" strokeWidth={14} strokeLinecap="round" />
       {variant === "heat" && (
@@ -649,6 +657,91 @@ export const SiHalus: React.FC<{
       )}
       <ellipse cx={86} cy={178} rx={16} ry={9} fill={col2} opacity={0.6} />
       <ellipse cx={214} cy={178} rx={16} ry={9} fill={col2} opacity={0.6} />
+      {creep && <CreepHud t={t} hp={typeof creep === "object" && creep.hp !== undefined ? creep.hp : 1} timer={typeof creep === "object" && creep.timer !== undefined ? creep.timer : "0:30"} />}
     </svg>
+  );
+};
+
+/* ---------------------------------------------------------------- SI HALUS "CREEP" (tambahan, generik)
+ * Lapisan opsional: aura buff di kaki, tanduk kecil + lumut daun, bar HP & timer spawn.
+ * Koordinat mengikuti viewBox SiHalus (badan x40–260, y30–290).
+ */
+const CreepAura: React.FC<{ t: number; color: string }> = ({ t, color }) => {
+  const pulse = 0.5 + 0.5 * Math.sin(t * 3);
+  const gid = `creepAura-${color.replace(/[^a-zA-Z0-9]/g, "")}`;
+  return (
+    <g>
+      <defs>
+        <radialGradient id={gid}>
+          <stop offset="0" stopColor={color} stopOpacity={0.75} />
+          <stop offset="0.6" stopColor={color} stopOpacity={0.3} />
+          <stop offset="1" stopColor={color} stopOpacity={0} />
+        </radialGradient>
+      </defs>
+      <ellipse cx={150} cy={330} rx={190 + 12 * pulse} ry={50 + 4 * pulse} fill={`url(#${gid})`} />
+      <ellipse cx={150} cy={330} rx={150} ry={34} fill="none" stroke={C.ink} strokeWidth={9} opacity={0.5} />
+      <ellipse cx={150} cy={330} rx={150} ry={34} fill="none" stroke={color} strokeWidth={6} strokeDasharray="26 18" strokeDashoffset={-t * 60} />
+      <ellipse cx={150} cy={330} rx={112} ry={24} fill="none" stroke="#FFFFFF" strokeWidth={3} opacity={0.4 + 0.4 * pulse} />
+      {[0, 1, 2, 3].map((i) => {
+        const p = (t * 0.7 + i / 4) % 1;
+        return <circle key={i} cx={40 + i * 74} cy={330 - p * 120} r={5} fill={color} stroke={C.ink} strokeWidth={2} opacity={Math.sin(p * Math.PI)} />;
+      })}
+    </g>
+  );
+};
+
+const CreepMoss: React.FC<{ t: number }> = ({ t }) => {
+  const s = { stroke: C.ink, strokeWidth: 5, strokeLinejoin: "round" as const, strokeLinecap: "round" as const };
+  const leaf = (x: number, y: number, rot: number, k: string, fill = "#6BC24A") => (
+    <g key={k} transform={`translate(${x} ${y}) rotate(${rot})`}>
+      <path d="M0 0 Q14 -22 0 -40 Q-14 -22 0 0 Z" fill={fill} {...s} strokeWidth={4} />
+      <path d="M0 -4 L0 -32" stroke="#3E8A2E" strokeWidth={3} strokeLinecap="round" />
+    </g>
+  );
+  return (
+    <g>
+      {/* tanduk kecil di sisi atas kepala */}
+      <path d="M66 82 Q34 52 40 6 Q62 40 92 58 Z" fill="#E8D7B0" {...s} />
+      <path d="M50 30 Q58 44 70 52" fill="none" stroke="#B89E6E" strokeWidth={4} strokeLinecap="round" />
+      <path d="M234 82 Q266 52 260 6 Q238 40 208 58 Z" fill="#E8D7B0" {...s} />
+      <path d="M250 30 Q242 44 230 52" fill="none" stroke="#B89E6E" strokeWidth={4} strokeLinecap="round" />
+      {/* lumut di bahu kiri + sulur di kanan */}
+      <path d="M42 150 Q40 120 58 104 Q66 118 62 136 Q72 124 78 132 Q66 150 44 172 Z" fill="#7FC85A" {...s} strokeWidth={4} />
+      {leaf(56, 112, -38 + 4 * Math.sin(t * 2), "l1")}
+      {leaf(48, 140, -70, "l2", "#93D86B")}
+      <path d={`M258 120 Q${276 + 3 * Math.sin(t * 2)} 160 266 210`} fill="none" stroke={C.ink} strokeWidth={9} strokeLinecap="round" />
+      <path d={`M258 120 Q${276 + 3 * Math.sin(t * 2)} 160 266 210`} fill="none" stroke="#5AA83E" strokeWidth={4} strokeLinecap="round" />
+      {leaf(270, 160, 60 + 5 * Math.sin(t * 2.4), "l3")}
+      {leaf(266, 206, 120, "l4", "#93D86B")}
+      {/* bintik lumut di bawah */}
+      <ellipse cx={92} cy={262} rx={16} ry={8} fill="#7FC85A" opacity={0.8} />
+      <ellipse cx={206} cy={258} rx={12} ry={6} fill="#7FC85A" opacity={0.8} />
+    </g>
+  );
+};
+
+const CreepHud: React.FC<{ t: number; hp: number; timer: string }> = ({ t, hp, timer }) => {
+  const v = Math.max(0, Math.min(1, hp));
+  const col = v > 0.55 ? "#FF5A4F" : v > 0.25 ? "#FF8A3D" : "#C9302C";
+  return (
+    <g>
+      {/* bar HP */}
+      <rect x={52} y={-132} width={196} height={26} rx={10} fill="#3A2A44" stroke={C.ink} strokeWidth={6} />
+      <rect x={56} y={-128} width={188 * v} height={18} rx={7} fill={col} />
+      <rect x={60} y={-126} width={Math.max(0, 188 * v - 8)} height={5} rx={3} fill="rgba(255,255,255,0.45)" />
+      {[1, 2, 3].map((i) => (
+        <line key={i} x1={52 + (196 / 4) * i} x2={52 + (196 / 4) * i} y1={-128} y2={-110} stroke="rgba(20,11,36,0.5)" strokeWidth={3} />
+      ))}
+      {/* timer spawn */}
+      <g transform={`translate(150 -172) scale(${1 + 0.04 * Math.sin(t * 6)})`}>
+        <rect x={-58} y={-24} width={116} height={46} rx={23} fill={C.ink} />
+        <rect x={-54} y={-20} width={108} height={38} rx={19} fill="none" stroke={C.yellow} strokeWidth={3} />
+        <circle cx={-32} cy={-1} r={11} fill="none" stroke={C.yellow} strokeWidth={4} />
+        <path d="M-32 -7 L-32 -1 L-27 2" fill="none" stroke={C.yellow} strokeWidth={3.5} strokeLinecap="round" />
+        <text x={14} y={10} textAnchor="middle" fontFamily="LilitaOne" fontSize={30} fill={C.white}>
+          {timer}
+        </text>
+      </g>
+    </g>
   );
 };
