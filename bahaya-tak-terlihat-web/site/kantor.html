@@ -1905,6 +1905,94 @@ Oke, lanjut lagi
   }, 9000);
 })();
 </script>
+<style>
+.radio { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; background: var(--panel); border: 2px solid var(--line); border-radius: 10px; padding: 10px 14px; }
+.radio b { font-family: var(--f-display); font-size: 17px; }
+.radio span { color: var(--muted); font-size: 14px; }
+.radio button { all: unset; cursor: pointer; font-weight: 700; font-size: 14px; padding: 8px 12px; border-radius: 8px; border: 2px solid var(--ink); background: var(--panel); color: var(--ink); }
+.radio button:hover { background: var(--accent); color: #fff; }
+.radio button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.radio input { width: 110px; accent-color: var(--accent); }
+.embed .radio { display: none !important; }
+.radio .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+</style>
+<script>
+/* =================================================================== RADIO LOFI KANTOR (musik dibuat langsung di browser, bebas royalti) */
+(() => {
+  const TRACKS = [
+    { name: "Kopi Sore", bpm: 74, prog: [[53, 57, 60, 64], [52, 55, 59, 62], [50, 53, 57, 60], [48, 52, 55, 59]], scale: [60, 62, 64, 67, 69, 72] },
+    { name: "Hujan di Jendela", bpm: 68, prog: [[57, 60, 64, 67], [53, 57, 60, 64], [48, 52, 55, 59], [55, 59, 62, 65]], scale: [57, 60, 62, 64, 67, 69] },
+    { name: "Lembur Santai", bpm: 80, prog: [[50, 53, 57, 60], [55, 59, 62, 65], [48, 52, 55, 59], [45, 48, 52, 55]], scale: [62, 64, 65, 67, 69, 72] },
+  ];
+  let ctx = null, master = null, lp = null, crackle = null, timer = null, playing = false, ti = 0, step = 0, nextT = 0;
+  const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
+  function setup() {
+    ctx = new (window.AudioContext || window.webkitAudioContext)();
+    master = ctx.createGain(); master.gain.value = 0.5;
+    lp = ctx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 1800;
+    lp.connect(master); master.connect(ctx.destination);
+    const n = ctx.sampleRate * 2, buf = ctx.createBuffer(1, n, ctx.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = Math.random() < 0.0008 ? (Math.random() - 0.5) * 0.9 : (Math.random() - 0.5) * 0.012;
+    crackle = ctx.createBufferSource(); crackle.buffer = buf; crackle.loop = true;
+    const cg = ctx.createGain(); cg.gain.value = 0.35; crackle.connect(cg); cg.connect(master); crackle.start();
+  }
+  function keys(m, t, dur, vel) {
+    [0, 0.06].forEach((det, k) => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = k ? "sine" : "triangle"; o.frequency.value = hz(m) * (1 + det * 0.01);
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vel * (k ? 0.5 : 1), t + 0.03); g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+      o.connect(g); g.connect(lp); o.start(t); o.stop(t + dur + 0.05);
+    });
+  }
+  function kick(t) { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(120, t); o.frequency.exponentialRampToValueAtTime(45, t + 0.18); g.gain.setValueAtTime(0.55, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.3); o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.32); }
+  function noise(t, dur, f, vol, type) {
+    const n = Math.floor(ctx.sampleRate * dur), b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+    const s = ctx.createBufferSource(), fl = ctx.createBiquadFilter(), g = ctx.createGain();
+    s.buffer = b; fl.type = type; fl.frequency.value = f; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    s.connect(fl); fl.connect(g); g.connect(master); s.start(t);
+  }
+  function bass(m, t, dur) { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = "sine"; o.frequency.value = hz(m - 24); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.32, t + 0.04); g.gain.exponentialRampToValueAtTime(0.001, t + dur); o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.05); }
+  function schedule() {
+    const tr = TRACKS[ti], s8 = 60 / tr.bpm / 2;
+    while (nextT < ctx.currentTime + 0.25) {
+      const bar = Math.floor(step / 8), pos = step % 8, ch = tr.prog[bar % 4];
+      const swing = pos % 2 ? s8 * 0.18 : 0, t = nextT + swing;
+      if (pos === 0) { ch.forEach((m, i) => keys(m, t + i * 0.025, s8 * 7, 0.07)); bass(ch[0], t, s8 * 3.5); }
+      if (pos === 4) bass(ch[0] + 7, t, s8 * 3);
+      if (pos === 0 || pos === 5) kick(t);
+      if (pos === 2 || pos === 6) noise(t, 0.16, 1800, 0.18, "bandpass");
+      noise(t, 0.04, 7000, pos % 2 ? 0.03 : 0.05, "highpass");
+      if (bar % 2 === 1 && (pos === 1 || pos === 3 || pos === 6) && Math.random() < 0.7) keys(pick(tr.scale) + 12, t, s8 * 2.2, 0.05);
+      nextT += s8; step++;
+    }
+  }
+  const HUM = ["♪ hmm-hmm-hmm ♪", "♪ na-na-na… ♪", "♪ du-du-du ♪", "Enak banget lagunya", "♪ la-la-la ♪", "Lagu ini bikin fokus", "♪ mmm-hmm ♪", "♪ pa-pa-ra-pam ♪", "Siapa yang nyetel lagu enak ini?", "♪ tu-ru-ru ♪", "Lofi + kopi = sempurna", "♪ hmm… hmm ♪", "Pelan-pelan, enak", "♪ da-da-dum ♪", "Kepalaku ikut goyang", "♪ shalala ♪", "Cocok buat hujan-hujan", "♪ ba-da-ba ♪", "Volume pas, mantap", "♪ hmmm ♪"];
+  let humT = null;
+  function hum() {
+    if (!playing) return;
+    const a = pick(AGENTS.filter((x) => x.state !== "sleep" && x.state !== "walk" && !x.bubble && x.event !== "chat"));
+    if (a) { say(a, pick(HUM), 3.4); if (typeof emote === "function") emote(a.x, a.y - 52, pick(["🎵", "🎶", "🎧"])); }
+    humT = setTimeout(hum, 6000 + Math.random() * 7000);
+  }
+  const box = document.createElement("div"); box.className = "radio";
+  box.innerHTML = `<b>📻 Radio kantor</b><span id="rNow">Lofi santai buat kerja · mati</span><button type="button" id="rPlay" aria-pressed="false">▶ Putar</button><button type="button" id="rNext">⏭ Lagu lain</button><label><span class="sr-only">Volume</span><input id="rVol" type="range" min="0" max="100" value="50" aria-label="Volume"></label>`;
+  document.getElementById("stageScroll").before(box);
+  const now_ = box.querySelector("#rNow"), pb = box.querySelector("#rPlay");
+  function label() { now_.textContent = playing ? `Sedang diputar: "${TRACKS[ti].name}" · lofi orisinal` : "Lofi santai buat kerja · mati"; pb.textContent = playing ? "⏸ Jeda" : "▶ Putar"; pb.setAttribute("aria-pressed", String(playing)); }
+  function start() {
+    if (!ctx) setup();
+    ctx.resume(); playing = true; nextT = ctx.currentTime + 0.1; step = 0;
+    timer = setInterval(schedule, 100); label(); clearTimeout(humT); humT = setTimeout(hum, 2500);
+    const y = pick(AGENTS.filter((x) => x.state !== "sleep")); if (y) say(y, "Wah, ada yang nyetel lofi", 3.2);
+  }
+  function stop() { playing = false; clearInterval(timer); clearTimeout(humT); if (ctx) ctx.suspend(); label(); }
+  pb.addEventListener("click", () => (playing ? stop() : start()));
+  box.querySelector("#rNext").addEventListener("click", () => { ti = (ti + 1) % TRACKS.length; if (playing) { stop(); start(); } else label(); });
+  box.querySelector("#rVol").addEventListener("input", (e) => { if (master) master.gain.value = e.target.value / 100; });
+  label();
+})();
+</script>
 
 </body>
 </html>
