@@ -5,6 +5,9 @@ import { AvatarA, AvatarB, ProfilePicture } from "./Avatar";
 import { CharTest } from "./CharTest";
 import { Moodboard } from "./Moodboard";
 import { CastLineup, CastSheet, HalusCreep } from "./CastLineup";
+import { ConceptA } from "./castConcepts/ConceptA";
+import { ConceptB } from "./castConcepts/ConceptB";
+import { ConceptC } from "./castConcepts/ConceptC";
 import { Cast25LineupA, Cast25LineupB, Cast25Sheet } from "./Cast25Lineup";
 import { FPS, H, W } from "./brand";
 import { Ep13Frame, EP13_BOARD_SHOTS } from "./story/Ep13Board";
@@ -73,6 +76,12 @@ export const RemotionRoot: React.FC = () => (
     <Still id="ProfilePicture" component={ProfilePicture} width={1080} height={1080} />
     <Still id="Cast-Lineup" component={CastLineup} width={W} height={H} />
     <Still id="Cast-Sheet" component={CastSheet} width={W} height={H} />
+    <Still id="Concept-A" component={ConceptA} width={W} height={H} defaultProps={{ silhouette: false }} />
+    <Still id="Concept-B" component={ConceptB} width={W} height={H} defaultProps={{ silhouette: false }} />
+    <Still id="Concept-C" component={ConceptC} width={W} height={H} defaultProps={{ silhouette: false }} />
+    <Still id="Concept-A-Silhouette" component={ConceptA} width={W} height={H} defaultProps={{ silhouette: true }} />
+    <Still id="Concept-B-Silhouette" component={ConceptB} width={W} height={H} defaultProps={{ silhouette: true }} />
+    <Still id="Concept-C-Silhouette" component={ConceptC} width={W} height={H} defaultProps={{ silhouette: true }} />
     <Still id="Cast25-Lineup-A" component={Cast25LineupA} width={W} height={H} />
     <Still id="Cast25-Lineup-B" component={Cast25LineupB} width={W} height={H} />
     <Still id="Cast25-Sheet" component={Cast25Sheet} width={W} height={H} />
