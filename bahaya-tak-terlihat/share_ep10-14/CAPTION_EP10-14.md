@@ -109,3 +109,33 @@ Kirim video ini ke saudara yang tinggal bareng orang tua. Di rumahmu, kamar mand
 
 #lansia #orangtua #kamarmandi #antislip #keselamatanrumah #k3 #bahayataktelihat #fyp
 ```
+
+---
+
+## EP15 — Gagang Panci ke Dalam (air panas & anak)
+Video: `video/EP15_AirPanas_1080p60.mp4` · Cover: `Cover_EP15.jpg`
+```
+Satu kebiasaan kecil di dapur yang bikin anak jauh lebih aman 🍲
+
+Buat si kecil, gagang panci yang nongol kelihatan kayak mainan. Biasain tiga hal: putar gagang panci ke dalam, taruh termos dan dispenser air panas di tempat tinggi, ajak anak main di luar dapur pas masak. Kalau terlanjur kena: siram air mengalir yang sejuk sekitar 20 menit. Jangan pakai es, odol, mentega, atau kecap. Tutup kain bersih, lalu ke dokter.
+
+Putar gagang panci hari ini, terus tulis "gagang aman" di komen ✅ Simpan dan tag saudara yang punya anak kecil.
+
+#keselamatananak #parenting #dapuraman #lukabakar #balita #k3 #bahayataktelihat #fyp
+```
+Komentar pin: `gagang aman ✅ baru sadar selama ini gagang pancinya selalu ngadep keluar 😅`
+
+---
+
+## EP16 — Salad Licik (kebersihan makanan)
+Video: `video/EP16_SaladLicik_1080p60.mp4` · Cover: `Cover_EP16.jpg`
+```
+Salad itu sehat, kuncinya ada di kebersihan 🥗
+
+Enzy Storia cerita sempat dirawat dan curiga gara-gara salad mentah. Semoga sehat terus, Kak! Sayurnya nggak salah, kuman bisa ikut dari tanah, air cucian, tangan, sampai es batu. Versi gampang 5 kunci keamanan pangan WHO: cuci tangan pakai sabun 20 detik, cuci sayur di air mengalir sambil digosok, pisahin talenan mentah dan matang, habisin salad sebelum 2 jam di suhu ruang, hindari es batu yang nggak jelas. Diare berdarah, demam, nyeri perut hebat, atau lewat 3 hari? Langsung ke dokter.
+
+Cuci sayur di air mengalir hari ini, terus tulis "salad bersih" di komen ✅ Tag teman yang paling hobi makan salad.
+
+#keamananpangan #salad #hidupsehat #diare #tipsdapur #k3 #bahayataktelihat #fyp
+```
+Komentar pin: `salad bersih ✅ talenan di rumahku ternyata cuma satu buat semua 😳 besok beli satu lagi`
