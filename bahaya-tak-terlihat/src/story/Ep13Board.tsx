@@ -5,318 +5,399 @@ import { BODY, C, HEAD } from "../brand";
 import type { CastExpression, CastPose } from "../Cast";
 import { CAST25, Cast25Name, SiHalus25 } from "../Cast25";
 import { contentShift } from "../Episode";
-import { HPBar, RoleIcon, SkillCard, VictoryBanner } from "../GameUI";
+import { RoleIcon } from "../GameUI";
 import { mix, PAL25 } from "../palette25";
 
-/* ================================================================ STORYBOARD EP13 "KOS TIGA LAJUR" (2 PART)
- * Frame still untuk moodboard klien, bukan video penuh. Palet B "Malam game".
- * Teks & fakta HANYA dari data/scripts/ep13a.txt + ep13b.txt dan catatan HUD di naskah_capcut/BERSAMBUNG_EP13-15.md.
- * Latar: dapur kos isometrik gelap. Teks di zona aman y 300–1680 (setelah geser 56 px).
+/* ================================================================ STORYBOARD EP13 "KOS TIGA LAJUR" (2 PART) — ARAH HANGAT
+ * Frame still untuk moodboard klien, bukan video penuh.
+ * Revisi klien: TANPA neon/scanline. Palet A "Hangat terang" sebagai dasar (krem/peach, kayu, bayangan coklat-ungu),
+ * malam hari dengan bohlam kuning hangat dari lorong kos (lampu dapur sengaja MATI: Bimo mau menyalakannya di Part 1).
+ * Set sitkom 1 titik hilang: dinding belakang (jendela + bulan, rak piring, rak mi, kulkas kecil, kompor 2 tungku,
+ * tabung gas di kolong), dinding kiri (pintu lorong + saklar), lantai ubin. Kamera per shot: wide / medium / close-up.
+ * UI game hanya aksen kecil. Teks & fakta HANYA dari data/scripts/ep13a.txt + ep13b.txt.
+ * Zona teks y 300–1680 setelah geser 56 px.
  */
 
-const P = PAL25.B;
+const P = PAL25.A;
 const INK = P.ink;
 const SHIFT = contentShift(13); // 56
-const GAS = "#7DFF8A"; // kabut gas hijau
+const SHADOW = "rgba(74,38,70,0.38)"; // coklat-ungu lembut
+const NIGHT = "#4A2C4E";
+const BULB = "#FFC24A";
+const WARM = "#FFD98A";
+const GAS = "#9BD97E"; // kabut gas hijau lembut
 const TANK = "#E8663D";
-const RED = "#FF4B4B";
+const WOOD = "#B9774A";
+const WOOD_D = "#8A5232";
+const TOP = "#F3E1C7";
+const RED = "#E8443A";
+const CREAM = P.panel;
 
-/* ---------------------------------------------------------------- geometri ruang */
-const CX = 540;
-const CY = 470;
-const TW = 84;
-const TH = 42;
-const iso = (i: number, j: number, v = 0): [number, number] => [CX + (i - j) * TW, CY + (i + j) * TH - v];
+/* ---------------------------------------------------------------- set dapur (koordinat dunia) */
+const VX = 600;
+const VY = 640; // titik hilang
+const FL = 1170; // garis lantai dinding belakang
+const BX = 260; // sudut dinding kiri-belakang
+/** titik lantai: u = x di garis lantai belakang, y = kedalaman layar */
+const fx = (u: number, y: number) => VX + ((u - VX) * (y - VY)) / (FL - VY);
+/** dinding kiri: x layar → [y lantai, skala tinggi] */
+const lw = (x: number): [number, number] => [FL + ((BX - x) * (FL - VY)) / (VX - BX), (VX - x) / (VX - BX)];
+const lwPt = (x: number, v: number): [number, number] => {
+  const [yb, k] = lw(x);
+  return [x, yb - v * k];
+};
 const pts = (a: [number, number][]) => a.map((p) => p.join(",")).join(" ");
-/** titik di dinding kiri (j) / kanan (i) */
-const wl = (j: number, v: number) => iso(0, j, v);
-const wr = (i: number, v: number) => iso(i, 0, v);
+const S = { stroke: INK, strokeWidth: 6, strokeLinejoin: "round" as const, strokeLinecap: "round" as const };
 
-const IsoBox: React.FC<{ i0: number; i1: number; j0: number; j1: number; h: number; col: string; v0?: number }> = ({ i0, i1, j0, j1, h, col, v0 = 0 }) => {
-  const top = mix(col, "#FFFFFF", 0.18);
-  const left = col;
-  const right = mix(col, INK, 0.35);
-  return (
-    <g stroke={INK} strokeWidth={5} strokeLinejoin="round">
-      <polygon points={pts([iso(i0, j1, v0), iso(i1, j1, v0), iso(i1, j1, v0 + h), iso(i0, j1, v0 + h)])} fill={left} />
-      <polygon points={pts([iso(i1, j0, v0), iso(i1, j1, v0), iso(i1, j1, v0 + h), iso(i1, j0, v0 + h)])} fill={right} />
-      <polygon points={pts([iso(i0, j0, v0 + h), iso(i1, j0, v0 + h), iso(i1, j1, v0 + h), iso(i0, j1, v0 + h)])} fill={top} />
-    </g>
-  );
-};
-
-type KitchenOpt = { dark?: number; doorOpen?: boolean; note?: boolean; tank?: boolean };
-
-const Kitchen: React.FC<KitchenOpt> = ({ dark = 0.25, doorOpen = false, note = false }) => {
-  const tiles: React.ReactNode[] = [];
-  for (let i = 0; i < 20; i++)
-    for (let j = 0; j < 20; j++) {
-      const [x, y] = iso(i + 0.5, j + 0.5);
-      if (x < -TW || x > 1080 + TW || y > 1920 + TH) continue;
-      tiles.push(
-        <polygon
-          key={`${i}-${j}`}
-          points={`${x},${y - TH} ${x + TW},${y} ${x},${y + TH} ${x - TW},${y}`}
-          fill={(i + j) % 2 ? P.floorA : P.floorB}
-          stroke={P.grout}
-          strokeOpacity={P.groutOpacity * 0.8}
-          strokeWidth={2.5}
-        />,
-      );
+const Floor: React.FC = () => {
+  const rows: number[] = [FL];
+  let y = FL;
+  let d = 46;
+  while (y < 2600) {
+    y += d;
+    d *= 1.22;
+    rows.push(y);
+  }
+  const cols: number[] = [];
+  for (let u = -1400; u <= 2600; u += 120) cols.push(u);
+  const q: React.ReactNode[] = [];
+  for (let r = 0; r < rows.length - 1; r++)
+    for (let c = 0; c < cols.length - 1; c++) {
+      const [y0, y1] = [rows[r], rows[r + 1]];
+      const a: [number, number][] = [
+        [fx(cols[c], y0), y0],
+        [fx(cols[c + 1], y0), y0],
+        [fx(cols[c + 1], y1), y1],
+        [fx(cols[c], y1), y1],
+      ];
+      q.push(<polygon key={`${r}-${c}`} points={pts(a)} fill={(r + c) % 2 ? P.floorA : P.floorB} stroke={P.grout} strokeOpacity={0.35} strokeWidth={2} />);
     }
-  const edgeL = CY + CX * 0.5;
-  const rays = 14;
-  return (
-    <svg width={1080} height={1920} viewBox="0 0 1080 1920" style={{ position: "absolute", inset: 0 }}>
-      <defs>
-        <linearGradient id="e13wl" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor={P.wallTop} />
-          <stop offset="1" stopColor={P.wallL} />
-        </linearGradient>
-        <linearGradient id="e13wr" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor={mix(P.wallTop, P.wallR, 0.4)} />
-          <stop offset="1" stopColor={P.wallR} />
-        </linearGradient>
-        <radialGradient id="e13glow" cx="0.5" cy="0.5" r="0.5">
-          <stop offset="0" stopColor="#8E7BFF" stopOpacity={0.45} />
-          <stop offset="1" stopColor="#8E7BFF" stopOpacity={0} />
-        </radialGradient>
-        <radialGradient id="e13fade" cx="0.5" cy="0" r="1">
-          <stop offset="0.5" stopColor={INK} stopOpacity={0} />
-          <stop offset="1" stopColor={INK} stopOpacity={0.6} />
-        </radialGradient>
-      </defs>
-      <polygon points={`0,0 ${CX},0 ${CX},${CY} 0,${edgeL}`} fill="url(#e13wl)" />
-      <polygon points={`${CX},0 1080,0 1080,${edgeL} ${CX},${CY}`} fill="url(#e13wr)" />
-      {new Array(rays).fill(0).map((_, k) => {
-        const a0 = (k / rays) * Math.PI * 2;
-        const a1 = a0 + Math.PI / rays;
-        const R = 1700;
-        const [ox, oy] = [CX, 900];
-        return <polygon key={k} points={`${ox},${oy} ${ox + Math.cos(a0) * R},${oy + Math.sin(a0) * R} ${ox + Math.cos(a1) * R},${oy + Math.sin(a1) * R}`} fill={P.rays} opacity={0.08} />;
-      })}
-      <ellipse cx={CX} cy={880} rx={620} ry={520} fill="url(#e13glow)" />
-
-      {/* pintu kos (dinding kiri) */}
-      <polygon points={pts([wl(1.4, 0), wl(3.2, 0), wl(3.2, 300), wl(1.4, 300)])} fill={INK} />
-      {doorOpen ? (
-        <g>
-          <polygon points={pts([wl(1.5, 0), wl(3.1, 0), wl(3.1, 290), wl(1.5, 290)])} fill="#3C5FA8" />
-          <polygon points={pts([wl(1.5, 0), wl(3.1, 0), wl(3.1, 290), wl(1.5, 290)])} fill="#9FE8FF" opacity={0.35} />
-          {/* daun pintu terbuka ke dalam */}
-          <polygon points={pts([wl(3.1, 0), wl(3.1, 290), iso(1.5, 3.3, 290), iso(1.5, 3.3, 0)])} fill={mix(P.wallL, "#FFFFFF", 0.15)} stroke={INK} strokeWidth={5} strokeLinejoin="round" />
-        </g>
-      ) : (
-        <g>
-          <polygon points={pts([wl(1.5, 0), wl(3.1, 0), wl(3.1, 290), wl(1.5, 290)])} fill={mix(P.wallL, "#FFFFFF", 0.12)} stroke={INK} strokeWidth={4} />
-          <circle cx={wl(2.85, 140)[0]} cy={wl(2.85, 140)[1]} r={8} fill={C.yellow} stroke={INK} strokeWidth={3} />
-        </g>
-      )}
-      {/* jendela + bulan (dinding kiri) */}
-      <polygon points={pts([wl(4.0, 130), wl(5.9, 130), wl(5.9, 320), wl(4.0, 320)])} fill={INK} />
-      <polygon points={pts([wl(4.1, 140), wl(5.8, 140), wl(5.8, 310), wl(4.1, 310)])} fill={P.window} />
-      <circle cx={wl(5.1, 250)[0]} cy={wl(5.1, 250)[1]} r={24} fill="#FFF6C9" opacity={0.9} />
-      <line x1={wl(4.95, 140)[0]} y1={wl(4.95, 140)[1]} x2={wl(4.95, 310)[0]} y2={wl(4.95, 310)[1]} stroke={INK} strokeWidth={8} />
-
-      {/* rak dinding kanan */}
-      <IsoBox i0={1.2} i1={4.4} j0={0} j1={0.6} h={70} v0={250} col="#3A2E7A" />
-
-      {/* lantai */}
-      <g>{tiles}</g>
-      <polygon points={`0,${edgeL} ${CX},${CY} 1080,${edgeL} 1080,1920 0,1920`} fill="url(#e13fade)" />
-      <polyline points={`0,${edgeL} ${CX},${CY} 1080,${edgeL}`} fill="none" stroke={INK} strokeWidth={14} strokeLinejoin="round" />
-      <polyline points={`0,${edgeL - 4} ${CX},${CY - 4} 1080,${edgeL - 4}`} fill="none" stroke={P.skirting} strokeWidth={5} strokeLinejoin="round" />
-      <line x1={CX} y1={0} x2={CX} y2={CY} stroke={INK} strokeWidth={8} opacity={0.6} />
-
-      {/* meja dapur + kompor (dinding kanan) */}
-      <IsoBox i0={1.0} i1={4.6} j0={0} j1={1.25} h={150} col="#4B3C96" />
-      {/* tombol laci */}
-      {[1.8, 2.9, 4.0].map((i) => {
-        const [x, y] = iso(i, 1.25, 75);
-        return <line key={i} x1={x - 20} y1={y - 10} x2={x + 20} y2={y + 10} stroke={P.accent} strokeWidth={8} strokeLinecap="round" opacity={0.7} />;
-      })}
-      <IsoBox i0={2.0} i1={3.9} j0={0.2} j1={1.05} h={20} v0={150} col="#2B2B3A" />
-      {[2.5, 3.4].map((i) => {
-        const [x, y] = iso(i, 0.62, 172);
-        return (
-          <g key={i}>
-            <ellipse cx={x} cy={y} rx={34} ry={17} fill="#15151F" stroke="#8A93A6" strokeWidth={4} />
-            <ellipse cx={x} cy={y} rx={16} ry={8} fill="none" stroke="#5C6478" strokeWidth={4} />
-          </g>
-        );
-      })}
-      {note && (
-        <g>
-          {/* kertas tanggal pasang dekat kompor */}
-          <polygon points={pts([wr(4.0, 175), wr(4.55, 175), wr(4.55, 240), wr(4.0, 240)])} fill={C.yellow} stroke={INK} strokeWidth={4} strokeLinejoin="round" />
-          <line x1={wr(4.07, 215)[0]} y1={wr(4.07, 215)[1]} x2={wr(4.48, 215)[0]} y2={wr(4.48, 215)[1]} stroke={INK} strokeWidth={4} />
-          <line x1={wr(4.07, 197)[0]} y1={wr(4.07, 197)[1]} x2={wr(4.38, 197)[0]} y2={wr(4.38, 197)[1]} stroke={INK} strokeWidth={4} />
-        </g>
-      )}
-      <AbsoluteFillRect opacity={dark} />
-    </svg>
-  );
+  return <g>{q}</g>;
 };
-const AbsoluteFillRect: React.FC<{ opacity: number }> = ({ opacity }) => <rect x={0} y={0} width={1080} height={1920} fill={INK} opacity={opacity} />;
 
-/* ---------------------------------------------------------------- props */
 /** tabung elpiji generik + regulator; (x, feet) = tengah bawah */
-const Tank: React.FC<{ x: number; feet: number; h?: number; hose?: [number, number] | false; glow?: boolean; ghost?: boolean; reg?: boolean }> = ({ x, feet, h = 290, hose = [800, 690], glow, ghost, reg = true }) => {
-  const w = h * 0.6;
+const TankG: React.FC<{ x: number; feet: number; h?: number; reg?: boolean; glow?: boolean }> = ({ x, feet, h = 170, reg = true, glow }) => {
+  const w = h * 0.62;
   const top = feet - h;
-  if (ghost)
-    return (
-      <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
-        <ellipse cx={x} cy={feet} rx={w * 0.62} ry={w * 0.2} fill="none" stroke={P.accent} strokeWidth={5} strokeDasharray="18 12" opacity={0.8} />
-      </svg>
-    );
-  const rx = x + w * 0.05;
-  const ry = top - 20;
   return (
-    <svg width={1080} height={1920} style={{ position: "absolute", inset: 0, overflow: "visible" }}>
-      <ellipse cx={x} cy={feet} rx={w * 0.62} ry={w * 0.18} fill="#000" opacity={0.45} />
-      {hose && (
-        <g fill="none" strokeLinecap="round">
-          <path d={`M${rx + 34} ${ry + 4} C ${rx + 120} ${ry - 40}, ${hose[0] + 40} ${hose[1] + 160}, ${hose[0]} ${hose[1]}`} stroke={INK} strokeWidth={20} />
-          <path d={`M${rx + 34} ${ry + 4} C ${rx + 120} ${ry - 40}, ${hose[0] + 40} ${hose[1] + 160}, ${hose[0]} ${hose[1]}`} stroke="#E9E4F2" strokeWidth={10} />
+    <g {...S} strokeWidth={Math.max(4, h / 36)}>
+      {glow && <ellipse cx={x} cy={feet - h * 0.4} rx={w * 0.9} ry={h * 0.7} fill={GAS} opacity={0.35} stroke="none" />}
+      <path d={`M${x - w * 0.34} ${top + h * 0.24} L${x - w * 0.3} ${top + 8} Q${x} ${top - 4} ${x + w * 0.3} ${top + 8} L${x + w * 0.34} ${top + h * 0.24} Z`} fill={mix(TANK, INK, 0.2)} />
+      <rect x={x - w / 2} y={top + h * 0.2} width={w} height={h * 0.72} rx={w * 0.34} fill={TANK} />
+      <rect x={x - w / 2} y={top + h * 0.5} width={w} height={h * 0.08} fill={mix(TANK, INK, 0.3)} />
+      <path d={`M${x - w * 0.3} ${top + h * 0.32} Q${x - w * 0.35} ${top + h * 0.6} ${x - w * 0.28} ${top + h * 0.82}`} fill="none" stroke="rgba(255,255,255,0.55)" strokeWidth={h / 22} />
+      <rect x={x - w * 0.42} y={feet - h * 0.1} width={w * 0.84} height={h * 0.1} rx={6} fill={mix(TANK, INK, 0.35)} />
+      {reg && (
+        <g>
+          <rect x={x - w * 0.22} y={top - h * 0.1} width={w * 0.44} height={h * 0.14} rx={8} fill="#D9D2E6" />
+          <circle cx={x} cy={top - h * 0.03} r={h * 0.045} fill="#FFFFFF" strokeWidth={3} />
         </g>
       )}
-      <g stroke={INK} strokeWidth={6} strokeLinejoin="round">
-        {glow && <rect x={x - w / 2 - 14} y={top + h * 0.22 - 14} width={w + 28} height={h * 0.74 + 20} rx={w * 0.38} fill="none" stroke={GAS} strokeWidth={10} opacity={0.5} />}
-        {/* kerah atas */}
-        <path d={`M${x - w * 0.34} ${top + h * 0.24} L${x - w * 0.3} ${top + 10} Q${x} ${top - 4} ${x + w * 0.3} ${top + 10} L${x + w * 0.34} ${top + h * 0.24} Z`} fill={mix(TANK, INK, 0.2)} />
-        <ellipse cx={x - w * 0.12} cy={top + h * 0.12} rx={w * 0.08} ry={h * 0.04} fill={INK} />
-        <ellipse cx={x + w * 0.12} cy={top + h * 0.12} rx={w * 0.08} ry={h * 0.04} fill={INK} />
-        {/* badan */}
-        <rect x={x - w / 2} y={top + h * 0.2} width={w} height={h * 0.72} rx={w * 0.34} fill={TANK} />
-        <rect x={x - w / 2} y={top + h * 0.5} width={w} height={h * 0.09} fill={mix(TANK, INK, 0.3)} />
-        <path d={`M${x - w * 0.32} ${top + h * 0.32} Q${x - w * 0.36} ${top + h * 0.6} ${x - w * 0.3} ${top + h * 0.82}`} fill="none" stroke="rgba(255,255,255,0.5)" strokeWidth={10} />
-        {/* kaki */}
-        <rect x={x - w * 0.42} y={feet - h * 0.1} width={w * 0.84} height={h * 0.1} rx={8} fill={mix(TANK, INK, 0.35)} />
-        {/* regulator */}
-        {reg && <><rect x={rx - 30} y={ry - 26} width={64} height={44} rx={10} fill="#C9C3F5" />
-        <circle cx={rx + 2} cy={ry - 4} r={14} fill="#FFFFFF" />
-        <line x1={rx + 2} y1={ry - 4} x2={rx + 10} y2={ry - 12} stroke={INK} strokeWidth={4} />
-        <rect x={rx - 10} y={ry + 16} width={22} height={16} fill="#8A93A6" /></>}
-      </g>
-    </svg>
+    </g>
   );
 };
 
 /** mangkok mi goreng (cx, cy = tengah mulut mangkok) */
-const MiBowl: React.FC<{ cx: number; cy: number; s?: number; shine?: boolean }> = ({ cx, cy, s = 1, shine }) => (
-  <svg width={1080} height={1920} style={{ position: "absolute", inset: 0, overflow: "visible" }}>
-    <g transform={`translate(${cx} ${cy}) scale(${s})`} stroke={INK} strokeWidth={6} strokeLinejoin="round" strokeLinecap="round">
-      {shine &&
-        new Array(10).fill(0).map((_, k) => {
-          const a = (k / 10) * Math.PI * 2;
-          return <line key={k} x1={Math.cos(a) * 120} y1={Math.sin(a) * 90 - 10} x2={Math.cos(a) * 165} y2={Math.sin(a) * 125 - 10} stroke={C.yellow} strokeWidth={8} />;
-        })}
-      <path d="M-40 -46 Q-50 -80 -36 -104 M0 -50 Q-10 -86 6 -112 M40 -46 Q30 -80 44 -104" fill="none" stroke="#FFFFFF" strokeWidth={6} opacity={0.75} />
-      <ellipse cx={0} cy={-6} rx={96} ry={30} fill="#F2B33D" />
-      <path d="M-70 -14 Q-40 -34 -10 -12 Q20 -36 50 -12 Q66 -24 78 -10" fill="none" stroke="#C97E14" strokeWidth={6} />
-      <circle cx={30} cy={-22} r={14} fill="#FFF3E2" />
-      <circle cx={30} cy={-22} r={6} fill={C.yellow} strokeWidth={3} />
-      <path d="M-100 0 Q-96 80 0 84 Q96 80 100 0 Z" fill={C.pink} />
-      <path d="M-84 30 Q0 54 84 30" fill="none" stroke="#FFFFFF" strokeWidth={6} opacity={0.6} />
-      <rect x={-34} y={80} width={68} height={16} rx={6} fill={mix(C.pink, INK, 0.3)} />
-    </g>
-  </svg>
+const MiBowlG: React.FC<{ cx: number; cy: number; s?: number; steam?: boolean }> = ({ cx, cy, s = 1, steam = true }) => (
+  <g transform={`translate(${cx} ${cy}) scale(${s})`} {...S}>
+    {steam && <path d="M-40 -46 Q-50 -80 -36 -104 M0 -50 Q-10 -86 6 -112 M40 -46 Q30 -80 44 -104" fill="none" stroke="#FFFFFF" strokeWidth={6} opacity={0.8} />}
+    <ellipse cx={0} cy={-6} rx={96} ry={30} fill="#F2B33D" />
+    <path d="M-70 -14 Q-40 -34 -10 -12 Q20 -36 50 -12 Q66 -24 78 -10" fill="none" stroke="#C97E14" strokeWidth={6} />
+    <circle cx={30} cy={-22} r={14} fill="#FFF3E2" />
+    <circle cx={30} cy={-22} r={6} fill={C.yellow} strokeWidth={3} />
+    <path d="M-100 0 Q-96 80 0 84 Q96 80 100 0 Z" fill="#F0606F" />
+    <path d="M-84 30 Q0 54 84 30" fill="none" stroke="#FFFFFF" strokeWidth={6} opacity={0.6} />
+    <rect x={-34} y={80} width={68} height={16} rx={6} fill="#B8404E" />
+  </g>
 );
 
-/** kabut gas berat: ngumpul dekat lantai */
-const GasFog: React.FC<{ y?: number; o?: number; x0?: number; x1?: number }> = ({ y = 1180, o = 0.55, x0 = -60, x1 = 1140 }) => {
-  const blobs = [0.05, 0.18, 0.32, 0.46, 0.6, 0.74, 0.88, 1.0];
+/** bungkus mi instan generik */
+const MiPack: React.FC<{ x: number; y: number; c: string; r?: number }> = ({ x, y, c, r = 0 }) => (
+  <g transform={`translate(${x} ${y}) rotate(${r})`} {...S} strokeWidth={4}>
+    <path d="M-34 -50 L34 -50 L38 0 L-38 0 Z" fill={c} />
+    <path d="M-34 -50 l6 -6 l6 6 l6 -6 l6 6 l6 -6 l6 6 l6 -6 l6 6 l6 -6 l6 6 l6 -6 l4 6" fill="none" strokeWidth={3} />
+    <ellipse cx={0} cy={-24} rx={18} ry={10} fill="#F2B33D" strokeWidth={3} />
+  </g>
+);
+
+type KitchenOpt = { lampOn?: boolean; tank?: "in" | "out"; note?: boolean; halus?: React.ReactNode; fog?: number; kitchenLight?: boolean };
+
+const Kitchen: React.FC<KitchenOpt> = ({ tank = "in", note = false, fog = 0, kitchenLight = false }) => {
+  const door: [number, number][] = [lwPt(60, 0), lwPt(200, 0), lwPt(200, 520), lwPt(60, 520)];
+  const [swx, swy] = lwPt(232, 300);
   return (
-    <svg width={1080} height={1920} style={{ position: "absolute", inset: 0, pointerEvents: "none" }}>
+    <svg width={1080} height={1920} viewBox="0 0 1080 1920" style={{ position: "absolute", left: 0, top: 0, overflow: "visible" }}>
       <defs>
-        <radialGradient id="e13fog">
-          <stop offset="0" stopColor={GAS} stopOpacity={0.9} />
-          <stop offset="0.6" stopColor={GAS} stopOpacity={0.35} />
-          <stop offset="1" stopColor={GAS} stopOpacity={0} />
+        <linearGradient id="k13back" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor={P.wallTop} />
+          <stop offset="1" stopColor={P.wallR} />
+        </linearGradient>
+        <linearGradient id="k13left" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor={P.wallL} />
+          <stop offset="1" stopColor={mix(P.wallL, P.wallR, 0.6)} />
+        </linearGradient>
+        <linearGradient id="k13sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#1E2150" />
+          <stop offset="1" stopColor="#4B3C7A" />
+        </linearGradient>
+        <radialGradient id="k13door" cx="0.5" cy="0.3" r="0.8">
+          <stop offset="0" stopColor="#FFF4CF" />
+          <stop offset="0.5" stopColor={WARM} />
+          <stop offset="1" stopColor="#E8A04A" />
         </radialGradient>
+        <linearGradient id="k13spill" x1="0" y1="0" x2="1" y2="0.4">
+          <stop offset="0" stopColor={WARM} stopOpacity={0.55} />
+          <stop offset="1" stopColor={WARM} stopOpacity={0} />
+        </linearGradient>
+        <linearGradient id="k13fog" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor={GAS} stopOpacity={0} />
+          <stop offset="1" stopColor={GAS} stopOpacity={0.75} />
+        </linearGradient>
       </defs>
-      <g opacity={o}>
-        {blobs.map((b, k) => (
-          <ellipse key={k} cx={x0 + (x1 - x0) * b} cy={y + (k % 2 ? 30 : -10)} rx={170 + (k % 3) * 30} ry={70 + (k % 2) * 20} fill="url(#e13fog)" />
-        ))}
+      {/* dinding belakang & kiri */}
+      <rect x={BX} y={-900} width={1600} height={FL + 900} fill="url(#k13back)" />
+      <polygon points={pts([[-600, -1300], [BX, -900], [BX, FL], lwPt(-600, 0)])} fill="url(#k13left)" />
+      <line x1={BX} y1={-900} x2={BX} y2={FL} stroke={mix(P.wallR, INK, 0.25)} strokeWidth={5} />
+      {/* plint kayu */}
+      <rect x={BX} y={FL - 26} width={1600} height={26} fill={WOOD} stroke={INK} strokeWidth={4} />
+      <polygon points={pts([lwPt(BX, 0), lwPt(BX, 26), lwPt(-600, 26), lwPt(-600, 0)])} fill={WOOD} stroke={INK} strokeWidth={4} />
+      <Floor />
+
+      {/* PINTU LORONG (dinding kiri) + bohlam lorong yang hangat */}
+      <polygon points={pts([lwPt(48, -4), lwPt(212, -4), lwPt(212, 536), lwPt(48, 536)])} fill={WOOD_D} stroke={INK} strokeWidth={6} />
+      <polygon points={pts(door)} fill="url(#k13door)" stroke={INK} strokeWidth={4} />
+      <line x1={130} y1={lwPt(130, 520)[1]} x2={130} y2={lwPt(130, 450)[1]} stroke={INK} strokeWidth={4} />
+      <circle cx={130} cy={lwPt(130, 430)[1]} r={60} fill="#FFFFFF" opacity={0.45} />
+      <circle cx={130} cy={lwPt(130, 430)[1]} r={20} fill={BULB} stroke={INK} strokeWidth={4} />
+      {/* cahaya jatuh dari pintu */}
+      <polygon points={pts([lwPt(60, 0), lwPt(200, 0), [760, 1380], [640, 1960]])} fill="url(#k13spill)" />
+      {/* saklar di dinding kiri */}
+      <polygon points={pts([[swx - 16, swy - 30], [swx + 16, swy - 40], [swx + 16, swy + 14], [swx - 16, swy + 24]])} fill="#FFFFFF" stroke={INK} strokeWidth={4} />
+      <polygon points={pts([[swx - 6, swy - 16], [swx + 6, swy - 20], [swx + 6, swy + 2], [swx - 6, swy + 6]])} fill="#E9E0D4" stroke={INK} strokeWidth={3} />
+
+      {/* JENDELA MALAM + bulan */}
+      <rect x={490} y={340} width={320} height={300} rx={10} fill={WOOD_D} stroke={INK} strokeWidth={6} />
+      <rect x={506} y={356} width={288} height={268} fill="url(#k13sky)" stroke={INK} strokeWidth={4} />
+      <circle cx={730} cy={420} r={36} fill="#FFF3C4" />
+      <circle cx={746} cy={410} r={34} fill="#2A2A5E" opacity={0.0} />
+      {[
+        [560, 400],
+        [620, 470],
+        [690, 520],
+        [770, 560],
+        [540, 560],
+      ].map(([x, y], k) => (
+        <circle key={k} cx={x} cy={y} r={3.5} fill="#FFF3C4" />
+      ))}
+      <path d="M506 600 L560 560 L610 590 L660 548 L720 586 L794 556 L794 624 L506 624 Z" fill="#2A2350" />
+      <line x1={650} y1={356} x2={650} y2={624} stroke={WOOD_D} strokeWidth={10} />
+      <rect x={480} y={634} width={340} height={20} rx={6} fill={WOOD} stroke={INK} strokeWidth={4} />
+
+      {/* rak mi instan di atas kulkas */}
+      <rect x={290} y={690} width={180} height={16} rx={4} fill={WOOD} stroke={INK} strokeWidth={4} />
+      <MiPack x={330} y={690} c="#F2C230" r={-4} />
+      <MiPack x={400} y={690} c="#E8663D" r={3} />
+      <g {...S} strokeWidth={4}>
+        <rect x={436} y={640} width={30} height={50} rx={6} fill="#CFEFFF" />
+        <rect x={436} y={632} width={30} height={12} rx={3} fill={RED} />
       </g>
+      {/* KULKAS KECIL + magnet */}
+      <g {...S}>
+        <rect x={286} y={800} width={190} height={FL - 800 + 4} rx={18} fill="#F6F1EA" />
+        <rect x={466} y={808} width={18} height={FL - 808} rx={6} fill="#D8CFC6" />
+        <line x1={292} y1={900} x2={470} y2={900} strokeWidth={5} />
+        <rect x={446} y={830} width={12} height={50} rx={5} fill="#BDB3AA" strokeWidth={4} />
+        <rect x={446} y={920} width={12} height={80} rx={5} fill="#BDB3AA" strokeWidth={4} />
+        <circle cx={320} cy={830} r={11} fill={RED} strokeWidth={3} />
+        <rect x={350} y={940} width={58} height={70} fill="#FFF8D6" strokeWidth={3} transform="rotate(4 379 975)" />
+        <circle cx={379} cy={940} r={8} fill={P.role.tank.main} strokeWidth={3} />
+        <path d="M326 1040 l12 -18 l12 18 Z" fill={P.role.assassin.main} strokeWidth={3} />
+        <rect x={388} y={1060} width={22} height={22} rx={4} fill={P.role.mage.main} strokeWidth={3} />
+      </g>
+
+      {/* RAK PIRING di dinding kanan atas meja */}
+      <g {...S} strokeWidth={5}>
+        <rect x={880} y={690} width={190} height={130} rx={10} fill="none" stroke={WOOD_D} strokeWidth={10} />
+        {[0, 1, 2, 3, 4].map((k) => (
+          <ellipse key={k} cx={905 + k * 34} cy={752} rx={14} ry={52} fill={k % 2 ? "#FFFFFF" : "#CFE7F5"} />
+        ))}
+        <rect x={874} y={812} width={202} height={14} rx={5} fill={WOOD} />
+      </g>
+      {/* bohlam dapur (MATI) */}
+      <line x1={860} y1={-900} x2={860} y2={210} stroke={INK} strokeWidth={5} />
+      <path d="M836 208 L884 208 L878 230 L842 230 Z" fill="#7A6C63" stroke={INK} strokeWidth={4} />
+      <circle cx={860} cy={262} r={34} fill={kitchenLight ? BULB : "#E9E2D6"} stroke={INK} strokeWidth={5} />
+
+      {/* MEJA DAPUR kayu */}
+      <g {...S}>
+        <rect x={520} y={975} width={700} height={FL - 975} fill={WOOD} />
+        {/* bay terbuka di bawah kompor */}
+        <rect x={640} y={1000} width={230} height={FL - 1010} rx={8} fill="#3A2230" />
+        <rect x={890} y={1000} width={150} height={FL - 1010} rx={8} fill={mix(WOOD, "#FFFFFF", 0.1)} />
+        <rect x={540} y={1000} width={84} height={FL - 1010} rx={8} fill={mix(WOOD, "#FFFFFF", 0.1)} />
+        <circle cx={606} cy={1080} r={7} fill={WOOD_D} strokeWidth={3} />
+        <circle cx={906} cy={1080} r={7} fill={WOOD_D} strokeWidth={3} />
+        <rect x={505} y={944} width={730} height={34} rx={8} fill={TOP} />
+        {/* lap tergantung di pengait */}
+        <circle cx={1060} cy={990} r={8} fill="#8A93A6" strokeWidth={3} />
+        <path d="M1040 994 L1080 994 L1086 1090 Q1062 1100 1036 1090 Z" fill="#7FB6FF" strokeWidth={4} />
+        <path d="M1040 1030 L1082 1030 M1038 1060 L1084 1060" stroke="#FFFFFF" strokeWidth={5} />
+      </g>
+      {/* tabung di kolong + selang ke kompor */}
+      {tank === "in" && (
+        <g>
+          <path d="M770 1016 C 820 1000, 830 990, 820 970" fill="none" stroke={INK} strokeWidth={14} strokeLinecap="round" />
+          <path d="M770 1016 C 820 1000, 830 990, 820 970" fill="none" stroke="#E9E4F2" strokeWidth={7} strokeLinecap="round" />
+          <TankG x={755} feet={FL - 8} h={150} glow={fog > 0} />
+        </g>
+      )}
+      {tank === "out" && <ellipse cx={755} cy={FL - 12} rx={56} ry={10} fill="none" stroke="#FFF3E2" strokeWidth={4} strokeDasharray="12 9" opacity={0.6} />}
+      {/* KOMPOR 2 tungku + panci */}
+      <g {...S}>
+        <rect x={610} y={902} width={280} height={44} rx={10} fill="#3B3B4F" />
+        <rect x={610} y={902} width={280} height={12} rx={6} fill="#5C6478" />
+        <circle cx={660} cy={930} r={8} fill="#D9D2E6" strokeWidth={3} />
+        <circle cx={840} cy={930} r={8} fill="#D9D2E6" strokeWidth={3} />
+        <ellipse cx={800} cy={900} rx={48} ry={11} fill="#222230" strokeWidth={4} />
+        {/* panci */}
+        <path d="M630 816 L740 816 L732 896 Q685 906 638 896 Z" fill="#C9CEDA" />
+        <ellipse cx={685} cy={816} rx={56} ry={13} fill="#E9ECF2" />
+        <path d="M630 830 L606 824 M740 830 L764 824" strokeWidth={8} />
+      </g>
+      {note && (
+        <g {...S} strokeWidth={4}>
+          <rect x={900} y={860} width={74} height={70} fill={C.yellow} transform="rotate(-6 937 895)" />
+          <path d="M912 884 L962 880 M912 902 L950 899 M912 918 L958 915" strokeWidth={3} transform="rotate(-6 937 895)" />
+        </g>
+      )}
+      {/* kabut gas berat: ngumpul dekat lantai */}
+      {fog > 0 && (
+        <g opacity={fog}>
+          <rect x={-600} y={FL - 60} width={2400} height={500} fill="url(#k13fog)" />
+          {[180, 420, 660, 900, 1120].map((x, k) => (
+            <ellipse key={k} cx={x} cy={FL + 40 + (k % 2) * 60} rx={220} ry={60} fill={GAS} opacity={0.35} />
+          ))}
+        </g>
+      )}
     </svg>
   );
 };
 
-/** garis bau bergelombang dari (x0,y0) ke (x1,y1) */
-const Smell: React.FC<{ from: [number, number]; to: [number, number] }> = ({ from, to }) => (
-  <svg width={1080} height={1920} style={{ position: "absolute", inset: 0, pointerEvents: "none" }}>
-    {[-30, 0, 30].map((d, k) => {
-      const [x0, y0] = [from[0], from[1] + d];
-      const [x1, y1] = [to[0], to[1] + d * 0.4];
-      const mx = (x0 + x1) / 2;
-      const my = (y0 + y1) / 2;
-      return <path key={k} d={`M${x0} ${y0} Q${mx + 40} ${my - 60} ${mx} ${my} T${x1} ${y1}`} fill="none" stroke={GAS} strokeWidth={9} strokeLinecap="round" strokeDasharray="2 22" opacity={0.95} />;
-    })}
-  </svg>
-);
-
-/* ---------------------------------------------------------------- tokoh */
+/* ---------------------------------------------------------------- tokoh (koordinat dunia) */
 type Who = { id: Cast25Name; x: number; feet: number; size: number; ex: CastExpression; pose: CastPose; facing?: "left" | "right"; o?: number };
 const FEET = 640 / 680;
 const Person: React.FC<Who> = ({ id, x, feet, size, ex, pose, facing, o = 1 }) => {
   const Comp = CAST25[id].C;
   const w = size * (560 / 680);
-  const neon = P.role[CAST25[id].role].neon;
+  // cahaya dari pintu kiri → bayangan jatuh condong ke kanan
   return (
     <>
-      <svg width={1080} height={1920} style={{ position: "absolute", inset: 0, pointerEvents: "none", opacity: o }}>
-        <ellipse cx={x} cy={feet + 4} rx={size * 0.3} ry={size * 0.075} fill={neon} opacity={0.18} />
-        <ellipse cx={x} cy={feet + 4} rx={size * 0.24} ry={size * 0.055} fill="none" stroke={neon} strokeWidth={4} opacity={0.6} />
+      <svg width={1080} height={1920} style={{ position: "absolute", left: 0, top: 0, overflow: "visible", pointerEvents: "none" }}>
+        <ellipse cx={x + size * 0.22} cy={feet + 6} rx={size * 0.34} ry={size * 0.06} fill={SHADOW} transform={`skewX(-30) translate(${(feet + 6) * 0.577} 0)`} />
+        <ellipse cx={x} cy={feet + 4} rx={size * 0.2} ry={size * 0.045} fill={SHADOW} />
       </svg>
       <div style={{ position: "absolute", left: x - w / 2, top: feet - size * FEET, opacity: o }}>
-        <Comp size={size} expression={ex} pose={pose} facing={facing} seed={x} palette="B" />
+        <Comp size={size} expression={ex} pose={pose} facing={facing} seed={x} palette="A" />
       </div>
     </>
   );
 };
 
-const Halus: React.FC<{ x: number; feet: number; size: number; o?: number; hp?: number; timer?: string; mood?: "grin" | "laugh" | "scared" | "busted" | "sad" }> = ({ x, feet, size, o = 1, hp = 1, timer = "0:30", mood = "grin" }) => (
+const Halus: React.FC<{ x: number; feet: number; size: number; o?: number; hp?: number; timer?: string; mood?: "grin" | "laugh" | "scared" | "busted" | "sad"; creep?: boolean }> = ({ x, feet, size, o = 1, hp = 1, timer = "0:30", mood = "grin", creep = true }) => (
   <div style={{ position: "absolute", left: x - (size * 300) / 360 / 2, top: feet - size * 0.86, opacity: o }}>
-    <SiHalus25 size={size} variant="lpg" mood={mood} creep={{ hp, timer, aura: GAS }} palette="B" />
+    <SiHalus25 size={size} variant="lpg" mood={mood} creep={creep ? { hp, timer, aura: GAS } : false} palette="A" />
   </div>
 );
 
-/* ---------------------------------------------------------------- HUD & teks */
-const stroke = (px: number): React.CSSProperties => ({ WebkitTextStroke: `${px}px ${INK}`, paintOrder: "stroke fill" });
+/** benda dunia di atas tokoh (mangkok mi, tabung dibawa, dsb) */
+const WorldSvg: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <svg width={1080} height={1920} style={{ position: "absolute", left: 0, top: 0, overflow: "visible", pointerEvents: "none" }}>
+    {children}
+  </svg>
+);
 
-const Header: React.FC<{ part: 1 | 2; shot: number }> = ({ part, shot }) => (
+/** kamera: titik dunia (cx, cy) ditaruh di layar (540, 820), skala s */
+const Camera: React.FC<{ s?: number; cx?: number; cy?: number; children: React.ReactNode }> = ({ s = 1, cx = 540, cy = 820, children }) => (
+  <div style={{ position: "absolute", left: 0, top: 0, width: 1080, height: 1920, transformOrigin: "0 0", transform: `translate(${540 - cx * s}px, ${820 - cy * s}px) scale(${s})` }}>{children}</div>
+);
+
+/** gelap malam + hangat dari pintu (layar) */
+const NightLight: React.FC<{ lx?: number; ly?: number; k?: number }> = ({ lx = 140, ly = 900, k = 0.5 }) => (
+  <>
+    <AbsoluteFill style={{ background: `radial-gradient(circle at ${lx}px ${ly}px, rgba(74,44,78,0) 0px, rgba(74,44,78,${k * 0.45}) 520px, rgba(40,20,44,${k}) 1300px)`, pointerEvents: "none" }} />
+    <AbsoluteFill style={{ background: `radial-gradient(circle at ${lx}px ${ly}px, rgba(255,200,110,0.35) 0px, rgba(255,200,110,0) 640px)`, mixBlendMode: "screen", pointerEvents: "none" }} />
+  </>
+);
+
+/** prop latar depan: gelap + blur (kedalaman) */
+const Foreground: React.FC<{ kind: "stool" | "plant" | "kettle" | "doorframe"; side?: "left" | "right" }> = ({ kind, side = "left" }) => {
+  const flip = side === "right" ? "translate(1080 0) scale(-1 1)" : undefined;
+  const dark = "#2E1A2E";
+  return (
+    <svg width={1080} height={1920} style={{ position: "absolute", inset: 0, filter: "blur(7px)", pointerEvents: "none" }}>
+      <g transform={flip} fill={dark}>
+        {kind === "stool" && (
+          <g>
+            <ellipse cx={120} cy={1560} rx={230} ry={70} />
+            <rect x={-20} y={1560} width={40} height={400} />
+            <rect x={220} y={1560} width={40} height={400} />
+          </g>
+        )}
+        {kind === "plant" && (
+          <g>
+            <path d="M-40 1920 L-20 1700 L200 1700 L220 1920 Z" />
+            <path d="M80 1710 Q-60 1500 -80 1380 Q40 1480 90 1640 Q90 1420 170 1300 Q170 1500 120 1690 Q240 1520 330 1480 Q250 1620 130 1710 Z" />
+          </g>
+        )}
+        {kind === "kettle" && (
+          <g>
+            <rect x={-60} y={1640} width={360} height={60} rx={20} />
+            <path d="M20 1640 Q20 1480 140 1470 Q260 1480 260 1640 Z" />
+            <path d="M250 1560 Q330 1540 360 1480 L380 1500 Q350 1580 260 1600 Z" />
+          </g>
+        )}
+        {kind === "doorframe" && <rect x={-40} y={0} width={110} height={1920} />}
+      </g>
+    </svg>
+  );
+};
+
+/* ---------------------------------------------------------------- HUD (kecil, hangat) & teks */
+const stroke = (px: number, col = INK): React.CSSProperties => ({ WebkitTextStroke: `${px}px ${col}`, paintOrder: "stroke fill" });
+const roleText = (id: Cast25Name) => mix(P.role[CAST25[id].role].main, INK, 0.45); // >= 6:1 di atas krem
+
+const Header: React.FC<{ part: 1 | 2; shot: number; cam: string }> = ({ part, shot, cam }) => (
   <div style={{ position: "absolute", top: 250, left: 50, right: 50, display: "flex", justifyContent: "space-between", alignItems: "flex-start", fontFamily: BODY, fontWeight: 800 }}>
-    <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "6px 20px", borderRadius: 999, background: "rgba(14,8,32,0.75)", border: `3px solid ${P.accent}`, color: P.text, fontSize: 30 }}>
+    <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "4px 20px", borderRadius: 999, background: "rgba(255,245,232,0.92)", border: `3px solid ${INK}`, color: INK, fontSize: 28 }}>
       <span>👁️</span>@bahayatakterlihat
     </div>
     <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 6 }}>
-      <div style={{ padding: "6px 20px", borderRadius: 999, background: P.accent, color: INK, border: `3px solid ${INK}`, fontSize: 30 }}>EP13 · PART {part}/2</div>
-      <div style={{ padding: "0 14px", borderRadius: 10, background: "rgba(14,8,32,0.8)", color: P.textMuted, fontSize: 22, letterSpacing: 2 }}>STORYBOARD · SHOT {String(shot).padStart(2, "0")}/10</div>
+      <div style={{ padding: "4px 20px", borderRadius: 999, background: P.accent, color: INK, border: `3px solid ${INK}`, fontSize: 28 }}>EP13 · PART {part}/2</div>
+      <div style={{ padding: "0 12px", borderRadius: 10, background: "rgba(255,245,232,0.85)", color: P.textMuted, fontSize: 21, letterSpacing: 1.5 }}>
+        SHOT {String(shot).padStart(2, "0")}/10 · {cam}
+      </div>
     </div>
   </div>
 );
 
-/** subtitle besar: chip nama penutur + teks warna peran */
-const Sub: React.FC<{ who: Cast25Name; text: string; top?: number; size?: number }> = ({ who, text, top = 1340, size = 58 }) => {
+/** subtitle besar: chip nama penutur (warna peran) + teks gelap-warna-peran di panel krem */
+const Sub: React.FC<{ who: Cast25Name; text: string; top?: number; size?: number }> = ({ who, text, top = 1345, size = 58 }) => {
   const c = CAST25[who];
-  const neon = P.role[c.role].neon;
+  const col = P.role[c.role];
   return (
     <div style={{ position: "absolute", top, left: 56, right: 56 }}>
-      <div style={{ position: "relative", background: "rgba(21,17,58,0.94)", border: `6px solid ${INK}`, borderRadius: 30, padding: "44px 34px 26px", boxShadow: `0 10px 0 ${INK}, 0 0 0 3px ${neon}88, 0 0 40px ${neon}44` }}>
-        <div style={{ position: "absolute", top: -34, left: 26, display: "flex", alignItems: "center", gap: 8, background: neon, border: `5px solid ${INK}`, borderRadius: 16, padding: "0 20px 0 6px", boxShadow: `0 5px 0 ${INK}` }}>
-          <RoleIcon role={c.role} size={50} />
-          <span style={{ fontFamily: HEAD, fontSize: 38, color: INK, letterSpacing: 1 }}>{c.name}</span>
+      <div style={{ position: "relative", background: CREAM, border: `6px solid ${INK}`, borderLeft: `22px solid ${col.main}`, borderRadius: 30, padding: "40px 32px 24px", boxShadow: `0 10px 0 ${INK}, 0 18px 40px rgba(40,20,44,0.45)` }}>
+        <div style={{ position: "absolute", top: -32, left: 14, display: "flex", alignItems: "center", gap: 8, background: col.neon, border: `5px solid ${INK}`, borderRadius: 16, padding: "0 20px 0 6px", boxShadow: `0 5px 0 ${INK}` }}>
+          <RoleIcon role={c.role} size={46} />
+          <span style={{ fontFamily: HEAD, fontSize: 36, color: INK, letterSpacing: 1 }}>{c.name}</span>
         </div>
-        <div style={{ fontFamily: HEAD, fontSize: size, lineHeight: 1.12, color: neon, ...stroke(10) }}>{text}</div>
+        <div style={{ fontFamily: HEAD, fontSize: size, lineHeight: 1.12, color: roleText(who) }}>{text}</div>
       </div>
     </div>
   );
 };
 
-const Chip: React.FC<{ x: number; y: number; bg?: string; color?: string; size?: number; rot?: number; children: React.ReactNode; anchor?: "left" | "center" | "right" }> = ({ x, y, bg = P.panel, color = P.text, size = 34, rot = 0, children, anchor = "left" }) => (
+const Chip: React.FC<{ x: number; y: number; bg?: string; color?: string; size?: number; rot?: number; children: React.ReactNode; anchor?: "left" | "center" | "right" }> = ({ x, y, bg = CREAM, color = INK, size = 30, rot = 0, children, anchor = "left" }) => (
   <div
     style={{
       position: "absolute",
@@ -326,302 +407,396 @@ const Chip: React.FC<{ x: number; y: number; bg?: string; color?: string; size?:
       rotate: `${rot}deg`,
       background: bg,
       color,
-      border: `5px solid ${INK}`,
-      borderRadius: 18,
-      padding: "4px 18px",
-      boxShadow: `0 6px 0 ${INK}`,
+      border: `4px solid ${INK}`,
+      borderRadius: 14,
+      padding: "2px 14px",
+      boxShadow: `0 5px 0 ${INK}`,
       fontFamily: HEAD,
       fontSize: size,
       whiteSpace: "nowrap",
-      letterSpacing: 1,
+      letterSpacing: 0.5,
     }}
   >
     {children}
   </div>
 );
 
-/** panel misi ala HUD game (generik) */
-const Quest: React.FC<{ title: string; sub?: string; x?: number; y?: number; color?: string }> = ({ title, sub, x = 50, y = 360, color = P.accent }) => (
-  <div style={{ position: "absolute", left: x, top: y, background: "rgba(14,8,32,0.85)", border: `4px solid ${color}`, borderRadius: 18, padding: "10px 22px", boxShadow: `0 0 24px ${color}55` }}>
-    <div style={{ fontFamily: HEAD, fontSize: 44, color, letterSpacing: 2, lineHeight: 1.05 }}>{title}</div>
-    {sub && <div style={{ fontFamily: BODY, fontWeight: 800, fontSize: 24, color: P.textMuted }}>{sub}</div>}
+const Big: React.FC<{ y: number; text: string; color?: string; size?: number; rot?: number; x?: number }> = ({ y, text, color = P.title, size = 140, rot = 0, x = 540 }) => (
+  <div style={{ position: "absolute", top: y, left: x, translate: "-50% 0", rotate: `${rot}deg`, fontFamily: HEAD, fontSize: size, lineHeight: 1, color, whiteSpace: "nowrap", ...stroke(20), filter: `drop-shadow(0 9px 0 ${INK})` }}>{text}</div>
+);
+
+/** kartu langkah aman (hangat, sederhana, layak simpan) */
+const SafeCard: React.FC<{ title: string; steps: [string, string, string?][]; top: number }> = ({ title, steps, top }) => (
+  <div style={{ position: "absolute", top, left: 60, right: 60, background: CREAM, border: `6px solid ${INK}`, borderRadius: 30, boxShadow: `0 10px 0 ${INK}, 0 20px 40px rgba(40,20,44,0.4)`, overflow: "hidden" }}>
+    <div style={{ background: P.accent, borderBottom: `5px solid ${INK}`, padding: "8px 26px", fontFamily: HEAD, fontSize: 44, color: INK, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+      <span>{title}</span>
+      <span style={{ fontFamily: BODY, fontWeight: 800, fontSize: 24, background: INK, color: CREAM, borderRadius: 999, padding: "0 14px" }}>simpan 🔖</span>
+    </div>
+    <div style={{ padding: "14px 24px 18px", display: "flex", flexDirection: "column", gap: 12 }}>
+      {steps.map(([head, desc, tag], k) => (
+        <div key={k} style={{ display: "flex", gap: 16, alignItems: "center" }}>
+          <div style={{ width: 62, height: 62, flexShrink: 0, borderRadius: 18, background: k === steps.length - 1 ? P.role.tank.neon : P.role.mage.neon, border: `4px solid ${INK}`, fontFamily: HEAD, fontSize: 38, display: "flex", alignItems: "center", justifyContent: "center", color: INK }}>{k + 1}</div>
+          <div style={{ display: "flex", flexDirection: "column" }}>
+            <span style={{ fontFamily: HEAD, fontSize: 40, lineHeight: 1.05, color: INK }}>
+              {head} {tag && <span style={{ fontFamily: BODY, fontWeight: 800, fontSize: 20, color: P.textMuted, verticalAlign: "middle" }}>· {tag}</span>}
+            </span>
+            <span style={{ fontFamily: BODY, fontWeight: 700, fontSize: 27, lineHeight: 1.15, color: P.textMuted }}>{desc}</span>
+          </div>
+        </div>
+      ))}
+    </div>
   </div>
 );
 
-const Spawn: React.FC<{ x: number; y: number; t: string }> = ({ x, y, t }) => (
-  <Chip x={x} y={y} bg={INK} color={GAS} size={40}>
-    ⏱ SPAWN {t}
-  </Chip>
-);
+/* ---------------------------------------------------------------- close-up khusus */
+/** close-up saklar: tangan Bimo mau pencet, tangan Nayla menahan pergelangan */
+const SwitchClose: React.FC = () => {
+  const bimoSkin = "#C98B5E";
+  const naySkin = "#E0A673";
+  return (
+    <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
+      <defs>
+        <radialGradient id="sc13wall" cx="0.1" cy="0.45" r="1.1">
+          <stop offset="0" stopColor={mix(P.wallL, "#FFFFFF", 0.3)} />
+          <stop offset="0.6" stopColor={P.wallL} />
+          <stop offset="1" stopColor={mix(P.wallL, NIGHT, 0.55)} />
+        </radialGradient>
+      </defs>
+      <rect x={0} y={-100} width={1080} height={2100} fill="url(#sc13wall)" />
+      {/* tepi kusen pintu (foreground kiri) */}
+      <rect x={-20} y={-100} width={120} height={2100} fill={WOOD_D} stroke={INK} strokeWidth={6} />
+      {/* bayangan tangan di dinding */}
+      <path d="M1100 560 L640 760 L560 820 L640 860 L1100 760 Z" fill={SHADOW} opacity={0.55} transform="translate(40 60)" />
+      {/* pelat saklar besar */}
+      <g {...S} strokeWidth={8}>
+        <rect x={300} y={640} width={230} height={330} rx={30} fill="#FFFFFF" />
+        <rect x={362} y={710} width={106} height={190} rx={18} fill="#EDE6DC" />
+        <path d="M372 720 L458 720 L458 800 L372 800 Z" fill="#FFFFFF" strokeWidth={5} />
+        <circle cx={330} cy={668} r={7} fill="#BDB3AA" strokeWidth={3} />
+        <circle cx={500} cy={942} r={7} fill="#BDB3AA" strokeWidth={3} />
+      </g>
+      {/* lengan Bimo (jaket hitam) dari kanan, telunjuk menuju saklar */}
+      <g {...S} strokeWidth={8}>
+        <path d="M1120 520 L720 690 L760 790 L1120 660 Z" fill="#26252E" />
+        <path d="M740 700 L770 776" stroke={CREAM} strokeWidth={6} opacity={0.3} />
+        <rect x={600} y={690} width={140} height={100} rx={26} fill={bimoSkin} transform="rotate(-22 670 740)" />
+        <rect x={520} y={706} width={110} height={36} rx={18} fill={bimoSkin} transform="rotate(-22 575 724)" />
+      </g>
+      {/* tangan Nayla (lengan ungu) dari bawah menahan pergelangan */}
+      <g {...S} strokeWidth={8}>
+        <path d="M640 1400 L700 900 L830 920 L800 1400 Z" fill={P.role.mage.main} />
+        <path d="M660 1300 L780 1310" stroke={mix(P.role.mage.main, "#FFFFFF", 0.4)} strokeWidth={10} />
+        <rect x={690} y={720} width={150} height={190} rx={40} fill={naySkin} transform="rotate(-18 765 815)" />
+        {[0, 1, 2].map((k) => (
+          <rect key={k} x={692 + k * 44} y={694} width={38} height={86} rx={18} fill={naySkin} transform="rotate(-18 765 815)" />
+        ))}
+      </g>
+      {/* garis aksi */}
+      <g stroke={INK} strokeWidth={8} strokeLinecap="round">
+        <line x1={880} y1={630} x2={940} y2={580} />
+        <line x1={900} y1={690} x2={980} y2={670} />
+        <line x1={600} y1={980} x2={560} y2={1040} />
+      </g>
+    </svg>
+  );
+};
 
-const Big: React.FC<{ y: number; text: string; color?: string; size?: number; rot?: number; x?: number }> = ({ y, text, color = P.title, size = 150, rot = 0, x = 540 }) => (
-  <div style={{ position: "absolute", top: y, left: x, translate: "-50% 0", rotate: `${rot}deg`, fontFamily: HEAD, fontSize: size, lineHeight: 1, color, whiteSpace: "nowrap", ...stroke(22), filter: `drop-shadow(0 10px 0 ${INK})` }}>{text}</div>
+/** close-up tes air sabun di teras (tempat terbuka) */
+const SoapClose: React.FC = () => (
+  <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
+    <defs>
+      <linearGradient id="so13sky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stopColor="#1E2150" />
+        <stop offset="1" stopColor="#5B3F72" />
+      </linearGradient>
+      <radialGradient id="so13lamp" cx="0.8" cy="0.25" r="0.7">
+        <stop offset="0" stopColor={WARM} stopOpacity={0.85} />
+        <stop offset="1" stopColor={WARM} stopOpacity={0} />
+      </radialGradient>
+    </defs>
+    {/* latar teras kos malam (blur jauh) */}
+    <g style={{ filter: "blur(5px)" }}>
+      <rect x={0} y={0} width={1080} height={1100} fill="url(#so13sky)" />
+      <circle cx={220} cy={420} r={50} fill="#FFF3C4" />
+      <rect x={0} y={700} width={1080} height={420} fill="#7A4B4E" />
+      <path d="M0 760 L1080 760" stroke="#5A3438" strokeWidth={30} />
+      {[80, 260, 440, 620, 800, 980].map((x) => (
+        <rect key={x} x={x} y={760} width={22} height={300} fill="#5A3438" />
+      ))}
+      <path d="M760 820 Q720 700 780 640 Q820 740 800 820 Z M820 820 Q860 680 940 660 Q880 760 850 830 Z" fill="#3E7A4A" />
+    </g>
+    <rect x={0} y={0} width={1080} height={1920} fill="url(#so13lamp)" />
+    {/* lantai teras */}
+    <rect x={0} y={1080} width={1080} height={900} fill="#C98A6A" />
+    {[1160, 1280, 1440].map((y) => (
+      <line key={y} x1={0} y1={y} x2={1080} y2={y} stroke="#A86F55" strokeWidth={4} />
+    ))}
+    {/* bahu tabung + regulator + selang, besar */}
+    <ellipse cx={460} cy={1290} rx={320} ry={50} fill={SHADOW} />
+    <g {...S} strokeWidth={9}>
+      <path d="M180 1300 Q180 1000 300 960 L620 960 Q740 1000 740 1300 Z" fill={TANK} />
+      <path d="M230 1240 Q220 1080 290 1010" fill="none" stroke="rgba(255,255,255,0.5)" strokeWidth={16} />
+      <rect x={400} y={880} width={120} height={100} rx={12} fill="#8A93A6" />
+      <rect x={330} y={700} width={270} height={190} rx={36} fill="#D9D2E6" />
+      <circle cx={440} cy={795} r={58} fill="#FFFFFF" />
+      <line x1={440} y1={795} x2={474} y2={764} strokeWidth={8} />
+      <rect x={590} y={752} width={110} height={78} rx={12} fill="#8A93A6" />
+      <path d="M700 790 C 820 790, 900 720, 1100 560" fill="none" stroke={INK} strokeWidth={70} />
+      <path d="M700 790 C 820 790, 900 720, 1100 560" fill="none" stroke="#E9E4F2" strokeWidth={52} />
+      <rect x={688} y={756} width={44} height={70} rx={8} fill="#5C6478" />
+    </g>
+    {/* air sabun + gelembung di sambungan selang */}
+    <ellipse cx={720} cy={792} rx={90} ry={64} fill="#CFEFFF" opacity={0.5} />
+    {[
+      [706, 730, 30],
+      [760, 700, 20],
+      [676, 676, 16],
+      [790, 650, 26],
+      [728, 626, 14],
+      [680, 600, 20],
+      [770, 580, 12],
+      [720, 540, 18],
+    ].map(([x, y, r], k) => (
+      <g key={k}>
+        <circle cx={x} cy={y} r={r} fill="rgba(220,245,255,0.35)" stroke="#FFFFFF" strokeWidth={5} />
+        <circle cx={x} cy={y} r={r} fill="none" stroke={INK} strokeWidth={2} opacity={0.35} />
+        <circle cx={x - r * 0.35} cy={y - r * 0.35} r={r * 0.22} fill="#FFFFFF" />
+      </g>
+    ))}
+    {/* tangan Nayla memegang kuas sabun */}
+    <g {...S} strokeWidth={8}>
+      <path d="M1120 1300 L900 1010 L990 950 L1140 1150 Z" fill={P.role.mage.main} />
+      <rect x={860} y={930} width={140} height={110} rx={34} fill="#E0A673" transform="rotate(-36 930 985)" />
+      <g transform="rotate(-38 820 900)">
+        <rect x={800} y={830} width={46} height={190} rx={14} fill={C.orange} />
+        <rect x={792} y={800} width={62} height={40} fill="#8A93A6" />
+        <path d="M792 800 L798 740 L848 740 L854 800 Z" fill="#F7E7C6" />
+      </g>
+    </g>
+    {/* mangkok air sabun */}
+    <g {...S}>
+      <path d="M80 1400 Q90 1520 220 1520 Q350 1520 360 1400 Z" fill="#7FB6FF" />
+      <ellipse cx={220} cy={1400} rx={140} ry={30} fill="#CFEFFF" />
+      {[150, 210, 270].map((x, k) => (
+        <circle key={k} cx={x} cy={1384 - (k % 2) * 16} r={14} fill="#FFFFFF" strokeWidth={3} />
+      ))}
+    </g>
+  </svg>
 );
-
-const Vignette: React.FC<{ k?: number }> = ({ k = 0.7 }) => <AbsoluteFill style={{ background: `radial-gradient(ellipse 70% 55% at 50% 50%, transparent 40%, rgba(5,2,15,${k}) 100%)`, pointerEvents: "none" }} />;
-const Scan: React.FC = () => <AbsoluteFill style={{ background: `repeating-linear-gradient(0deg, ${P.scan} 0 3px, transparent 3px 9px)`, pointerEvents: "none" }} />;
 
 /* ================================================================ SHOT */
 const Shot: React.FC<{ shot: number }> = ({ shot }) => {
   switch (shot) {
     /* ---------- PART 1 ---------- */
-    case 1:
+    case 1: // WIDE establishing
       return (
         <>
-          <Kitchen dark={0.3} />
-          <Tank x={900} feet={1150} />
-          <Person id="rara" x={470} feet={1290} size={560} ex="happy" pose="cheer" />
-          <MiBowl cx={470} cy={640} s={1.05} shine />
-          <Quest title="MISI: FARMING MI" sub="tengah malam · dapur kos" />
-          <Header part={1} shot={1} />
+          <Camera s={0.92} cx={600} cy={900}>
+            <Kitchen />
+            <Person id="rara" x={560} feet={1420} size={600} ex="happy" pose="cheer" />
+            <WorldSvg>
+              <MiBowlG cx={560} cy={790} s={1.0} />
+            </WorldSvg>
+          </Camera>
+          <NightLight lx={120} ly={900} k={0.55} />
+          <Foreground kind="stool" side="right" />
+          <Chip x={60} y={370} bg={C.yellow} size={34} rot={-3}>
+            MISI: FARMING MI 🍜
+          </Chip>
+          <Header part={1} shot={1} cam="WIDE" />
           <Sub who="rara" text="Misi tengah malam, farming mi goreng!" />
         </>
       );
-    case 2:
+    case 2: // MEDIUM, di depan kompor
       return (
         <>
-          <Kitchen dark={0.38} />
-          <GasFog y={1210} o={0.4} x0={540} />
-          <Halus x={700} feet={1235} size={300} o={0.45} timer="0:01" />
-          <Tank x={900} feet={1150} glow />
-          <Smell from={[820, 1080]} to={[420, 880]} />
-          <Person id="rara" x={300} feet={1300} size={540} ex="think" pose="think" />
-          <Spawn x={560} y={560} t="0:03… 0:01" />
-          <Chip x={560} y={650} bg={GAS} color={INK} size={36} rot={-3}>
+          <Camera s={1.45} cx={720} cy={1000}>
+            <Kitchen fog={0.55} />
+            <Halus x={915} feet={1172} size={190} o={0.5} timer="0:01" />
+            <Person id="rara" x={560} feet={1330} size={520} ex="think" pose="think" facing="right" />
+            <WorldSvg>
+              {[0, 1, 2].map((k) => (
+                <path key={k} d={`M${760} ${1080 - k * 26} q -30 -30 -60 -10 t -60 -10 t -60 -20`} fill="none" stroke={GAS} strokeWidth={7} strokeLinecap="round" opacity={0.9} />
+              ))}
+            </WorldSvg>
+          </Camera>
+          <NightLight lx={-200} ly={1000} k={0.5} />
+          <Chip x={1030} y={560} anchor="right" bg="#2E1A2E" color={GAS} size={30}>
+            ⏱ SPAWN 0:01
+          </Chip>
+          <Chip x={1030} y={612} anchor="right" bg={GAS} size={28} rot={-2}>
             SI HALUS GAS BOCOR
           </Chip>
-          <Header part={1} shot={2} />
+          <Header part={1} shot={2} cam="MEDIUM" />
           <Sub who="rara" text="Eh, kok dapurnya bau gas, ya?" />
         </>
       );
-    case 3:
+    case 3: // CLOSE-UP tangan & saklar
       return (
         <>
-          <Kitchen dark={0.35} />
-          {/* tembok depan + saklar (close) */}
-          <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
-            <polygon points="0,440 170,525 170,1330 0,1330" fill={mix(P.wallL, P.wallTop, 0.4)} stroke={INK} strokeWidth={6} />
-            <polygon points="170,525 196,512 196,1318 170,1330" fill={mix(P.wallL, INK, 0.3)} stroke={INK} strokeWidth={5} />
-            <rect x={44} y={760} width={92} height={130} rx={14} fill="#E9E4F2" stroke={INK} strokeWidth={6} />
-            <rect x={70} y={790} width={40} height={70} rx={8} fill="#FFFFFF" stroke={INK} strokeWidth={5} />
-            {/* silang merah */}
-            <g stroke={INK} strokeWidth={34} strokeLinecap="round">
-              <line x1={20} y1={730} x2={160} y2={920} />
-              <line x1={160} y1={730} x2={20} y2={920} />
-            </g>
-            <g stroke={RED} strokeWidth={20} strokeLinecap="round">
-              <line x1={20} y1={730} x2={160} y2={920} />
-              <line x1={160} y1={730} x2={20} y2={920} />
-            </g>
-          </svg>
-          <Person id="bimo" x={380} feet={1300} size={540} ex="happy" pose="point" facing="left" />
-          <Person id="nayla" x={800} feet={1270} size={500} ex="shocked" pose="panic" facing="left" />
-          {/* freeze frame */}
-          <AbsoluteFill style={{ border: `14px solid ${C.cyan}`, boxShadow: `inset 0 0 120px ${C.cyan}55`, background: "rgba(73,227,255,0.06)" }} />
-          <Big y={440} x={600} text="JANGAN!" color={RED} size={170} rot={-5} />
-          <Chip x={600} y={640} anchor="center" bg={INK} color={P.text} size={34}>
+          <SwitchClose />
+          <NightLight lx={0} ly={800} k={0.35} />
+          <Big y={420} x={600} text="JANGAN!" color={RED} size={150} rot={-5} />
+          <Chip x={600} y={1080} anchor="center" size={32}>
             lampu · kipas · colokan
           </Chip>
-          <Chip x={1030} y={1230} anchor="right" bg={C.cyan} color={INK} size={30}>
-            ⏸ FREEZE
+          <Chip x={1030} y={1230} anchor="right" bg="#CFEFFF" size={24}>
+            ⏸ freeze
           </Chip>
-          <Header part={1} shot={3} />
+          <Header part={1} shot={3} cam="CLOSE-UP" />
           <Sub who="nayla" text="Bimo, stop! Jangan pencet saklar apa pun." />
         </>
       );
-    case 4:
+    case 4: // MEDIUM-WIDE, semua menoleh ke kolong kompor
       return (
         <>
-          <Kitchen dark={0.5} />
-          <GasFog y={1220} o={0.45} />
-          <Halus x={990} feet={1150} size={260} o={0.75} timer="?" />
-          <Tank x={890} feet={1160} glow />
-          <Person id="nayla" x={560} feet={1150} size={440} ex="think" pose="think" />
-          <Person id="bimo" x={170} feet={1300} size={500} ex="shocked" pose="panic" />
-          <Person id="rara" x={410} feet={1320} size={520} ex="shocked" pose="point" />
-          <Vignette k={0.85} />
-          <Big y={430} text="?!" size={170} color={GAS} x={860} rot={8} />
-          <div style={{ position: "absolute", top: 400, left: 50 }}>
-            <div style={{ background: C.yellow, border: `6px solid ${INK}`, borderRadius: 22, padding: "8px 26px", boxShadow: `0 8px 0 ${INK}, 0 0 40px ${C.yellow}66`, rotate: "-3deg" }}>
-              <div style={{ fontFamily: BODY, fontWeight: 800, fontSize: 28, color: INK, letterSpacing: 3 }}>BERSAMBUNG</div>
-              <div style={{ fontFamily: HEAD, fontSize: 64, lineHeight: 1, color: INK }}>Part 2 jam 19.00 👀</div>
-            </div>
+          <Camera s={1.05} cx={620} cy={960}>
+            <Kitchen fog={0.7} />
+            <Halus x={850} feet={1172} size={150} o={0.85} creep={false} />
+            <Person id="nayla" x={290} feet={1270} size={420} ex="think" pose="think" facing="right" />
+            <Person id="bimo" x={70} feet={1420} size={520} ex="shocked" pose="panic" facing="right" />
+            <Person id="rara" x={480} feet={1440} size={530} ex="shocked" pose="point" facing="right" />
+          </Camera>
+          <NightLight lx={60} ly={900} k={0.72} />
+          <Foreground kind="plant" side="right" />
+          <Big y={560} text="?" size={150} color={GAS} x={930} rot={10} />
+          <div style={{ position: "absolute", top: 380, left: 60, rotate: "-3deg", background: C.yellow, border: `6px solid ${INK}`, borderRadius: 22, padding: "6px 24px", boxShadow: `0 8px 0 ${INK}` }}>
+            <div style={{ fontFamily: BODY, fontWeight: 800, fontSize: 24, color: INK, letterSpacing: 3 }}>BERSAMBUNG</div>
+            <div style={{ fontFamily: HEAD, fontSize: 56, lineHeight: 1, color: INK }}>Part 2 jam 19.00 👀</div>
           </div>
-          <Header part={1} shot={4} />
+          <Header part={1} shot={4} cam="MEDIUM-WIDE" />
           <Sub who="rara" text="Terus bocornya dari mana? Selang, atau regulator?" />
         </>
       );
     /* ---------- PART 2 ---------- */
-    case 5:
+    case 5: // RECAP close ke kolong
       return (
         <>
-          <Kitchen dark={0.5} />
-          <GasFog y={1150} o={0.7} />
-          <GasFog y={1290} o={0.5} />
-          <Tank x={820} feet={1170} h={320} />
-          <Halus x={540} feet={1200} size={420} o={0.7} timer="?" />
-          <Big y={470} text="?" size={260} color={GAS} x={300} rot={-8} />
-          <Chip x={1030} y={420} anchor="right" bg={P.accent} color={INK} size={36} rot={3}>
-            ⏪ RECAP PART 1
+          <Camera s={2.3} cx={760} cy={1060}>
+            <Kitchen fog={0.85} />
+            <Halus x={860} feet={1172} size={150} o={0.75} timer="?" />
+          </Camera>
+          <NightLight lx={-400} ly={1000} k={0.75} />
+          <Big y={430} text="?" size={240} color={GAS} x={300} rot={-8} />
+          <Chip x={1030} y={400} anchor="right" bg={C.yellow} size={32} rot={3}>
+            ⏪ recap Part 1
           </Chip>
-          <Vignette k={0.8} />
-          <Header part={2} shot={5} />
+          <Header part={2} shot={5} cam="CLOSE · RECAP" />
           <Sub who="rara" text="Si Halus Gas Bocor nyerang dapur, tapi sumbernya belum ketemu." />
         </>
       );
-    case 6: {
-      const mage = P.role.mage;
+    case 6: // MEDIUM, kartu aman
       return (
         <>
-          <Kitchen dark={0.55} doorOpen />
-          <Person id="gara" x={170} feet={1300} size={300} ex="normal" pose="idle" />
-          <Person id="nayla" x={910} feet={1300} size={310} ex="happy" pose="point" facing="left" />
-          <div style={{ position: "absolute", top: 350, left: 60, right: 60, display: "flex", flexDirection: "column", gap: 16, alignItems: "center" }}>
-            <div style={{ fontFamily: HEAD, fontSize: 64, color: P.title, ...stroke(14), letterSpacing: 2 }}>CARA AMAN · SIMPAN!</div>
-            <SkillCard width={835} style={{ zoom: 1.15 }} label="SKILL 1 · PART 1" color={mage.main} icon={<span style={{ fontSize: 50 }}>🚫</span>} name="Jangan pencet saklar apa pun" desc="Lampu, kipas, colokan, semuanya jangan dulu." />
-            <SkillCard width={835} style={{ zoom: 1.15 }} label="SKILL 2 · PART 1" color={mage.main} icon={<span style={{ fontSize: 50 }}>🚪</span>} name="Tetap tenang, buka pintu & jendela" desc="Lebar-lebar. Gas elpiji ngumpul dekat lantai." />
-            <SkillCard width={835} style={{ zoom: 1.15 }} label="SKILL 3 · SEKARANG" color={P.role.tank.main} icon={<span style={{ fontSize: 50 }}>🔧</span>} name="Lepas regulator pelan-pelan" desc="Lalu tabung dibawa ke tempat terbuka." />
-          </div>
-          <Header part={2} shot={6} />
+          <Camera s={1.25} cx={650} cy={1040}>
+            <Kitchen fog={0.3} />
+            <Person id="gara" x={820} feet={1360} size={470} ex="normal" pose="idle" facing="left" />
+            <Person id="nayla" x={430} feet={1380} size={470} ex="happy" pose="point" facing="right" />
+          </Camera>
+          <NightLight lx={-100} ly={1000} k={0.5} />
+          <SafeCard
+            top={380}
+            title="CARA AMAN: BAU GAS"
+            steps={[
+              ["Jangan pencet saklar", "Lampu, kipas, colokan: jangan dulu.", "Part 1"],
+              ["Buka pintu & jendela", "Tetap tenang, buka lebar-lebar.", "Part 1"],
+              ["Lepas regulator pelan", "Lalu tabung ke tempat terbuka."],
+            ]}
+          />
+          <Header part={2} shot={6} cam="MEDIUM" />
           <Sub who="nayla" text="Lepas regulatornya pelan-pelan dulu, Bang." />
         </>
       );
-    }
-    case 7:
+    case 7: // WIDE, Gara bawa tabung ke pintu
       return (
         <>
-          <Kitchen dark={0.4} doorOpen />
-          <Tank x={900} feet={1150} ghost />
-          <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
-            {/* panah ke pintu */}
-            <path d="M560 820 Q420 700 320 640" fill="none" stroke={INK} strokeWidth={30} strokeLinecap="round" />
-            <path d="M560 820 Q420 700 320 640" fill="none" stroke={P.accent} strokeWidth={16} strokeLinecap="round" strokeDasharray="30 20" />
-            <path d="M282 618 L352 612 L318 676 Z" fill={P.accent} stroke={INK} strokeWidth={6} strokeLinejoin="round" />
-          </svg>
-          <Chip x={150} y={500} bg={P.accent} color={INK} size={34} rot={-4}>
-            → TEMPAT TERBUKA
+          <Camera s={0.95} cx={560} cy={940}>
+            <Kitchen tank="out" />
+            <Person id="nayla" x={860} feet={1330} size={430} ex="happy" pose="idle" facing="left" />
+            <Person id="gara" x={420} feet={1420} size={600} ex="happy" pose="idle" facing="left" />
+            <WorldSvg>
+              <TankG x={420} feet={1400} h={210} reg={false} />
+            </WorldSvg>
+          </Camera>
+          <NightLight lx={110} ly={900} k={0.5} />
+          <Foreground kind="doorframe" />
+          <Chip x={130} y={520} bg={C.yellow} size={30} rot={-4}>
+            ← tempat terbuka
           </Chip>
-          <Person id="gara" x={600} feet={1300} size={580} ex="happy" pose="idle" facing="left" />
-          <Tank x={600} feet={1300} h={195} hose={false} reg={false} />
-          <HPBar hp={1} width={330} name="BANG GARA" role="tank" level={13} style={{ position: "absolute", left: 435, top: 560 }} />
-          <Chip x={600} y={660} anchor="center" bg={P.role.tank.neon} color={INK} size={36}>
+          <Chip x={540} y={600} bg={P.role.tank.neon} size={28}>
             🛡 TANK
           </Chip>
-          <Person id="nayla" x={930} feet={1250} size={380} ex="happy" pose="idle" facing="left" />
-          <Header part={2} shot={7} />
+          <Header part={2} shot={7} cam="WIDE" />
           <Sub who="gara" text="Udah. Tabungnya Abang bawa ke tempat terbuka." />
         </>
       );
-    case 8:
+    case 8: // CLOSE-UP gelembung sabun di luar
       return (
         <>
-          <Kitchen dark={0.6} />
-          {/* close-up sambungan regulator & selang */}
-          <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
-            <circle cx={540} cy={820} r={360} fill={P.panel} stroke={INK} strokeWidth={10} />
-            <circle cx={540} cy={820} r={348} fill="none" stroke={P.accent} strokeWidth={5} opacity={0.6} />
-            <g stroke={INK} strokeWidth={8} strokeLinejoin="round" strokeLinecap="round">
-              {/* katup tabung */}
-              <path d="M260 1120 Q260 980 360 960 L480 960 Q560 980 560 1120 Z" fill={TANK} />
-              <rect x={380} y={890} width={80} height={80} rx={10} fill="#8A93A6" />
-              {/* regulator */}
-              <rect x={320} y={740} width={220} height={150} rx={30} fill="#C9C3F5" />
-              <circle cx={410} cy={815} r={46} fill="#FFFFFF" />
-              <line x1={410} y1={815} x2={436} y2={790} strokeWidth={7} />
-              {/* sambungan + selang */}
-              <rect x={530} y={782} width={90} height={60} rx={10} fill="#8A93A6" />
-              <path d="M620 812 C 720 812, 780 740, 860 640" fill="none" stroke={INK} strokeWidth={56} />
-              <path d="M620 812 C 720 812, 780 740, 860 640" fill="none" stroke="#E9E4F2" strokeWidth={40} />
-              <rect x={610} y={786} width={40} height={52} rx={6} fill="#5C6478" />
-            </g>
-            {/* air sabun + gelembung */}
-            <ellipse cx={640} cy={812} rx={70} ry={52} fill="#BDEBFF" opacity={0.45} />
-            {[
-              [628, 760, 26],
-              [672, 732, 18],
-              [600, 718, 14],
-              [700, 690, 22],
-              [650, 668, 12],
-              [610, 640, 17],
-              [690, 620, 10],
-            ].map(([x, y, r], k) => (
-              <g key={k}>
-                <circle cx={x} cy={y} r={r} fill="rgba(200,240,255,0.25)" stroke="#FFFFFF" strokeWidth={4} />
-                <circle cx={x - r * 0.35} cy={y - r * 0.35} r={r * 0.22} fill="#FFFFFF" />
-              </g>
-            ))}
-            {/* kuas */}
-            <g transform="rotate(-38 820 960)" stroke={INK} strokeWidth={7} strokeLinejoin="round">
-              <rect x={790} y={900} width={60} height={70} rx={6} fill="#F7E7C6" />
-              <rect x={796} y={970} width={48} height={26} fill="#8A93A6" />
-              <rect x={806} y={996} width={28} height={150} rx={12} fill={C.orange} />
-            </g>
-          </svg>
-          <Big y={400} text="BOCOR TERDETEKSI" size={92} color={RED} rot={-3} />
-          <Chip x={790} y={520} bg={INK} color={P.accent} size={36}>
-            ⏱ 0:30
+          <SoapClose />
+          <NightLight lx={900} ly={500} k={0.3} />
+          <Big y={400} text="BOCOR TERDETEKSI" size={84} color={RED} rot={-3} />
+          <Chip x={60} y={560} bg="#CFEFFF" size={28} rot={-4}>
+            air sabun · 30 detik
           </Chip>
-          <Chip x={110} y={560} bg="#BDEBFF" color={INK} size={32} rot={-6}>
-            air sabun
-          </Chip>
-          <Person id="rara" x={170} feet={1310} size={360} ex="shocked" pose="point" />
-          <Person id="nayla" x={930} feet={1310} size={340} ex="think" pose="think" facing="left" />
-          <Header part={2} shot={8} />
+          <Header part={2} shot={8} cam="CLOSE-UP" />
           <Sub who="rara" text="Ada gelembung! Di sambungan selang!" />
         </>
       );
-    case 9:
+    case 9: // MEDIUM, kertas tanggal + menang
       return (
         <>
-          <Kitchen dark={0.25} note />
-          <Halus x={940} feet={1160} size={260} o={0.55} hp={0} timer="0:00" mood="busted" />
-          <Person id="gara" x={420} feet={1300} size={460} ex="happy" pose="cheer" />
-          <Person id="rara" x={700} feet={1300} size={420} ex="happy" pose="point" facing="right" />
-          <div style={{ position: "absolute", top: 380, left: 0, right: 0, display: "flex", justifyContent: "center" }}>
-            <VictoryBanner text="MISI AMAN!" width={820} />
+          <Camera s={1.4} cx={780} cy={1030}>
+            <Kitchen tank="out" note />
+            <Halus x={1010} feet={1250} size={170} o={0.5} hp={0} timer="0:00" mood="busted" />
+            <Person id="gara" x={560} feet={1380} size={460} ex="happy" pose="cheer" facing="right" />
+            <Person id="rara" x={860} feet={1350} size={420} ex="happy" pose="point" facing="right" />
+          </Camera>
+          <NightLight lx={-200} ly={900} k={0.42} />
+          <div style={{ position: "absolute", top: 380, left: 60, rotate: "-3deg", background: P.accent, border: `6px solid ${INK}`, borderRadius: 22, padding: "4px 26px", boxShadow: `0 8px 0 ${INK}` }}>
+            <span style={{ fontFamily: HEAD, fontSize: 64, color: INK }}>MISI AMAN! ✨</span>
           </div>
-          <Chip x={1030} y={590} anchor="right" bg={C.yellow} color={INK} size={34} rot={3}>
-            ✨ BUFF: ANTI LUPA
+          <Chip x={1030} y={410} anchor="right" bg={C.yellow} size={28} rot={4}>
+            BUFF: ANTI LUPA
           </Chip>
-          <Chip x={60} y={590} bg={P.panel} color={P.role.tank.neon} size={34}>
-            SELANG: ganti 2–3 th
-          </Chip>
-          <Chip x={60} y={665} bg={P.panel} color={P.role.tank.neon} size={34}>
-            REGULATOR: 3–5 th
-          </Chip>
-          <Chip x={60} y={740} bg={P.panel} color={P.role.mage.neon} size={34}>
-            pakai tanda SNI
-          </Chip>
-          <Header part={2} shot={9} />
+          <div style={{ position: "absolute", top: 510, left: 60, background: CREAM, border: `4px solid ${INK}`, borderRadius: 18, padding: "8px 18px", boxShadow: `0 6px 0 ${INK}`, fontFamily: HEAD, fontSize: 30, lineHeight: 1.25, color: INK }}>
+            Selang: ganti 2–3 th
+            <br />
+            Regulator: 3–5 th
+            <br />
+            <span style={{ color: roleText("nayla") }}>Pakai tanda SNI</span>
+          </div>
+          <Header part={2} shot={9} cam="MEDIUM" />
           <Sub who="gara" text="Nah, buff anti lupa aktif." />
         </>
       );
-    case 10:
+    case 10: // WIDE, loop ke mi + CTA
       return (
         <>
-          <Kitchen dark={0.3} note />
-          <Person id="gara" x={170} feet={1235} size={420} ex="happy" pose="idle" />
-          <Person id="nayla" x={910} feet={1235} size={420} ex="happy" pose="point" facing="left" />
-          <Person id="rara" x={540} feet={1240} size={500} ex="happy" pose="cheer" />
-          <MiBowl cx={540} cy={680} s={0.95} shine />
-          {/* gelembung komen */}
-          <div style={{ position: "absolute", top: 380, left: 90, right: 90 }}>
-            <div style={{ background: "#FFFFFF", border: `6px solid ${INK}`, borderRadius: 30, padding: "14px 26px", boxShadow: `0 8px 0 ${INK}`, display: "flex", alignItems: "center", gap: 18 }}>
-              <div style={{ width: 70, height: 70, borderRadius: 999, background: P.accent, border: `5px solid ${INK}`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 38 }}>💬</div>
+          <Camera s={0.95} cx={600} cy={930}>
+            <Kitchen note />
+            <Person id="gara" x={250} feet={1360} size={470} ex="happy" pose="idle" facing="right" />
+            <Person id="nayla" x={930} feet={1360} size={470} ex="happy" pose="point" facing="left" />
+            <Person id="rara" x={600} feet={1430} size={580} ex="happy" pose="cheer" />
+            <WorldSvg>
+              <MiBowlG cx={600} cy={810} s={0.95} />
+            </WorldSvg>
+          </Camera>
+          <NightLight lx={110} ly={900} k={0.45} />
+          <Foreground kind="kettle" side="left" />
+          <div style={{ position: "absolute", top: 380, left: 100, right: 100 }}>
+            <div style={{ background: "#FFFFFF", border: `6px solid ${INK}`, borderRadius: 28, padding: "10px 22px", boxShadow: `0 8px 0 ${INK}`, display: "flex", alignItems: "center", gap: 16 }}>
+              <div style={{ width: 62, height: 62, borderRadius: 999, background: P.accent, border: `4px solid ${INK}`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 32 }}>💬</div>
               <div style={{ display: "flex", flexDirection: "column" }}>
-                <span style={{ fontFamily: BODY, fontWeight: 800, fontSize: 26, color: "#5A4A66" }}>Tulis di komen:</span>
-                <span style={{ fontFamily: HEAD, fontSize: 80, lineHeight: 1, color: INK }}>UDAH CEK ✅</span>
+                <span style={{ fontFamily: BODY, fontWeight: 800, fontSize: 24, color: P.textMuted }}>Tulis di komen:</span>
+                <span style={{ fontFamily: HEAD, fontSize: 68, lineHeight: 1, color: INK }}>UDAH CEK ✅</span>
               </div>
             </div>
-            <svg width={80} height={50} style={{ position: "absolute", left: 120, bottom: -42 }}>
-              <path d="M6 0 L70 0 L20 44 Z" fill="#FFFFFF" stroke={INK} strokeWidth={6} strokeLinejoin="round" />
-              <rect x={0} y={-8} width={80} height={10} fill="#FFFFFF" />
-            </svg>
           </div>
-          <Chip x={540} y={1250} anchor="center" bg="rgba(14,8,32,0.85)" color={P.textMuted} size={24}>
+          <Chip x={540} y={1262} anchor="center" bg="rgba(255,245,232,0.92)" color={P.textMuted} size={22}>
             Follow @bahayatakterlihat biar bahaya nggak kelihatan jadi kelihatan
           </Chip>
-          <Header part={2} shot={10} />
+          <Header part={2} shot={10} cam="WIDE" />
           <Sub who="nayla" text="Udah cek selang gas? Tulis UDAH CEK di komen." />
         </>
       );
@@ -631,11 +806,10 @@ const Shot: React.FC<{ shot: number }> = ({ shot }) => {
 };
 
 export const Ep13Frame: React.FC<{ shot: number }> = ({ shot }) => (
-  <AbsoluteFill style={{ background: P.wallR, overflow: "hidden" }}>
+  <AbsoluteFill style={{ background: NIGHT, overflow: "hidden" }}>
     <AbsoluteFill style={{ translate: `0px ${SHIFT}px` }}>
       <Shot shot={shot} />
     </AbsoluteFill>
-    <Scan />
   </AbsoluteFill>
 );
 
