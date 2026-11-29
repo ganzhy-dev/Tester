@@ -199,7 +199,7 @@ def tanggal(iso: str) -> str:
 # ----------------------------------------------------------------- kerangka halaman
 
 
-def head(title: str, desc: str, rel: str, path: str, og_type: str = "website", jsonld: list | None = None, full: bool = True, noindex: bool = False) -> str:
+def head(title: str, desc: str, rel: str, path: str, og_type: str = "website", jsonld: list | None = None, full: bool = True, noindex: bool = False, body_class: str = "") -> str:
     canonical = SITE["url"] + "/" + path
     page_title = title if title == SITE["name"] else f"{title} · {SITE['name']}"
     ld = "".join(f'<script type="application/ld+json">{json.dumps(j, ensure_ascii=False)}</script>' for j in (jsonld or []))
@@ -226,7 +226,7 @@ def head(title: str, desc: str, rel: str, path: str, og_type: str = "website", j
         "<!-- Kode verifikasi/iklan (mis. Google AdSense) dipasang di sini setelah akun disetujui. -->"
     )
     if full:
-        return f'<!doctype html>\n<html lang="id">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n{meta}\n</head>\n<body>\n'
+        return f'<!doctype html>\n<html lang="id">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n{meta}\n</head>\n<body{(' class="' + body_class + '"') if body_class else ''}>\n'
     return '<link rel="artifact-thumbnail" href="assets/og.png">' + meta + "\n"
 
 
@@ -310,9 +310,9 @@ def card(a: dict, rel: str) -> str:
 <div class="meta"><span>{a['minutes']} menit baca</span><span>{tanggal(a['date'])}</span></div></div></li>"""
 
 
-def page(path: str, title: str, desc: str, current: str, content: str, depth: int = 0, full: bool = True, jsonld=None, og_type="website", noindex=False) -> str:
+def page(path: str, title: str, desc: str, current: str, content: str, depth: int = 0, full: bool = True, jsonld=None, og_type="website", noindex=False, body_class="") -> str:
     rel = "../" * depth
-    return head(title, desc, rel, path, og_type, jsonld, full, noindex) + header(rel, current) + content + footer(rel) + close(full)
+    return head(title, desc, rel, path, og_type, jsonld, full, noindex, body_class) + (home_header() if body_class == "home" else header(rel, current)) + content + footer(rel) + close(full)
 
 # ----------------------------------------------------------------- halaman
 
@@ -374,6 +374,70 @@ def build_videos(arts: list[dict]) -> str:
 {ad_slot()}
 </div>{kantor_block()}"""
     return page("video.html", "Video", "Galeri video edukasi K3 Si Halus: bahaya di rumah, stres, dan tempat kerja, lengkap dengan artikel pendamping.", "video", content)
+
+
+def home_header() -> str:
+    links = [("./", "Beranda"), ("artikel/index.html", "Artikel"), ("video.html", "Video"), ("kantor.html", "Kantor"), ("tentang.html", "Tentang"), ("kolaborasi.html", "Kolaborasi")]
+    items = "".join(f'<li><a href="{h}">{t}</a></li>' for h, t in links)
+    return f"""<a class="skip" href="#isi">Langsung ke isi</a>
+<header class="hx"><button class="hx-burger" id="menu-open" type="button" aria-label="Buka menu" aria-expanded="false" aria-controls="hx-menu"><span></span><span></span><span></span></button>
+<a class="hx-brand" href="./">Bahaya Tak Terlihat</a>
+<div class="tools"><button class="icon-btn" id="fs-toggle" type="button" aria-label="Perbesar huruf" aria-pressed="false">A+</button><button class="icon-btn" id="theme-toggle" type="button" aria-label="Ganti mode gelap" aria-pressed="false">{ICON['moon']}</button></div></header>
+<nav class="hx-menu" id="hx-menu" aria-label="Menu utama" hidden><button class="hx-close" id="menu-close" type="button" aria-label="Tutup menu">×</button><ul>{items}</ul>
+<p>TikTok {SITE['tiktok_handle']} · {SITE['email']}</p></nav>
+<main id="isi">
+"""
+
+
+def contact_bar() -> str:
+    fb = f'<a href="{SITE["facebook"]}" target="_blank" rel="noopener">{ICON["facebook"]} Facebook</a>' if SITE["facebook"] else ""
+    return f'<div class="hx-contact"><a href="{SITE["tiktok"]}" target="_blank" rel="noopener">{ICON["tiktok"]} {SITE["tiktok_handle"]}</a>{fb}<span>{ICON["mail"]} {SITE["email"]}</span></div>'
+
+
+def build_home_v3(arts: list[dict], full: bool = True) -> str:
+    by_cat = {k: [a for a in arts if a["category"] == k] for k in CATEGORIES}
+    BG = {"rumah": ("ep13", "Dapur, botol, dan colokan"), "kerja": ("ep3", "Bising, debu, dan panas"), "mental": ("ep7", "Stres dan burnout"),
+          "gaya-hidup": ("ep4", "Makan, lari, dan olahraga"), "pertolongan": ("ep15", "Langkah pertama yang tepat")}
+    slides = []
+    for i, (k, (name, _blurb, _v)) in enumerate(CATEGORIES.items()):
+        pos, sub = BG[k]
+        links = " <i>|</i> ".join(f'<a href="artikel/{a["slug"]}.html">{esc(a["halus_name"].replace("Si ", ""))}</a>' for a in by_cat[k]) or '<span>Segera</span>'
+        slides.append(f"""<li class="slide" id="topik-{k}"><img src="media/poster/{pos}.jpg" alt="" loading="lazy"><div class="slide-in">
+<p class="slide-no">{i + 1:02d} / {len(CATEGORIES):02d}</p><h3>{esc(name.split(" & ")[0])}</h3><p class="slide-sub">{esc(sub)}</p>
+<p class="slide-links">{links}</p><a class="hx-btn" href="artikel/index.html#{k}">Lihat semua</a></div></li>""")
+    latest = "".join(card(a, "") for a in arts[:3])
+    content = f"""
+<section class="hx-screen hx-hero"><video class="hx-bg" autoplay muted loop playsinline poster="media/poster/bg-hero.jpg" aria-hidden="true"><source src="media/video/bg-hero.mp4" type="video/mp4"></video>
+<div class="hx-shade"></div>
+<div class="hx-center"><p class="hx-kicker">Edukasi K3 &amp; kesehatan sehari-hari</p>
+<h1>Yang nggak kelihatan,<br>kita bikin <em>kelihatan.</em></h1>
+<div class="hx-actions"><a class="hx-btn" href="#topik">Mulai dari sini</a><a class="hx-link" href="video.html">Tonton videonya →</a></div></div>
+<a class="hx-down" href="#kantor" aria-label="Gulir ke bawah"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m5 9 7 7 7-7"/></svg></a>
+{contact_bar()}</section>
+
+<section class="hx-screen hx-office" id="kantor" aria-labelledby="k-h"><iframe src="kantor.html#embed" title="Kantor virtual Bahaya Tak Terlihat, tampilan langsung" loading="lazy"></iframe>
+<div class="hx-panel"><p class="hx-kicker"><i class="live-dot"></i>Live dari kantor</p><h2 id="k-h">Intip kerja tim kami</h2>
+<p>Riset, nulis naskah, rekam suara, sampai main ping-pong. Semuanya jalan sesuai jam WIB. Klik meja ping-pong atau mesin kopi buat main.</p>
+<a class="hx-btn" href="kantor.html">Buka kantor penuh</a></div></section>
+
+<section class="hx-topics" id="topik" aria-labelledby="t-h"><div class="hx-topics-head"><h2 id="t-h">Mau aman soal apa?</h2>
+<div class="hx-arrows"><button type="button" data-dir="-1" aria-label="Topik sebelumnya"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" data-dir="1" aria-label="Topik berikutnya"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
+<ul class="hx-track" id="hx-track">{''.join(slides)}</ul></section>
+
+<section class="hx-screen hx-watch" aria-labelledby="w-h"><video class="hx-bg" autoplay muted loop playsinline poster="media/poster/bg-video.jpg" aria-hidden="true"><source src="media/video/bg-video.mp4" type="video/mp4"></video><div class="hx-shade"></div>
+<div class="hx-left"><p class="hx-kicker">Satu menit, satu bahaya</p><h2 id="w-h">Nonton <em>Si Halus</em><br>beraksi.</h2>
+<div class="hx-actions"><a class="hx-btn" href="video.html">Semua video</a><a class="hx-link" href="{SITE['tiktok']}" target="_blank" rel="noopener">Follow di TikTok →</a></div></div></section>
+
+<section class="section"><div class="wrap">
+<div class="section-head"><h2>Baru ditulis</h2><a class="hx-link dark" href="artikel/index.html">Semua artikel →</a></div>
+<ul class="cards">{latest}</ul>{ad_slot()}</div></section>
+
+<section class="hx-screen hx-cta" aria-labelledby="c-h"><img class="hx-bg" src="media/kantor.jpg" alt=""><div class="hx-shade"></div>
+<div class="hx-center"><h2 id="c-h">Cari partner edukasi K3?</h2><p>Video, poster, dan materi safety talk dengan gaya Si Halus, buat kantor, pabrik, sekolah, atau komunitas.</p>
+<div class="hx-actions"><a class="hx-btn" href="kolaborasi.html">Ajak kolaborasi</a></div></div>{contact_bar()}</section>
+"""
+    ld = [org_ld(), {"@context": "https://schema.org", "@type": "WebSite", "name": SITE["name"], "url": SITE["url"], "inLanguage": "id-ID"}]
+    return page("", SITE["name"], "Edukasi keselamatan dan kesehatan kerja (K3) dan IHOH untuk sehari-hari: rumah, tempat kerja, olahraga, dan pertolongan pertama.", "home", content, 0, full, ld, body_class="home")
 
 
 def build_home(arts: list[dict], full: bool = True) -> str:
@@ -680,7 +744,7 @@ def main():
         shutil.copy(ROOT / "assets" / f, OUT / "assets" / f)
     (OUT / "assets" / "favicon.svg").write_text(halus_svg("lpg"), encoding="utf-8")
 
-    write("index.html", build_home(arts))
+    write("index.html", build_home_v3(arts))
     write("artikel/index.html", build_index(arts))
     for a in arts:
         write(f"artikel/{a['slug']}.html", build_article(a, arts))
@@ -690,7 +754,7 @@ def main():
     if kantor_src.exists():
         body = kantor_src.read_text(encoding="utf-8")
         bar = ('<script>if(location.hash==="#embed")document.documentElement.classList.add("embed")</script>'
-               '<style>.embed #kbar,.embed header,.embed .hint,.embed .grid,.embed .card,.embed .evbar,.embed .playrow{display:none!important}.embed .wrap{padding:0!important;max-width:none!important;gap:0!important}.embed .stage-scroll{border:0!important;border-radius:0!important;box-shadow:none!important}.embed .stage-scroll canvas{width:200%!important;min-width:0!important}.embed body{background:#2a2422}</style>'
+               '<style>.embed #kbar,.embed header,.embed .hint,.embed .grid,.embed .card,.embed .evbar,.embed .playrow{display:none!important}.embed .wrap{padding:0!important;max-width:none!important;gap:0!important}.embed .stage-scroll{border:0!important;border-radius:0!important;box-shadow:none!important}.embed .stage-scroll canvas{width:200%!important;min-width:0!important}.embed body{background:#2a2422}.embed .toast{display:none!important}</style>'
                '<div id="kbar" style="position:sticky;top:0;z-index:40;background:#17141f;color:#fff;font:600 15px/1.4 system-ui,sans-serif;padding:10px max(16px,env(safe-area-inset-left,0px));display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between">'
                '<a href="./" style="color:#c8ff3d;text-decoration:none">← Bahaya Tak Terlihat</a><span>Kantor virtual tim · klik benda untuk main</span></div>')
         write("kantor.html", '<!doctype html>\n<html lang="id">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
@@ -706,7 +770,7 @@ def main():
           .replace('href="kebijakan', 'href="/kebijakan').replace('href="disclaimer', 'href="/disclaimer').replace('href="./"', 'href="/"'))
 
     # artefak pratinjau: beranda tanpa kerangka <html> (dibungkus otomatis saat publikasi)
-    write("_preview_index.html", build_home(arts, full=False))
+    write("_preview_index.html", build_home_v3(arts, full=False))
 
     urls = ["", "artikel/", "video.html", "kantor.html", "tentang.html", "kolaborasi.html", "kebijakan-privasi.html", "disclaimer.html"] + [f"artikel/{a['slug']}.html" for a in arts]
     today = date.today().isoformat()

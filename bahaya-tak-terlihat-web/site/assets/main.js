@@ -104,3 +104,26 @@
     });
   });
 })();
+
+/* beranda v3: menu layar penuh, slider topik, video hemat */
+(function () {
+  var open = document.getElementById("menu-open"), menu = document.getElementById("hx-menu"), close = document.getElementById("menu-close");
+  if (open && menu) {
+    var setOpen = function (v) { menu.hidden = !v; open.setAttribute("aria-expanded", v ? "true" : "false"); document.body.style.overflow = v ? "hidden" : ""; (v ? close : open).focus(); };
+    open.addEventListener("click", function () { setOpen(true); });
+    close.addEventListener("click", function () { setOpen(false); });
+    menu.addEventListener("click", function (e) { if (e.target.closest("a")) setOpen(false); });
+    addEventListener("keydown", function (e) { if (e.key === "Escape" && !menu.hidden) setOpen(false); });
+  }
+  var track = document.getElementById("hx-track");
+  document.querySelectorAll(".hx-arrows button").forEach(function (b) {
+    b.addEventListener("click", function () { if (track) track.scrollBy({ left: track.clientWidth * +b.dataset.dir, behavior: "smooth" }); });
+  });
+  var vids = document.querySelectorAll("video.hx-bg");
+  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  vids.forEach(function (v) { if (reduce) { v.removeAttribute("autoplay"); v.pause(); } });
+  if ("IntersectionObserver" in window && !reduce) {
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) e.target.play().catch(function () {}); else e.target.pause(); }); }, { threshold: 0.2 });
+    vids.forEach(function (v) { io.observe(v); });
+  }
+})();
