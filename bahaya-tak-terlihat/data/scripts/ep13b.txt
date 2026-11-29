@@ -1,0 +1,15 @@
+[HOOK]
+Rara: Si Halus Gas Bocor nyerang dapur, tapi sumbernya belum ketemu.
+[MAIN]
+Gara: Tenang, ini tugas tank. Abang yang angkat.
+Nayla: Lepas regulatornya pelan-pelan dulu, Bang.
+Gara: Udah. Tabungnya Abang bawa ke tempat terbuka.
+Nayla: Sekarang cari bocornya. Oles air sabun di sambungan regulator dan selang, cukup tiga puluh detik.
+Rara: Ada gelembung! Di sambungan selang!
+Nayla: Berarti bocor, perlu diganti. Pakai yang ada tanda SNI.
+Gara: Selang ganti dua sampai tiga tahun, regulator tiga sampai lima tahun.
+Rara: Aku tulis tanggal pasangnya, tempel dekat kompor.
+Gara: Nah, buff anti lupa aktif.
+Rara: Misi aman. Lanjut farming mi goreng!
+[CTA]
+Nayla: Udah cek selang gas? Tulis UDAH CEK di komen.

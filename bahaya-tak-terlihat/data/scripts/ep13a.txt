@@ -1,0 +1,16 @@
+[HOOK]
+Rara: Misi tengah malam, farming mi goreng!
+[MAIN]
+Rara: Eh, kok dapurnya bau gas, ya?
+Bimo: Tenang, Bimo datang. Nyalain lampu dulu, biar keren.
+Nayla: Bimo, stop! Jangan pencet saklar apa pun.
+Nayla: Lampu, kipas, colokan, semuanya jangan dulu.
+Bimo: Lah, cuma lampu doang, Nay.
+Nayla: Kalau cium bau gas, tetap tenang, terus buka pintu dan jendela lebar-lebar.
+Rara: Udah kebuka! Tapi kok baunya masih di bawah?
+Nayla: Gas elpiji lebih berat dari udara, jadi ngumpulnya dekat lantai.
+Bimo: Pantes kucing kos kabur duluan.
+Rara: Terus bocornya dari mana? Selang, atau regulator?
+Nayla: Itu dia. Si Halus-nya masih ngumpet.
+[CTA]
+Part 2 jam 19.00 👀

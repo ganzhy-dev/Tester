@@ -1,0 +1,15 @@
+[HOOK]
+Rara: Tanganku kena air panas, Bimo malah bawa odol.
+[MAIN]
+Mbak Sasa: Taruh odolnya, Bim. Odol, mentega, atau kecap, jangan. Itu nahan panas dan bikin luka kotor.
+Bimo: Es aja, Mbak?
+Mbak Sasa: Es juga jangan, terlalu dingin buat luka.
+Mbak Sasa: Siram pakai air mengalir yang sejuk, kira-kira dua puluh menit.
+Rara: Dua puluh menit? Lama juga.
+Mbak Sasa: Anggap aja cooldown. Sambil nunggu, lepas cincin atau gelang dekat luka, kecuali yang udah nempel.
+Mbak Sasa: Lalu tutup pakai kain bersih.
+Mbak Sasa: Lukanya lebih besar dari telapak tangan, atau kena wajah? Ke dokter.
+Bimo: Item legendarisku pensiun dulu.
+Rara: Gagang panci juga udah aku putar ke dalam.
+[CTA]
+Mbak Sasa: Dulu kamu tim odol juga? Tulis ODOL di komen.

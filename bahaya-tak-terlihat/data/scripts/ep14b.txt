@@ -1,0 +1,15 @@
+[HOOK]
+Nayla: Cairan nyaru Bimo nyebar di botol minum se-kos.
+[MAIN]
+Bimo: Mode scan aktif. Kolong kursi, dapur, garasi, kamar mandi.
+Bimo: Ketemu tiga! Air aki, minyak tanah, sama disinfektan.
+Nayla: Pindahin ke wadah aslinya, kasih label yang jelas dan besar.
+Nayla: Taruh di tempat tinggi, atau di lemari terkunci.
+Mbak Sasa: Kalau ada yang terlanjur nelen, jangan dipancing muntah. Cairannya bisa melukai tenggorokan lagi.
+Mbak Sasa: Langsung ke IGD, bawa juga botolnya.
+Bimo: Wih, botolnya jadi item penting.
+Mbak Sasa: Iya, biar dokter tahu isinya apa.
+Nayla: Nggak harus beres sehari. Satu sudut sehari udah bagus.
+Bimo: Mulai sekarang, yang bening di kos ini, beneran air.
+[CTA]
+Nayla: Udah cek botol bekas? Tulis BOTOL AMAN di komen.
