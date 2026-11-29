@@ -7,6 +7,7 @@ import { Moodboard } from "./Moodboard";
 import { CastLineup, CastSheet, HalusCreep } from "./CastLineup";
 import { Cast25LineupA, Cast25LineupB, Cast25Sheet } from "./Cast25Lineup";
 import { FPS, H, W } from "./brand";
+import { Ep13Frame, EP13_BOARD_SHOTS } from "./story/Ep13Board";
 import { HOOKCTA } from "./ep/hookcta";
 import { Ep1 } from "./ep/Ep1";
 import { Ep2 } from "./ep/Ep2";
@@ -76,6 +77,9 @@ export const RemotionRoot: React.FC = () => (
     <Still id="Cast25-Lineup-B" component={Cast25LineupB} width={W} height={H} />
     <Still id="Cast25-Sheet" component={Cast25Sheet} width={W} height={H} />
     <Still id="SiHalus-Creep" component={HalusCreep} width={1080} height={1080} />
+    {EP13_BOARD_SHOTS.map((n) => (
+      <Still key={n} id={`EP13-Board-${n}`} component={Ep13Frame} defaultProps={{ shot: n }} width={W} height={H} />
+    ))}
     <Composition id="CharTest" component={CharTest} durationInFrames={60} fps={FPS} width={W} height={H} />
   </>
 );
