@@ -6,7 +6,6 @@ import { CAST25, Cast25Name } from "../Cast25";
 import { CastB, CASTB_VB, ExprB, HandsB, PAL_B, PoseB } from "../castConcepts/ConceptB";
 import { SiHalus } from "../Characters";
 import { contentShift } from "../Episode";
-import { RoleIcon } from "../GameUI";
 import { mix, PAL25 } from "../palette25";
 
 /* ================================================================ STORYBOARD EP13 "KOS TIGA LAJUR" (2 PART) — ARAH HANGAT
@@ -390,17 +389,19 @@ const Header: React.FC<{ part: 1 | 2; shot: number; cam: string }> = ({ part, sh
   </div>
 );
 
-/** subtitle besar: chip nama penutur (warna peran) + teks gelap-warna-peran di panel krem */
-const Sub: React.FC<{ who: Cast25Name; text: string; top?: number; size?: number }> = ({ who, text, top = 1345, size = 58 }) => {
-  const c = CAST25[who];
-  const col = P.role[c.role];
+/** subtitle besar TANPA nama: penutur ditandai warna teks peran (>= 6:1 di krem) + ekor balon ke arah tokoh.
+ * tail = x layar tokoh yang bicara; null = tokoh di luar frame (tanpa ekor). */
+const Sub: React.FC<{ who: Cast25Name; text: string; tail: number | null; top?: number; size?: number }> = ({ who, text, tail, top = 1345, size = 58 }) => {
+  const tx = tail === null ? null : Math.max(110, Math.min(970, tail)) - 56;
   return (
     <div style={{ position: "absolute", top, left: 56, right: 56 }}>
-      <div style={{ position: "relative", background: CREAM, border: `6px solid ${INK}`, borderLeft: `22px solid ${col.main}`, borderRadius: 30, padding: "40px 32px 24px", boxShadow: `0 10px 0 ${INK}, 0 18px 40px rgba(40,20,44,0.45)` }}>
-        <div style={{ position: "absolute", top: -32, left: 14, display: "flex", alignItems: "center", gap: 8, background: col.neon, border: `5px solid ${INK}`, borderRadius: 16, padding: "0 20px 0 6px", boxShadow: `0 5px 0 ${INK}` }}>
-          <RoleIcon role={c.role} size={46} />
-          <span style={{ fontFamily: HEAD, fontSize: 36, color: INK, letterSpacing: 1 }}>{c.name}</span>
-        </div>
+      {tx !== null && (
+        <svg width={120} height={70} viewBox="0 0 120 70" style={{ position: "absolute", left: tx - 60, top: -58, overflow: "visible", zIndex: 1 }}>
+          <path d="M28 66 L60 6 L92 66" fill={CREAM} stroke={INK} strokeWidth={6} strokeLinejoin="round" />
+          <rect x={20} y={64} width={80} height={14} fill={CREAM} />
+        </svg>
+      )}
+      <div style={{ position: "relative", background: CREAM, border: `6px solid ${INK}`, borderRadius: 30, padding: "28px 34px 26px", boxShadow: `0 10px 0 ${INK}, 0 18px 40px rgba(40,20,44,0.45)` }}>
         <div style={{ fontFamily: HEAD, fontSize: size, lineHeight: 1.12, color: roleText(who) }}>{text}</div>
       </div>
     </div>
@@ -605,8 +606,8 @@ const Shot: React.FC<{ shot: number }> = ({ shot }) => {
       return (
         <>
           <Camera s={0.92} cx={600} cy={900}>
-            <Kitchen />
-            <Person id="rara" x={560} feet={1420} size={600} ex="happy" pose="cheer" front={BOWL_FRONT} hands={BOWL_HANDS} />
+            <Kitchen fog={0.25} />
+            <Person id="rara" x={560} feet={1420} size={600} ex="shocked" pose="cheer" front={BOWL_FRONT} hands={BOWL_HANDS} />
           </Camera>
           <NightLight lx={120} ly={900} k={0.55} />
           <Foreground kind="stool" side="right" />
@@ -614,14 +615,14 @@ const Shot: React.FC<{ shot: number }> = ({ shot }) => {
             MISI: FARMING MI 🍜
           </Chip>
           <Header part={1} shot={1} cam="WIDE" />
-          <Sub who="rara" text="Misi tengah malam, farming mi goreng!" />
+          <Sub who="rara" tail={503} text="Misi farming mi goreng, eh, kok dapurnya bau gas?!" />
         </>
       );
     case 2: // MEDIUM, di depan kompor
       return (
         <>
           <Camera s={1.45} cx={720} cy={1000}>
-            <Kitchen fog={0.55} />
+            <Kitchen fog={0.95} />
             <Halus x={915} feet={1172} size={190} o={0.5} timer="0:01" />
             <Person id="rara" x={560} feet={1330} size={520} ex="think" pose="think" facing="right" />
             <WorldSvg>
@@ -638,7 +639,10 @@ const Shot: React.FC<{ shot: number }> = ({ shot }) => {
             SI HALUS GAS BOCOR
           </Chip>
           <Header part={1} shot={2} cam="MEDIUM" />
-          <Sub who="rara" text="Eh, kok dapurnya bau gas, ya?" />
+          <Chip x={1030} y={1150} anchor="right" bg={GAS} size={30} rot={-2}>
+            ⬇ gas ngumpul dekat lantai
+          </Chip>
+          <Sub who="rara" tail={308} text="Udah kebuka semua! Tapi kok baunya masih nempel di bawah?" />
         </>
       );
     case 3: // CLOSE-UP tangan & saklar
@@ -654,7 +658,7 @@ const Shot: React.FC<{ shot: number }> = ({ shot }) => {
             ⏸ freeze
           </Chip>
           <Header part={1} shot={3} cam="CLOSE-UP" />
-          <Sub who="nayla" text="Bimo, stop! Jangan pencet saklar apa pun." />
+          <Sub who="nayla" tail={860} text="Tangannya jauhin dari saklar. Pelan-pelan dulu." />
         </>
       );
     case 4: // MEDIUM-WIDE, semua menoleh ke kolong kompor
@@ -663,9 +667,9 @@ const Shot: React.FC<{ shot: number }> = ({ shot }) => {
           <Camera s={1.05} cx={620} cy={960}>
             <Kitchen fog={0.7} />
             <Halus x={850} feet={1172} size={150} o={0.85} creep={false} />
-            <Person id="nayla" x={330} feet={1270} size={420} ex="think" pose="think" facing="right" />
-            <Person id="bimo" x={140} feet={1420} size={520} ex="panic" pose="panic" facing="right" />
-            <Person id="rara" x={480} feet={1440} size={530} ex="shocked" pose="point" facing="right" />
+            <Person id="nayla" x={470} feet={1270} size={420} ex="think" pose="think" facing="right" />
+            <Person id="bimo" x={330} feet={1420} size={520} ex="panic" pose="panic" facing="right" />
+            <Person id="rara" x={640} feet={1440} size={530} ex="shocked" pose="point" facing="right" />
           </Camera>
           <NightLight lx={60} ly={900} k={0.72} />
           <Foreground kind="plant" side="right" />
@@ -675,7 +679,7 @@ const Shot: React.FC<{ shot: number }> = ({ shot }) => {
             <div style={{ fontFamily: HEAD, fontSize: 56, lineHeight: 1, color: INK }}>Part 2 jam 19.00 👀</div>
           </div>
           <Header part={1} shot={4} cam="MEDIUM-WIDE" />
-          <Sub who="rara" text="Terus bocornya dari mana? Selang, atau regulator?" />
+          <Sub who="rara" tail={561} size={54} text="Terus bocornya dari mana? Selang? Regulator? Spawn-nya di mana?" />
         </>
       );
     /* ---------- PART 2 ---------- */
@@ -692,7 +696,7 @@ const Shot: React.FC<{ shot: number }> = ({ shot }) => {
             ⏪ recap Part 1
           </Chip>
           <Header part={2} shot={5} cam="CLOSE · RECAP" />
-          <Sub who="rara" text="Si Halus Gas Bocor nyerang dapur, tapi sumbernya belum ketemu." />
+          <Sub who="rara" tail={null} text="Bau gas masih ada, sumbernya belum ketemu!" />
         </>
       );
     case 6: // MEDIUM, kartu aman
@@ -700,8 +704,8 @@ const Shot: React.FC<{ shot: number }> = ({ shot }) => {
         <>
           <Camera s={1.25} cx={650} cy={1040}>
             <Kitchen fog={0.3} />
-            <Person id="gara" x={820} feet={1360} size={470} ex="normal" pose="idle" facing="left" />
-            <Person id="nayla" x={430} feet={1380} size={470} ex="happy" pose="point" facing="right" />
+            <Person id="gara" x={880} feet={1360} size={470} ex="normal" pose="idle" facing="left" />
+            <Person id="nayla" x={400} feet={1380} size={470} ex="happy" pose="point" facing="right" />
           </Camera>
           <NightLight lx={-100} ly={1000} k={0.5} />
           <SafeCard
@@ -714,7 +718,7 @@ const Shot: React.FC<{ shot: number }> = ({ shot }) => {
             ]}
           />
           <Header part={2} shot={6} cam="MEDIUM" />
-          <Sub who="nayla" text="Lepas regulatornya pelan-pelan dulu, Bang." />
+          <Sub who="nayla" tail={227} text="Lepas regulatornya pelan-pelan dulu." />
         </>
       );
     case 7: // WIDE, Gara bawa tabung ke pintu
@@ -734,7 +738,7 @@ const Shot: React.FC<{ shot: number }> = ({ shot }) => {
             🛡 TANK
           </Chip>
           <Header part={2} shot={7} cam="WIDE" />
-          <Sub who="gara" text="Udah. Tabungnya Abang bawa ke tempat terbuka." />
+          <Sub who="gara" tail={407} text="Udah. Tabungnya Abang bawa ke tempat terbuka." />
         </>
       );
     case 8: // CLOSE-UP gelembung sabun di luar
@@ -747,7 +751,7 @@ const Shot: React.FC<{ shot: number }> = ({ shot }) => {
             air sabun · 30 detik
           </Chip>
           <Header part={2} shot={8} cam="CLOSE-UP" />
-          <Sub who="rara" text="Ada gelembung! Di sambungan selang!" />
+          <Sub who="rara" tail={null} text="Ada gelembung! Di sambungan selang!" />
         </>
       );
     case 9: // MEDIUM, kertas tanggal + menang
@@ -774,7 +778,7 @@ const Shot: React.FC<{ shot: number }> = ({ shot }) => {
             <span style={{ color: roleText("nayla") }}>Pakai tanda SNI</span>
           </div>
           <Header part={2} shot={9} cam="MEDIUM" />
-          <Sub who="gara" text="Nah, buff anti lupa aktif." />
+          <Sub who="gara" tail={232} text="Nah. Buff anti lupa aktif." />
         </>
       );
     case 10: // WIDE, loop ke mi + CTA
@@ -801,7 +805,7 @@ const Shot: React.FC<{ shot: number }> = ({ shot }) => {
             Follow @bahayatakterlihat biar bahaya nggak kelihatan jadi kelihatan
           </Chip>
           <Header part={2} shot={10} cam="WIDE" />
-          <Sub who="nayla" text="Udah cek selang gas? Tulis UDAH CEK di komen." />
+          <Sub who="nayla" tail={853} text="Udah cek selang gas di rumahmu? Tulis UDAH CEK di komen." />
         </>
       );
     default:
