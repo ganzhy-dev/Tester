@@ -2,8 +2,9 @@ import "../brand";
 import React from "react";
 import { AbsoluteFill } from "remotion";
 import { BODY, C, HEAD } from "../brand";
-import type { CastExpression, CastPose } from "../Cast";
-import { CAST25, Cast25Name, SiHalus25 } from "../Cast25";
+import { CAST25, Cast25Name } from "../Cast25";
+import { CastB, CASTB_VB, ExprB, HandsB, PAL_B, PoseB } from "../castConcepts/ConceptB";
+import { SiHalus } from "../Characters";
 import { contentShift } from "../Episode";
 import { RoleIcon } from "../GameUI";
 import { mix, PAL25 } from "../palette25";
@@ -14,6 +15,7 @@ import { mix, PAL25 } from "../palette25";
  * malam hari dengan bohlam kuning hangat dari lorong kos (lampu dapur sengaja MATI: Bimo mau menyalakannya di Part 1).
  * Set sitkom 1 titik hilang: dinding belakang (jendela + bulan, rak piring, rak mi, kulkas kecil, kompor 2 tungku,
  * tabung gas di kolong), dinding kiri (pintu lorong + saklar), lantai ubin. Kamera per shot: wide / medium / close-up.
+ * Tokoh: Konsep B "Kepala Besar" final (castConcepts/ConceptB), Si Halus varian lpg (flat).
  * UI game hanya aksen kecil. Teks & fakta HANYA dari data/scripts/ep13a.txt + ep13b.txt.
  * Zona teks y 300–1680 setelah geser 56 px.
  */
@@ -48,6 +50,8 @@ const lwPt = (x: number, v: number): [number, number] => {
 };
 const pts = (a: [number, number][]) => a.map((p) => p.join(",")).join(" ");
 const S = { stroke: INK, strokeWidth: 6, strokeLinejoin: "round" as const, strokeLinecap: "round" as const };
+/** garis tebal gaya tokoh Konsep B (close-up tangan bulat) */
+const SB = { ...S, strokeWidth: 12 };
 
 const Floor: React.FC = () => {
   const rows: number[] = [FL];
@@ -76,11 +80,11 @@ const Floor: React.FC = () => {
 };
 
 /** tabung elpiji generik + regulator; (x, feet) = tengah bawah */
-const TankG: React.FC<{ x: number; feet: number; h?: number; reg?: boolean; glow?: boolean }> = ({ x, feet, h = 170, reg = true, glow }) => {
+const TankG: React.FC<{ x: number; feet: number; h?: number; reg?: boolean; glow?: boolean; sw?: number }> = ({ x, feet, h = 170, reg = true, glow, sw }) => {
   const w = h * 0.62;
   const top = feet - h;
   return (
-    <g {...S} strokeWidth={Math.max(4, h / 36)}>
+    <g {...S} strokeWidth={sw ?? Math.max(4, h / 36)}>
       {glow && <ellipse cx={x} cy={feet - h * 0.4} rx={w * 0.9} ry={h * 0.7} fill={GAS} opacity={0.35} stroke="none" />}
       <path d={`M${x - w * 0.34} ${top + h * 0.24} L${x - w * 0.3} ${top + 8} Q${x} ${top - 4} ${x + w * 0.3} ${top + 8} L${x + w * 0.34} ${top + h * 0.24} Z`} fill={mix(TANK, INK, 0.2)} />
       <rect x={x - w / 2} y={top + h * 0.2} width={w} height={h * 0.72} rx={w * 0.34} fill={TANK} />
@@ -284,28 +288,34 @@ const Kitchen: React.FC<KitchenOpt> = ({ tank = "in", note = false, fog = 0, kit
 };
 
 /* ---------------------------------------------------------------- tokoh (koordinat dunia) */
-type Who = { id: Cast25Name; x: number; feet: number; size: number; ex: CastExpression; pose: CastPose; facing?: "left" | "right"; o?: number };
-const FEET = 640 / 680;
-const Person: React.FC<Who> = ({ id, x, feet, size, ex, pose, facing, o = 1 }) => {
-  const Comp = CAST25[id].C;
-  const w = size * (560 / 680);
+type Who = { id: Cast25Name; x: number; feet: number; size: number; ex: ExprB; pose: PoseB; facing?: "left" | "right"; o?: number; front?: React.ReactNode; hands?: HandsB };
+const VB = CASTB_VB;
+const Person: React.FC<Who> = ({ id, x, feet, size, ex, pose, facing, o = 1, front, hands }) => {
+  const w = (size * VB.w) / VB.h;
   // cahaya dari pintu kiri → bayangan jatuh condong ke kanan
   return (
     <>
       <svg width={1080} height={1920} style={{ position: "absolute", left: 0, top: 0, overflow: "visible", pointerEvents: "none" }}>
-        <ellipse cx={x + size * 0.22} cy={feet + 6} rx={size * 0.34} ry={size * 0.06} fill={SHADOW} transform={`skewX(-30) translate(${(feet + 6) * 0.577} 0)`} />
-        <ellipse cx={x} cy={feet + 4} rx={size * 0.2} ry={size * 0.045} fill={SHADOW} />
+        <ellipse cx={x + size * 0.22} cy={feet + 6} rx={size * 0.3} ry={size * 0.055} fill={SHADOW} transform={`skewX(-30) translate(${(feet + 6) * 0.577} 0)`} />
+        <ellipse cx={x} cy={feet + 4} rx={size * 0.22} ry={size * 0.05} fill={SHADOW} />
       </svg>
-      <div style={{ position: "absolute", left: x - w / 2, top: feet - size * FEET, opacity: o }}>
-        <Comp size={size} expression={ex} pose={pose} facing={facing} seed={x} palette="A" />
+      <div style={{ position: "absolute", left: x - w / 2, top: feet - (size * (VB.feet - VB.y)) / VB.h, opacity: o }}>
+        <CastB id={id} size={size} ex={ex} pose={pose} facing={facing} front={front} hands={hands} />
       </div>
     </>
   );
 };
 
+/** mangkok mi di depan badan, tangan memegang tepinya (koordinat tokoh) */
+const BOWL_FRONT = <MiBowlG cx={150} cy={292} s={0.74} steam={false} />;
+const BOWL_HANDS: HandsB = [78, 300, 222, 300];
+/** tabung dibawa di depan badan (koordinat tokoh) */
+const TANK_FRONT = <TankG x={150} feet={398} h={122} reg={false} sw={8} />;
+const TANK_HANDS: HandsB = [104, 334, 196, 334];
+
 const Halus: React.FC<{ x: number; feet: number; size: number; o?: number; hp?: number; timer?: string; mood?: "grin" | "laugh" | "scared" | "busted" | "sad"; creep?: boolean }> = ({ x, feet, size, o = 1, hp = 1, timer = "0:30", mood = "grin", creep = true }) => (
   <div style={{ position: "absolute", left: x - (size * 300) / 360 / 2, top: feet - size * 0.86, opacity: o }}>
-    <SiHalus25 size={size} variant="lpg" mood={mood} creep={creep ? { hp, timer, aura: GAS } : false} palette="A" />
+    <SiHalus size={size} variant="lpg" mood={mood} creep={creep ? { hp, timer, aura: GAS } : false} />
   </div>
 );
 
@@ -451,8 +461,8 @@ const SafeCard: React.FC<{ title: string; steps: [string, string, string?][]; to
 /* ---------------------------------------------------------------- close-up khusus */
 /** close-up saklar: tangan Bimo mau pencet, tangan Nayla menahan pergelangan */
 const SwitchClose: React.FC = () => {
-  const bimoSkin = "#C98B5E";
-  const naySkin = "#E0A673";
+  const bimo = PAL_B.bimo;
+  const nay = PAL_B.nayla;
   return (
     <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
       <defs>
@@ -475,21 +485,22 @@ const SwitchClose: React.FC = () => {
         <circle cx={330} cy={668} r={7} fill="#BDB3AA" strokeWidth={3} />
         <circle cx={500} cy={942} r={7} fill="#BDB3AA" strokeWidth={3} />
       </g>
-      {/* lengan Bimo (jaket hitam) dari kanan, telunjuk menuju saklar */}
-      <g {...S} strokeWidth={8}>
-        <path d="M1120 520 L720 690 L760 790 L1120 660 Z" fill="#26252E" />
-        <path d="M740 700 L770 776" stroke={CREAM} strokeWidth={6} opacity={0.3} />
-        <rect x={600} y={690} width={140} height={100} rx={26} fill={bimoSkin} transform="rotate(-22 670 740)" />
-        <rect x={520} y={706} width={110} height={36} rx={18} fill={bimoSkin} transform="rotate(-22 575 724)" />
+      {/* tangan bulat Bimo (lengan hoodie teal + manset jingga) dari kanan, jari kecil menuju saklar */}
+      <g {...SB}>
+        <path d="M1160 560 Q920 640 760 712" fill="none" stroke={INK} strokeWidth={150} strokeLinecap="round" />
+        <path d="M1160 560 Q920 640 760 712" fill="none" stroke={bimo.main} strokeWidth={128} strokeLinecap="round" />
+        <rect x={720} y={650} width={70} height={140} rx={30} fill={bimo.acc} transform="rotate(-22 755 720)" />
+        <rect x={500} y={714} width={130} height={56} rx={28} fill={bimo.skin} transform="rotate(-18 600 742)" />
+        <circle cx={650} cy={740} r={88} fill={bimo.skin} />
+        <path d="M612 694 Q640 680 668 690" fill="none" stroke="#FFFFFF" strokeWidth={10} opacity={0.4} />
       </g>
-      {/* tangan Nayla (lengan ungu) dari bawah menahan pergelangan */}
-      <g {...S} strokeWidth={8}>
-        <path d="M640 1400 L700 900 L830 920 L800 1400 Z" fill={P.role.mage.main} />
-        <path d="M660 1300 L780 1310" stroke={mix(P.role.mage.main, "#FFFFFF", 0.4)} strokeWidth={10} />
-        <rect x={690} y={720} width={150} height={190} rx={40} fill={naySkin} transform="rotate(-18 765 815)" />
-        {[0, 1, 2].map((k) => (
-          <rect key={k} x={692 + k * 44} y={694} width={38} height={86} rx={18} fill={naySkin} transform="rotate(-18 765 815)" />
-        ))}
+      {/* tangan bulat Nayla (lengan plum) dari bawah menahan pergelangan Bimo */}
+      <g {...SB}>
+        <path d="M880 1460 L860 930" fill="none" stroke={INK} strokeWidth={156} strokeLinecap="round" />
+        <path d="M880 1460 L860 930" fill="none" stroke={nay.main} strokeWidth={134} strokeLinecap="round" />
+        <path d="M812 1240 Q876 1262 940 1240" fill="none" stroke={mix(nay.main, "#FFFFFF", 0.35)} strokeWidth={12} />
+        <circle cx={850} cy={760} r={88} fill={nay.skin} />
+        <ellipse cx={812} cy={668} rx={34} ry={26} fill={nay.skin} transform="rotate(-40 812 668)" />
       </g>
       {/* garis aksi */}
       <g stroke={INK} strokeWidth={8} strokeLinecap="round">
@@ -563,15 +574,17 @@ const SoapClose: React.FC = () => (
         <circle cx={x - r * 0.35} cy={y - r * 0.35} r={r * 0.22} fill="#FFFFFF" />
       </g>
     ))}
-    {/* tangan Nayla memegang kuas sabun */}
-    <g {...S} strokeWidth={8}>
-      <path d="M1120 1300 L900 1010 L990 950 L1140 1150 Z" fill={P.role.mage.main} />
-      <rect x={860} y={930} width={140} height={110} rx={34} fill="#E0A673" transform="rotate(-36 930 985)" />
-      <g transform="rotate(-38 820 900)">
+    {/* tangan bulat Nayla (lengan plum) memegang kuas sabun */}
+    <g {...SB}>
+      <path d="M1180 1320 L960 1050" fill="none" stroke={INK} strokeWidth={150} strokeLinecap="round" />
+      <path d="M1180 1320 L960 1050" fill="none" stroke={PAL_B.nayla.main} strokeWidth={128} strokeLinecap="round" />
+      <g transform="rotate(-38 820 900)" strokeWidth={8}>
         <rect x={800} y={830} width={46} height={190} rx={14} fill={C.orange} />
         <rect x={792} y={800} width={62} height={40} fill="#8A93A6" />
         <path d="M792 800 L798 740 L848 740 L854 800 Z" fill="#F7E7C6" />
       </g>
+      <circle cx={912} cy={1000} r={78} fill={PAL_B.nayla.skin} />
+      <ellipse cx={858} cy={952} rx={30} ry={24} fill={PAL_B.nayla.skin} transform="rotate(-38 858 952)" />
     </g>
     {/* mangkok air sabun */}
     <g {...S}>
@@ -593,10 +606,7 @@ const Shot: React.FC<{ shot: number }> = ({ shot }) => {
         <>
           <Camera s={0.92} cx={600} cy={900}>
             <Kitchen />
-            <Person id="rara" x={560} feet={1420} size={600} ex="happy" pose="cheer" />
-            <WorldSvg>
-              <MiBowlG cx={560} cy={790} s={1.0} />
-            </WorldSvg>
+            <Person id="rara" x={560} feet={1420} size={600} ex="happy" pose="cheer" front={BOWL_FRONT} hands={BOWL_HANDS} />
           </Camera>
           <NightLight lx={120} ly={900} k={0.55} />
           <Foreground kind="stool" side="right" />
@@ -653,8 +663,8 @@ const Shot: React.FC<{ shot: number }> = ({ shot }) => {
           <Camera s={1.05} cx={620} cy={960}>
             <Kitchen fog={0.7} />
             <Halus x={850} feet={1172} size={150} o={0.85} creep={false} />
-            <Person id="nayla" x={290} feet={1270} size={420} ex="think" pose="think" facing="right" />
-            <Person id="bimo" x={70} feet={1420} size={520} ex="shocked" pose="panic" facing="right" />
+            <Person id="nayla" x={330} feet={1270} size={420} ex="think" pose="think" facing="right" />
+            <Person id="bimo" x={140} feet={1420} size={520} ex="panic" pose="panic" facing="right" />
             <Person id="rara" x={480} feet={1440} size={530} ex="shocked" pose="point" facing="right" />
           </Camera>
           <NightLight lx={60} ly={900} k={0.72} />
@@ -713,10 +723,7 @@ const Shot: React.FC<{ shot: number }> = ({ shot }) => {
           <Camera s={0.95} cx={560} cy={940}>
             <Kitchen tank="out" />
             <Person id="nayla" x={860} feet={1330} size={430} ex="happy" pose="idle" facing="left" />
-            <Person id="gara" x={420} feet={1420} size={600} ex="happy" pose="idle" facing="left" />
-            <WorldSvg>
-              <TankG x={420} feet={1400} h={210} reg={false} />
-            </WorldSvg>
+            <Person id="gara" x={420} feet={1420} size={600} ex="happy" pose="carry" facing="left" front={TANK_FRONT} hands={TANK_HANDS} />
           </Camera>
           <NightLight lx={110} ly={900} k={0.5} />
           <Foreground kind="doorframe" />
@@ -777,10 +784,7 @@ const Shot: React.FC<{ shot: number }> = ({ shot }) => {
             <Kitchen note />
             <Person id="gara" x={250} feet={1360} size={470} ex="happy" pose="idle" facing="right" />
             <Person id="nayla" x={930} feet={1360} size={470} ex="happy" pose="point" facing="left" />
-            <Person id="rara" x={600} feet={1430} size={580} ex="happy" pose="cheer" />
-            <WorldSvg>
-              <MiBowlG cx={600} cy={810} s={0.95} />
-            </WorldSvg>
+            <Person id="rara" x={600} feet={1430} size={580} ex="happy" pose="cheer" front={BOWL_FRONT} hands={BOWL_HANDS} />
           </Camera>
           <NightLight lx={110} ly={900} k={0.45} />
           <Foreground kind="kettle" side="left" />

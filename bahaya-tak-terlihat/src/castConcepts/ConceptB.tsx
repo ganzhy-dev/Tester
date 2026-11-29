@@ -1,7 +1,7 @@
 import React from "react";
 import { AbsoluteFill } from "remotion";
 import { BODY, HEAD } from "../brand";
-import { Cheeks, ConceptLineup, Eyes, Foot, Hand, INK, member, PalOverride, S, Smile } from "./shared";
+import { Cheeks, ConceptLineup, Eyes, Foot, Hand, INK, member, MemberId, PalOverride, S, Smile } from "./shared";
 
 /* KONSEP B "KEPALA BESAR" — VERSI FINAL (lolos audit kenyamanan penonton, lihat out/concepts/AUDIT.md)
  * kepala ±60% tinggi badan, badan mungil, kaki pendek (chibi super simpel).
@@ -53,13 +53,101 @@ const Heart: React.FC<{ x: number; y: number; s: number; fill: string }> = ({ x,
   <path d={`M${x} ${y + s * 0.9} C${x - s * 1.5} ${y - s * 0.1} ${x - s * 0.9} ${y - s * 1.2} ${x} ${y - s * 0.45} C${x + s * 0.9} ${y - s * 1.2} ${x + s * 1.5} ${y - s * 0.1} ${x} ${y + s * 0.9} Z`} fill={fill} stroke={INK} strokeWidth={6} strokeLinejoin="round" />
 );
 
-const Gara: React.FC = () => {
+/* ---------------------------------------------------------------- ekspresi & pose (untuk storyboard)
+ * Default (ex/hands/front tidak diisi) = gambar lineup persis seperti sebelumnya.
+ */
+export type ExprB = "normal" | "happy" | "shocked" | "panic" | "think";
+export type PoseB = "idle" | "cheer" | "point" | "think" | "panic" | "carry";
+export type HandsB = [number, number, number, number];
+type ArtProps = {
+  ex?: ExprB;
+  look?: number;
+  hands?: HandsB;
+  /** 1 = tangan kanan menunjuk (jari kecil bulat ke luar) */
+  finger?: boolean;
+  /** prop di depan badan (mangkok, tabung) — digambar sebelum tangan */
+  front?: React.ReactNode;
+  /** efek (garis gerak, keringat) di atas segalanya */
+  fx?: React.ReactNode;
+};
+type FaceSpec = { ey: number; gap: number; r: number; my: number; mw: number; by: number; bw: number; bs: number; cheek?: string };
+
+/** alis ekspresi: lift = naik keseluruhan, inner = sudut dalam naik (+) / turun (-) */
+const BrowsX: React.FC<{ f: FaceSpec; lift?: number; inner?: number; asym?: number }> = ({ f, lift = 0, inner = 0, asym = 0 }) => (
+  <g fill="none" stroke={INK} strokeWidth={f.bs} strokeLinecap="round">
+    {[-1, 1].map((sd) => {
+      const y = f.by - lift - (sd > 0 ? asym : 0);
+      const xo = 150 + sd * (f.gap + f.bw);
+      const xi = 150 + sd * (f.gap - f.bw);
+      return <path key={sd} d={`M${xo} ${y} Q${150 + sd * f.gap} ${y - 7 - inner / 2} ${xi} ${y - inner}`} />;
+    })}
+  </g>
+);
+
+/** mata kaget: putih besar, pupil kecil */
+const ShockEyes: React.FC<{ f: FaceSpec; look: number }> = ({ f, look }) => (
+  <g>
+    {[-1, 1].map((sd) => {
+      const cx = 150 + sd * f.gap;
+      return (
+        <g key={sd}>
+          <ellipse cx={cx} cy={f.ey} rx={f.r * 0.92} ry={f.r * 1.12} fill="#FFFFFF" stroke={INK} strokeWidth={7} />
+          <circle cx={cx + look * f.r * 0.3} cy={f.ey + 2} r={f.r * 0.3} fill={INK} />
+          <circle cx={cx + look * f.r * 0.3 - f.r * 0.1} cy={f.ey - f.r * 0.06} r={f.r * 0.1} fill="#FFFFFF" />
+        </g>
+      );
+    })}
+  </g>
+);
+
+const FaceB: React.FC<{ f: FaceSpec; ex: Exclude<ExprB, "normal">; look: number }> = ({ f, ex, look }) => {
+  if (ex === "happy")
+    return (
+      <g>
+        <BrowsX f={f} lift={4} inner={2} />
+        <Eyes x={150} y={f.ey} gap={f.gap} r={f.r} look={look} />
+        {f.cheek && <Cheeks x={150} y={f.my - 2} gap={f.gap + 16} color={f.cheek} />}
+        <Smile x={150} y={f.my} w={f.mw * 1.25} open />
+      </g>
+    );
+  if (ex === "think")
+    return (
+      <g>
+        <BrowsX f={f} lift={2} inner={-4} asym={10} />
+        <Eyes x={150} y={f.ey} gap={f.gap} r={f.r} look={look || 0.7} />
+        <path d={`M${150 - f.mw * 0.5} ${f.my + 6} Q${150 + f.mw * 0.1} ${f.my + 2} ${150 + f.mw * 0.7} ${f.my - 4}`} fill="none" stroke={INK} strokeWidth={7} strokeLinecap="round" />
+      </g>
+    );
+  const panic = ex === "panic";
+  return (
+    <g>
+      <BrowsX f={f} lift={10} inner={panic ? 10 : 2} />
+      <ShockEyes f={f} look={look} />
+      {panic ? (
+        <path d={`M${150 - f.mw * 0.9} ${f.my + 4} Q${150 - f.mw * 0.45} ${f.my - 6} 150 ${f.my + 4} Q${150 + f.mw * 0.45} ${f.my - 6} ${150 + f.mw * 0.9} ${f.my + 4} L${150 + f.mw * 0.7} ${f.my + f.mw * 1.1} Q150 ${f.my + f.mw * 1.5} ${150 - f.mw * 0.7} ${f.my + f.mw * 1.1} Z`} fill={INK} stroke={INK} strokeWidth={5} strokeLinejoin="round" />
+      ) : (
+        <ellipse cx={150} cy={f.my + f.mw * 0.45} rx={f.mw * 0.5} ry={f.mw * 0.72} fill={INK} />
+      )}
+    </g>
+  );
+};
+
+/** tangan bulat (opsional jari kecil menunjuk ke kanan pada tangan kanan) */
+const HandsB2: React.FC<{ h: HandsB; r: number; fill: string; finger?: boolean }> = ({ h, r, fill, finger }) => (
+  <g>
+    <Hand x={h[0]} y={h[1]} r={r} fill={fill} />
+    {finger && <rect x={h[2] + r * 0.4} y={h[3] - r * 0.42} width={r * 1.45} height={r * 0.84} rx={r * 0.42} fill={fill} stroke={INK} strokeWidth={7} />}
+    <Hand x={h[2]} y={h[3]} r={r} fill={fill} />
+  </g>
+);
+
+const Gara: React.FC<ArtProps> = ({ ex, look = 0, hands = [62, 318, 238, 318], finger, front, fx }) => {
   const P = PAL_B.gara;
+  const f: FaceSpec = { ey: 208, gap: 40, r: 28, my: 244, mw: 26, by: 172, bw: 17, bs: 9 };
   return (
     <g>
       <Foot x={116} /> <Foot x={184} />
       <Body fill={P.main} w={124} />
-      <Hand x={62} y={318} r={22} fill={P.skin} /> <Hand x={238} y={318} r={22} fill={P.skin} />
       <circle cx={150} cy={168} r={104} fill={P.skin} {...S} />
       {/* helm panci = "ksatria rumahan" (dipakai dengan bangga, bukan bahan ejekan) */}
       <rect x={-6} y={74} width={50} height={28} rx={14} fill={P.acc} {...S} />
@@ -68,27 +156,45 @@ const Gara: React.FC = () => {
       <path d="M78 104 Q84 58 128 44" fill="none" stroke="#FFFFFF" strokeWidth={10} strokeLinecap="round" opacity={0.75} />
       <rect x={22} y={126} width={256} height={36} rx={18} fill={P.acc} {...S} />
       <circle cx={150} cy={14} r={15} fill={P.acc} {...S} />
-      <Brows x={150} y={170} gap={40} w={17} tilt={-3} />
-      <Eyes x={150} y={208} gap={40} r={28} />
-      <Smile x={150} y={244} w={26} open />
+      {!ex || ex === "normal" ? (
+        <g>
+          <Brows x={150} y={170} gap={40} w={17} tilt={-3} />
+          <Eyes x={150} y={208} gap={40} r={28} look={look} />
+          <Smile x={150} y={244} w={26} open />
+        </g>
+      ) : (
+        <FaceB f={f} ex={ex} look={look} />
+      )}
+      {front}
+      <HandsB2 h={hands} r={22} fill={P.skin} finger={finger} />
+      {fx}
     </g>
   );
 };
 
-const Rara: React.FC = () => {
+const Rara: React.FC<ArtProps> = ({ ex, look = 0.6, hands = [88, 316, 212, 316], finger, front, fx }) => {
   const P = PAL_B.rara;
+  const f: FaceSpec = { ey: 184, gap: 38, r: 28, my: 226, mw: 16, by: 146, bw: 14, bs: 7, cheek: "#E0607A" };
   return (
     <g>
       <Foot x={124} w={24} /> <Foot x={176} w={24} />
       <Body fill={P.main} w={84} />
-      <Hand x={88} y={316} r={18} fill={P.skin} /> <Hand x={212} y={316} r={18} fill={P.skin} />
       {/* kuncir tinggi */}
       <path d="M136 64 C116 4 166 -28 220 -12 C264 2 272 62 242 104 C234 58 208 34 180 46 C166 52 162 62 162 70 Z" fill={P.acc} {...S} />
       <circle cx={150} cy={160} r={102} fill={P.skin} {...S} />
       <path d="M50 178 Q44 58 150 58 Q256 58 250 178 Q232 112 150 110 Q68 112 50 178 Z" fill={P.acc} {...S} />
       <circle cx={150} cy={58} r={17} fill={P.main} {...S} />
-      <Eyes x={150} y={184} gap={38} r={28} look={0.6} />
-      <Smile x={150} y={226} w={16} />
+      {!ex || ex === "normal" ? (
+        <g>
+          <Eyes x={150} y={184} gap={38} r={28} look={look} />
+          <Smile x={150} y={226} w={16} />
+        </g>
+      ) : (
+        <FaceB f={f} ex={ex} look={look} />
+      )}
+      {front}
+      <HandsB2 h={hands} r={18} fill={P.skin} finger={finger} />
+      {fx}
     </g>
   );
 };
@@ -97,27 +203,38 @@ const Rara: React.FC = () => {
 type NaylaPal = { main: string; acc: string; skin: string; inner?: string };
 
 /** Hijab rapi: bingkai wajah oval terbuka, khimar menjuntai ke bahu, ujung depan meruncing di dada. */
-const NaylaBase: React.FC<{ P: NaylaPal; hands?: [number, number, number, number]; children?: React.ReactNode; front?: React.ReactNode }> = ({ P, hands = [62, 332, 238, 332], children, front }) => (
-  <g>
-    <Foot x={120} /> <Foot x={180} />
-    {/* khimar luar */}
-    <path d="M150 50 C216 50 260 100 260 166 C260 214 244 244 228 266 Q254 322 246 384 Q150 400 54 384 Q46 322 72 266 C56 244 40 214 40 166 C40 100 84 50 150 50 Z" fill={P.main} {...S} />
-    {/* lipatan depan (ujung runcing di dada) */}
-    <path d="M78 248 Q150 296 222 248 Q204 322 150 340 Q96 322 78 248 Z" fill={P.inner ?? P.main} {...S} strokeWidth={8} />
-    {children}
-    <Hand x={hands[0]} y={hands[1]} r={19} fill={P.skin} /> <Hand x={hands[2]} y={hands[3]} r={19} fill={P.skin} />
-    {/* ciput / dalaman: dua warna bila inner diisi */}
-    <ellipse cx={150} cy={170} rx={86} ry={92} fill={P.inner ?? P.main} {...S} strokeWidth={8} />
-    {/* wajah terbuka penuh */}
-    <ellipse cx={150} cy={184} rx={74} ry={80} fill={P.skin} {...S} />
-    {/* lipatan dagu: tanda hijab dililit rapi */}
-    <path d="M86 236 Q150 286 214 236" fill="none" stroke={INK} strokeWidth={7} strokeLinecap="round" />
-    <Eyes x={150} y={186} gap={34} r={25} />
-    <Cheeks x={150} y={224} gap={50} color="#E0607A" />
-    <Smile x={150} y={226} w={15} />
-    {front}
-  </g>
-);
+const NaylaBase: React.FC<{ P: NaylaPal; hands?: [number, number, number, number]; children?: React.ReactNode; front?: React.ReactNode } & Omit<ArtProps, "hands" | "front">> = ({ P, hands = [62, 332, 238, 332], children, front, ex, look = 0, finger, fx }) => {
+  const f: FaceSpec = { ey: 186, gap: 34, r: 25, my: 226, mw: 15, by: 150, bw: 13, bs: 7, cheek: "#E0607A" };
+  return (
+    <g>
+      <Foot x={120} /> <Foot x={180} />
+      {/* khimar luar */}
+      <path d="M150 50 C216 50 260 100 260 166 C260 214 244 244 228 266 Q254 322 246 384 Q150 400 54 384 Q46 322 72 266 C56 244 40 214 40 166 C40 100 84 50 150 50 Z" fill={P.main} {...S} />
+      {/* lipatan depan (ujung runcing di dada) */}
+      <path d="M78 248 Q150 296 222 248 Q204 322 150 340 Q96 322 78 248 Z" fill={P.inner ?? P.main} {...S} strokeWidth={8} />
+      {children}
+      {!ex && <HandsB2 h={hands} r={19} fill={P.skin} finger={finger} />}
+      {/* ciput / dalaman: dua warna bila inner diisi */}
+      <ellipse cx={150} cy={170} rx={86} ry={92} fill={P.inner ?? P.main} {...S} strokeWidth={8} />
+      {/* wajah terbuka penuh */}
+      <ellipse cx={150} cy={184} rx={74} ry={80} fill={P.skin} {...S} />
+      {/* lipatan dagu: tanda hijab dililit rapi */}
+      <path d="M86 236 Q150 286 214 236" fill="none" stroke={INK} strokeWidth={7} strokeLinecap="round" />
+      {!ex || ex === "normal" ? (
+        <g>
+          <Eyes x={150} y={186} gap={34} r={25} look={look} />
+          <Cheeks x={150} y={224} gap={50} color="#E0607A" />
+          <Smile x={150} y={226} w={15} />
+        </g>
+      ) : (
+        <FaceB f={f} ex={ex} look={look} />
+      )}
+      {front}
+      {ex && <HandsB2 h={hands} r={19} fill={P.skin} finger={finger} />}
+      {fx}
+    </g>
+  );
+};
 
 /** (A) hijab warna lembut + kacamata kecil biasa + bros bintang */
 export const NaylaA: React.FC<{ P?: NaylaPal }> = ({ P = { main: "#B5739F", acc: "#F2C14E", skin: SKIN_B.terang } }) => (
@@ -136,13 +253,15 @@ export const NaylaA: React.FC<{ P?: NaylaPal }> = ({ P = { main: "#B5739F", acc:
   />
 );
 
-/** (B) hijab + tongkat sendok kayu bercahaya — DEFAULT */
-export const NaylaB: React.FC<{ P?: NaylaPal }> = ({ P = PAL_B.nayla }) => (
+
+/** (B) hijab + tongkat sendok kayu bercahaya — DEFAULT. spoonRot: putar sendok di genggaman (menunjuk = ±35). */
+export const NaylaB: React.FC<{ P?: NaylaPal; spoonRot?: number } & ArtProps> = ({ P = PAL_B.nayla, spoonRot = 0, hands = [62, 332, 246, 318], ...rest }) => (
   <NaylaBase
     P={P}
-    hands={[62, 332, 246, 318]}
+    hands={hands}
+    {...rest}
     children={
-      <g>
+      <g transform={`translate(${hands[2] - 246} ${hands[3] - 318}) rotate(${spoonRot} 246 326)`}>
         {/* cahaya ujung sendok */}
         <circle cx={262} cy={96} r={54} fill="#FFE7A3" opacity={0.55} />
         <circle cx={262} cy={96} r={38} fill="#FFF3C9" opacity={0.7} />
@@ -176,13 +295,13 @@ export const NaylaC: React.FC<{ P?: NaylaPal }> = ({ P = { main: "#8E4E9B", acc:
   />
 );
 
-const Bimo: React.FC = () => {
+const Bimo: React.FC<ArtProps> = ({ ex, look = 0.6, hands = [92, 322, 208, 322], finger, front, fx }) => {
   const P = PAL_B.bimo;
+  const f: FaceSpec = { ey: 168, gap: 34, r: 24, my: 208, mw: 16, by: 136, bw: 16, bs: 9 };
   return (
     <g>
       <Foot x={126} w={24} /> <Foot x={174} w={24} />
       <Body fill={P.main} w={80} top={256} />
-      <Hand x={92} y={322} r={17} fill={P.skin} /> <Hand x={208} y={322} r={17} fill={P.skin} />
       {/* tudung hoodie: telinga kucing BULAT (bukan tanduk lancip) */}
       <path d="M64 112 Q40 24 70 10 Q100 0 140 64 Z" fill={P.main} {...S} />
       <path d="M236 112 Q260 24 230 10 Q200 0 160 64 Z" fill={P.main} {...S} />
@@ -193,20 +312,29 @@ const Bimo: React.FC = () => {
       {/* syal di LEHER, mulut tetap terlihat */}
       <path d="M200 236 C246 236 278 258 290 296 C266 288 240 280 206 270 Z" fill={P.acc} {...S} />
       <rect x={68} y={232} width={164} height={40} rx={20} fill={P.acc} {...S} />
-      <Brows x={150} y={134} gap={34} w={16} tilt={3} />
-      <Eyes x={150} y={168} gap={34} r={24} look={0.6} />
-      <path d="M134 210 Q152 224 168 206" fill="none" stroke={INK} strokeWidth={7} strokeLinecap="round" />
+      {!ex || ex === "normal" ? (
+        <g>
+          <Brows x={150} y={134} gap={34} w={16} tilt={3} />
+          <Eyes x={150} y={168} gap={34} r={24} look={look} />
+          <path d="M134 210 Q152 224 168 206" fill="none" stroke={INK} strokeWidth={7} strokeLinecap="round" />
+        </g>
+      ) : (
+        <FaceB f={f} ex={ex} look={look} />
+      )}
+      {front}
+      <HandsB2 h={hands} r={17} fill={P.skin} finger={finger} />
+      {fx}
     </g>
   );
 };
 
-const Sasa: React.FC = () => {
+const Sasa: React.FC<ArtProps> = ({ ex, look = 0, hands = [74, 318, 226, 318], finger, front, fx }) => {
   const P = PAL_B.sasa;
+  const f: FaceSpec = { ey: 190, gap: 36, r: 26, my: 226, mw: 18, by: 152, bw: 14, bs: 7, cheek: P.main };
   return (
     <g>
       <Foot x={120} /> <Foot x={180} />
       <Body fill={P.main} w={100} />
-      <Hand x={74} y={318} r={20} fill={P.skin} /> <Hand x={226} y={318} r={20} fill={P.skin} />
       {/* rambut bob merah muda */}
       <path d="M44 210 Q34 70 150 66 Q266 70 256 210 Q258 252 228 258 L72 258 Q42 252 44 210 Z" fill={P.main} {...S} />
       <ellipse cx={150} cy={184} rx={88} ry={82} fill={P.skin} {...S} />
@@ -214,10 +342,100 @@ const Sasa: React.FC = () => {
       {/* topi perawat: lambang HATI (bukan palang merah — dilindungi UU 1/2018) */}
       <path d="M70 118 L30 2 Q150 -26 270 2 L230 118 Q150 100 70 118 Z" fill={P.acc} {...S} />
       <Heart x={150} y={56} s={30} fill={P.main} />
-      <Eyes x={150} y={190} gap={36} r={26} />
-      <Cheeks x={150} y={226} gap={56} color={P.main} />
-      <Smile x={150} y={226} w={18} open />
+      {!ex || ex === "normal" ? (
+        <g>
+          <Eyes x={150} y={190} gap={36} r={26} look={look} />
+          <Cheeks x={150} y={226} gap={56} color={P.main} />
+          <Smile x={150} y={226} w={18} open />
+        </g>
+      ) : (
+        <FaceB f={f} ex={ex} look={look} />
+      )}
+      {front}
+      <HandsB2 h={hands} r={20} fill={P.skin} finger={finger} />
+      {fx}
     </g>
+  );
+};
+
+/* ---------------------------------------------------------------- CastB: tokoh final siap pakai di adegan */
+const HANDS_DEF: Record<MemberId, HandsB> = {
+  gara: [62, 318, 238, 318],
+  rara: [88, 316, 212, 316],
+  nayla: [62, 332, 246, 318],
+  bimo: [92, 322, 208, 322],
+  sasa: [74, 318, 226, 318],
+};
+const ART: Record<MemberId, React.FC<ArtProps>> = { gara: Gara, rara: Rara, nayla: NaylaB, bimo: Bimo, sasa: Sasa };
+
+/** garis gerak kecil di dekat tangan (sorak / panik) */
+const Motion: React.FC<{ h: HandsB; up?: boolean }> = ({ h, up }) => (
+  <g fill="none" stroke={INK} strokeWidth={7} strokeLinecap="round">
+    {[0, 2].map((i) => {
+      const sd = i === 0 ? -1 : 1;
+      const x = h[i];
+      const y = h[i + 1];
+      return up ? (
+        <g key={i}>
+          <path d={`M${x + sd * 10} ${y - 40} l${sd * 10} -16`} />
+          <path d={`M${x + sd * 30} ${y - 24} l${sd * 16} -8`} />
+        </g>
+      ) : (
+        <g key={i}>
+          <path d={`M${x + sd * 34} ${y - 14} q${sd * 8} 8 0 16 q${-sd * 8} 8 0 16`} />
+        </g>
+      );
+    })}
+  </g>
+);
+const Sweat: React.FC<{ x: number; y: number }> = ({ x, y }) => <path d={`M${x} ${y} Q${x + 16} ${y + 26} ${x} ${y + 34} Q${x - 16} ${y + 26} ${x} ${y} Z`} fill="#BFE6FF" stroke={INK} strokeWidth={6} strokeLinejoin="round" />;
+
+/** viewBox tokoh di adegan: kaki di y=400, tinggi 460 unit */
+export const CASTB_VB = { x: -40, y: -40, w: 380, h: 460, feet: 400 } as const;
+
+export const CastB: React.FC<{
+  id: MemberId;
+  size: number;
+  ex?: ExprB;
+  pose?: PoseB;
+  facing?: "left" | "right";
+  /** prop di depan badan (koordinat tokoh 0..300) */
+  front?: React.ReactNode;
+  /** posisi tangan khusus (mis. menggenggam prop) */
+  hands?: HandsB;
+}> = ({ id, size, ex = "normal", pose = "idle", facing, front, hands }) => {
+  const def = HANDS_DEF[id];
+  const look = facing ? 0.65 : 0;
+  let h: HandsB = def;
+  let finger = false;
+  let spoonRot = 0;
+  if (pose === "cheer") h = [14, 190, 286, 190];
+  else if (pose === "panic") h = [50, 234, 250, 234];
+  else if (pose === "point") {
+    if (id === "nayla") spoonRot = 26;
+    else {
+      h = [def[0], def[1], def[2] + 26, def[3] - 22];
+      finger = true;
+    }
+  } else if (pose === "think") h = [112, 276, def[2], def[3]];
+  else if (pose === "carry") h = [def[0] + 24, def[1], def[2] - 24, def[3]];
+  if (hands) h = hands;
+  const sweat = ex === "panic" || pose === "panic";
+  const fx = (
+    <g>
+      {pose === "cheer" && <Motion h={h} up />}
+      {pose === "panic" && <Motion h={h} />}
+      {sweat && <Sweat x={262} y={92} />}
+      {pose === "panic" && <Sweat x={36} y={128} />}
+    </g>
+  );
+  const Art = ART[id];
+  const art = id === "nayla" ? <NaylaB ex={ex} look={look} hands={h} finger={finger} front={front} fx={fx} spoonRot={spoonRot} /> : <Art ex={ex} look={look} hands={h} finger={finger} front={front} fx={fx} />;
+  const { x, y, w, h: vh } = CASTB_VB;
+  return (
+    <svg width={(size * w) / vh} height={size} viewBox={`${x} ${y} ${w} ${vh}`} style={{ overflow: "visible", display: "block" }}>
+      <g transform={facing === "left" ? "translate(300 0) scale(-1 1)" : undefined}>{art}</g>
+    </svg>
   );
 };
 
