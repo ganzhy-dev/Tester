@@ -77,6 +77,8 @@ SEASONS = {
 }
 SOON = [(16, "Salad yang licik", "salad-makanan-mentah", "salad"), (17, "Siap lari, siap CPR", "persiapan-lari-dan-cpr", "finish"), (18, "Pindah ngecas ke meja", "powerbank-mengecas-di-kasur", "powerbank")]
 MEDIA = ROOT / "media"
+import hashlib
+ASSET_V = hashlib.sha1(b"".join((ROOT / "assets" / f).read_bytes() for f in ("style.css", "main.js"))).hexdigest()[:8]
 
 BULAN = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"]
 
@@ -221,7 +223,7 @@ def head(title: str, desc: str, rel: str, path: str, og_type: str = "website", j
         '<meta name="theme-color" content="#1a1030" media="(prefers-color-scheme: dark)">'
         f'<link rel="icon" href="{rel}assets/favicon.svg" type="image/svg+xml">'
         f"{FONTS}"
-        f'<link rel="stylesheet" href="{rel}assets/style.css">'
+        f'<link rel="stylesheet" href="{rel}assets/style.css?v={ASSET_V}">'
         f"{THEME_BOOT}{ld}"
         "<!-- Kode verifikasi/iklan (mis. Google AdSense) dipasang di sini setelah akun disetujui. -->"
     )
@@ -281,7 +283,7 @@ def footer(rel: str) -> str:
 </div>
 <p class="fine">© {year} Bahaya Tak Terlihat. Konten boleh dibagikan untuk keperluan edukasi nonkomersial dengan menyebut sumber.</p>
 </div></footer>
-<script src="{rel}assets/main.js" defer></script>
+<script src="{rel}assets/main.js?v={ASSET_V}" defer></script>
 """
 
 

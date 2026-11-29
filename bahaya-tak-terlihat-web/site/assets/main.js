@@ -90,7 +90,7 @@
   });
 
   // Satu video diputar pada satu waktu
-  var vids = document.querySelectorAll("video");
+  var vids = document.querySelectorAll("video:not(.hx-bg)");
   vids.forEach(function (v) {
     v.addEventListener("play", function () { vids.forEach(function (o) { if (o !== v) o.pause(); }); });
   });
