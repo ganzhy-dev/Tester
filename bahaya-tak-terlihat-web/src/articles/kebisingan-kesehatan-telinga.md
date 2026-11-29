@@ -38,19 +38,19 @@ Kira-kira begini hitungannya:
 
 Untuk gambaran, gerinda tangan kecil bisa menghasilkan sekitar 95 sampai 100 dBA di dekat telinga pemakainya. Artinya, tanpa pelindung, jatah aman bekerja dengan gerinda bisa tinggal belasan menit sehari.
 
-Desibel adalah skala logaritmik, jadi kenaikan beberapa angka saja berarti energi suara yang jauh lebih besar. Perbedaan antara 85 dan 100 dB tidak bisa disamakan dengan "sedikit lebih keras".
+Hitungan desibel itu tidak seperti hitungan biasa. Naik beberapa angka saja, suaranya sudah jauh lebih kuat. Perbedaan antara 85 dan 100 dB tidak bisa disamakan dengan "sedikit lebih keras".
 
 ## Cara cepat menilai tanpa alat ukur
 
-Tidak semua tempat kerja punya alat pengukur kebisingan (sound level meter). Ada cara sederhana yang dianjurkan NIOSH, lembaga K3 Amerika Serikat: kalau Anda harus berteriak supaya terdengar oleh orang yang berdiri sejauh satu lengan, kemungkinan besar tingkat kebisingannya sudah 85 dB atau lebih.
+Tidak semua tempat kerja punya alat pengukur kebisingan. Ada cara sederhana yang dianjurkan NIOSH, lembaga K3 Amerika Serikat: kalau kamu harus berteriak supaya terdengar oleh orang yang berdiri sejauh satu lengan, kemungkinan besar tingkat kebisingannya sudah 85 dB atau lebih.
 
 Tanda lain yang perlu diperhatikan: telinga berdenging atau suara terdengar teredam setelah keluar dari area kerja. Kalau ini sering terjadi, sampaikan ke atasan atau petugas K3 supaya dilakukan pengukuran.
 
-Kini juga ada aplikasi pengukur desibel di ponsel. Hasilnya tidak seakurat alat yang terkalibrasi, tetapi cukup untuk memberi gambaran awal.
+Kini juga ada aplikasi pengukur desibel di ponsel. Hasilnya memang tidak setepat alat ukur resmi, tapi cukup buat gambaran awal.
 
 ## Melindungi pendengaran, dari yang paling efektif
 
-Dalam K3 dikenal hierarki pengendalian. Prinsipnya, upaya yang menghilangkan atau mengurangi sumber bahaya lebih utama daripada sekadar melindungi orangnya. Untuk kebisingan, urutannya kira-kira seperti ini.
+Di dunia K3, ada urutan cara mengatasi bahaya. Intinya, lebih baik mengurangi sumber bisingnya dulu, baru melindungi orangnya. Untuk kebisingan, urutannya kira-kira seperti ini.
 
 **Kurangi bising dari sumbernya.** Pilih mesin yang lebih senyap saat membeli peralatan baru, rawat mesin secara rutin (mesin yang aus dan longgar biasanya lebih berisik), dan pasang peredam getar pada dudukan mesin.
 
@@ -75,9 +75,9 @@ Standar mendengarkan aman WHO dan ITU memakai patokan 80 dB selama 40 jam per mi
 
 Beberapa kebiasaan yang membantu:
 
-- jaga volume tetap rendah. Kalau orang di sebelah bisa mendengar musik dari earphone Anda, volumenya terlalu keras;
+- jaga volume tetap rendah. Kalau orang di sebelah bisa mendengar musik dari earphone kamu, volumenya terlalu keras;
 - gunakan fitur pembatas volume atau pemantau paparan suara yang kini tersedia di banyak ponsel;
-- pilih earphone atau headphone dengan peredam bising (noise cancelling), supaya tidak perlu menaikkan volume untuk mengalahkan suara jalanan;
+- pilih earphone atau headphone yang punya fitur peredam bising, supaya tidak perlu menaikkan volume untuk mengalahkan suara jalanan;
 - di konser atau tempat hiburan, berdiri jauh dari pengeras suara dan beristirahat di tempat yang lebih tenang sesekali. Earplug khusus musik juga tersedia dan tetap membuat lagu terdengar jelas.
 
 Untuk anak-anak, pilih headphone yang punya pembatas volume, dan biasakan mereka beristirahat dari layar dan earphone.
@@ -86,7 +86,7 @@ Untuk anak-anak, pilih headphone yang punya pembatas volume, dan biasakan mereka
 
 Mendengar suara cucu memanggil, obrolan di meja makan, atau lagu favorit dengan jelas adalah hal yang sering baru kita hargai ketika mulai berkurang. Menjaganya ternyata tidak rumit: sadari kapan lingkungan terlalu bising, beri jarak, dan lindungi telinga dengan benar.
 
-Kalau besok Anda kembali ke tempat kerja yang bising, coba tes jarak selengan tadi. Hasilnya bisa menjadi awal percakapan yang baik dengan rekan dan atasan.
+Kalau besok kamu kembali ke tempat kerja yang bising, coba tes jarak selengan tadi. Hasilnya bisa menjadi awal percakapan yang baik dengan rekan dan atasan.
 
 ## Rujukan
 

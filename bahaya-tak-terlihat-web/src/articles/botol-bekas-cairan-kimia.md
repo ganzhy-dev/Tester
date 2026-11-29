@@ -42,7 +42,7 @@ Beberapa di antaranya punya warna atau aroma yang justru menarik bagi anak. Miny
 
 Bagian ini sebaiknya dibaca semua orang yang mengasuh anak, termasuk kakek, nenek, dan pengasuh.
 
-Pertama, **jangan memancing anak untuk muntah.** Banyak orang refleks memasukkan jari ke mulut anak atau memberi air garam. Untuk cairan korosif seperti air aki dan pemutih, muntahan akan melukai kerongkongan untuk kedua kalinya. Untuk minyak tanah dan bensin, muntah berisiko membuat cairan terhirup ke paru-paru, dan ini bisa memicu radang paru yang berat.
+Pertama, **jangan memancing anak untuk muntah.** Banyak orang refleks memasukkan jari ke mulut anak atau memberi air garam. Air aki dan pemutih itu keras dan bisa melukai. Kalau dimuntahkan, kerongkongannya kena luka dua kali. Untuk minyak tanah dan bensin, muntah berisiko membuat cairan terhirup ke paru-paru, dan ini bisa memicu radang paru yang berat.
 
 Kedua, **segera bawa anak ke IGD terdekat.** Jangan menunggu sampai muncul gejala. Beberapa zat baru menunjukkan efeknya setelah beberapa jam.
 
@@ -70,7 +70,7 @@ Selain itu, pisahkan rak bahan kimia dari rak makanan dan minuman. Jangan menaru
 
 Kebiasaan memindahkan bahan kimia ke botol minum juga terjadi di bengkel, warung makan, salon, dan pabrik kecil. Dalam praktik K3, setiap wadah bahan kimia harus diberi label yang jelas, dan bahan kimia tidak boleh disimpan dalam wadah makanan atau minuman. Aturan ini terdengar kaku, tetapi tujuannya sama dengan di rumah: tidak ada orang yang meminum sesuatu karena salah sangka.
 
-Kalau Anda pemilik usaha, sediakan botol semprot khusus yang berlabel untuk cairan pembersih. Biasakan karyawan menuliskan nama isi dan tanggal pada wadah. Langkah kecil ini murah, tetapi dampaknya besar.
+Kalau kamu pemilik usaha, sediakan botol semprot khusus yang berlabel untuk cairan pembersih. Biasakan karyawan menuliskan nama isi dan tanggal pada wadah. Langkah kecil ini murah, tetapi dampaknya besar.
 
 ## Mulai dari satu lemari
 

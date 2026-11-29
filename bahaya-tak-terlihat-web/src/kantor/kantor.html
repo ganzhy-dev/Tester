@@ -1,0 +1,1537 @@
+<title>Studio Bahaya Tak Terlihat</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Silkscreen&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+/* Layout: satu jendela studio pixel-art (agensi kreatif ala Singapura) di atas; di bawahnya kartu tim, papan produksi, log */
+:root {
+  --bg: #f1ebe2;
+  --panel: #fffdf9;
+  --ink: #1f2a2a;
+  --muted: #5f6f6b;
+  --line: #e1d8cb;
+  --accent: #0f8a6d;
+  --ok: #2f9a5c;
+  --run: #d18a12;
+  --wait: #9aa3a0;
+  --f-display: "Pixelify Sans", "Silkscreen", ui-monospace, monospace;
+  --f-pixel: "Silkscreen", ui-monospace, monospace;
+  --f-body: "Atkinson Hyperlegible", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #121817; --panel: #1b2321; --ink: #eef3f0; --muted: #9db0aa; --line: #2b3633; --accent: #3fd1a8; --ok: #5fd08f; --run: #f2b54a; --wait: #7f8c88; color-scheme: dark;
+} }
+:root[data-theme="dark"] {
+  --bg: #121817; --panel: #1b2321; --ink: #eef3f0; --muted: #9db0aa; --line: #2b3633; --accent: #3fd1a8; --ok: #5fd08f; --run: #f2b54a; --wait: #7f8c88; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15px; line-height: 1.5; }
+.wrap { max-width: 1180px; margin: 0 auto; padding-block: 20px 48px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 18px; }
+header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 10px 20px; }
+.eyebrow { font-family: var(--f-pixel); font-size: 11px; letter-spacing: 1px; color: var(--accent); text-transform: uppercase; }
+h1 { font-family: var(--f-display); font-weight: 700; font-size: clamp(28px, 5vw, 44px); line-height: 1; margin: 4px 0 0; text-wrap: balance; }
+.sub { margin: 8px 0 0; color: var(--muted); max-width: 60ch; }
+.clock { font-family: var(--f-pixel); font-size: 12px; color: var(--muted); display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.clock b { font-family: var(--f-display); font-size: 24px; color: var(--ink); font-weight: 700; }
+.stage-scroll { overflow-x: auto; border-radius: 10px; border: 3px solid var(--ink); box-shadow: 0 6px 0 var(--ink); background: #2a2422; -webkit-overflow-scrolling: touch; }
+.stage-scroll canvas { display: block; width: 200%; min-width: 1280px; height: auto; cursor: pointer; }
+.stage-nav { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.stage-nav button, .time-ctl button { all: unset; cursor: pointer; font-family: var(--f-pixel); font-size: 11px; letter-spacing: .5px; padding: 7px 12px; border-radius: 8px; border: 2px solid var(--line); background: var(--panel); color: var(--ink); }
+.stage-nav button:hover, .time-ctl button:hover, .stage-nav button[aria-pressed="true"], .time-ctl button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+.stage-nav button:focus-visible, .time-ctl button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.time-ctl { display: flex; gap: 6px; align-items: center; }
+.team-group h3 { font-family: var(--f-pixel); font-weight: 400; font-size: 10.5px; letter-spacing: 1px; color: var(--muted); text-transform: uppercase; margin: 16px 0 0; }
+.ph { font-weight: 700; } .ph-kerja { color: var(--run); } .ph-tidur { color: var(--wait); } .ph-santai, .ph-olahraga { color: var(--ok); }
+.hint { font-family: var(--f-pixel); font-size: 10.5px; color: var(--muted); margin: -6px 0 0; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: 18px; }
+@media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
+.card { background: var(--panel); border: 2px solid var(--line); border-radius: 10px; padding: 18px; min-width: 0; }
+.card h2 { font-family: var(--f-display); font-weight: 700; font-size: 21px; margin: 0 0 12px; }
+.focus { display: grid; grid-template-columns: 64px 1fr; gap: 14px; align-items: start; }
+.focus canvas { width: 64px; height: 96px; image-rendering: pixelated; background: var(--bg); border-radius: 8px; }
+.focus .nm { font-family: var(--f-display); font-size: 23px; font-weight: 700; line-height: 1.1; }
+.focus .rl { font-family: var(--f-pixel); font-size: 10.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
+.focus p { margin: 8px 0 0; }
+.now { color: var(--muted); font-size: 14px; }
+.team { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px; margin-top: 16px; }
+.team button { all: unset; box-sizing: border-box; cursor: pointer; display: flex; gap: 9px; align-items: center; padding: 8px 10px; border-radius: 8px; border: 2px solid var(--line); font-size: 14px; min-width: 0; transition: border-color .2s, transform .2s; }
+.team button:hover { transform: translateY(-1px); }
+.team button:hover, .team button[aria-pressed="true"] { border-color: var(--accent); }
+.team button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.dot { width: 12px; height: 12px; border-radius: 3px; flex: none; border: 2px solid var(--ink); }
+.team small { display: block; color: var(--muted); font-size: 12px; line-height: 1.25; }
+.chip-ok { color: var(--ok); } .chip-run { color: var(--run); } .chip-wait { color: var(--wait); }
+.board-scroll { overflow-x: auto; }
+.board { width: 100%; border-collapse: collapse; font-size: 13px; }
+.board th { font-family: var(--f-pixel); font-weight: 400; font-size: 9.5px; color: var(--muted); text-align: center; padding: 4px 3px; text-transform: uppercase; }
+.board th:first-child { text-align: left; }
+.board td { padding: 8px 3px; border-top: 2px solid var(--line); text-align: center; }
+.board td:first-child { text-align: left; min-width: 150px; }
+.board td:first-child b { font-family: var(--f-display); font-size: 16px; }
+.board td:first-child span { display: block; color: var(--muted); font-size: 12px; line-height: 1.25; }
+.st { display: inline-block; width: 16px; height: 16px; border-radius: 4px; border: 2px solid var(--ink); background: var(--wait); opacity: .55; }
+.st.ok { background: var(--ok); opacity: 1; } .st.run { background: var(--run); opacity: 1; animation: blink 1.6s ease-in-out infinite; }
+@keyframes blink { 50% { opacity: .45; } }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--muted); margin-top: 10px; }
+.legend span { display: inline-flex; gap: 6px; align-items: center; }
+.log { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; max-height: 340px; overflow: auto; }
+.log li { display: grid; grid-template-columns: 52px 1fr; gap: 10px; font-size: 14px; }
+.log time { font-family: var(--f-pixel); font-size: 10.5px; color: var(--muted); padding-top: 3px; }
+@media (prefers-reduced-motion: reduce) { .st.run { animation: none; } .team button { transition: none; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <div class="eyebrow">Creative studio · K3 sehari-hari</div>
+      <h1>Studio Bahaya Tak Terlihat</h1>
+      <p class="sub">Kantor virtual tim @bahayataktelihat, lengkap dengan apartemen tim di sebelahnya. Klik orangnya buat lihat dia lagi ngerjain apa.</p>
+    </div>
+    <div class="clock"><span id="shiftName"></span><span>WIB</span><b id="clock">--.--</b>
+      <span class="time-ctl"><button type="button" id="tReal" aria-pressed="true">Jam asli</button><button type="button" id="tFast" aria-pressed="false">Percepat ×360</button></span></div>
+  </header>
+
+  <div class="stage-scroll" id="stageScroll"><canvas id="office" width="1280" height="400" aria-label="Studio pixel dan apartemen tim: shift pagi dan shift malam bergantian kerja, olahraga, kumpul, dan tidur"></canvas></div>
+  <div class="hint"><span>Shift pagi kerja 07.00–17.00 dan tidur jam 22.00. Shift malam kerja 19.00–05.00 dan tidur jam 10.00. Tiap orang punya kamar sendiri di apartemen 3 lantai; lantai dasar ada gym, lounge, dan GOR mini.</span>
+    <span class="stage-nav"><button type="button" id="goOffice">← Kantor</button><button type="button" id="goApt">Apartemen →</button></span></div>
+
+  <div class="grid">
+    <section class="card" aria-live="polite">
+      <h2>Lagi dilihat</h2>
+      <div class="focus">
+        <canvas id="portrait" width="32" height="48"></canvas>
+        <div>
+          <div class="nm" id="fName"></div>
+          <div class="rl" id="fRole"></div>
+          <p id="fTask"></p>
+          <p class="now" id="fNow"></p>
+        </div>
+      </div>
+      <div class="team-group"><h3>Shift pagi · 07.00–17.00</h3><div class="team" id="teamPagi"></div></div>
+      <div class="team-group"><h3>Shift malam · 19.00–05.00</h3><div class="team" id="teamMalam"></div></div>
+    </section>
+
+    <section class="card">
+      <h2>Papan produksi</h2>
+      <div class="board-scroll"><table class="board" id="board"></table></div>
+      <div class="legend"><span><i class="st ok"></i>beres</span><span><i class="st run"></i>dikerjakan</span><span><i class="st"></i>antre</span></div>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>Log shift</h2>
+    <ul class="log" id="log"></ul>
+  </section>
+</div>
+
+<script>
+/* =================================================================== DATA */
+const SHIFT = "EP15–18 lanjut";
+const LAB = { ok: "beres", run: "dikerjakan", wait: "antre" };
+const H1 = 188, H2 = 292, SPINES = [168, 440];
+
+const AGENTS = [
+  { id: "rani", st: "run", n: "Mbak Rani", r: "Manager / Produser", look: { shirt: "#e8663d", coat: "#2f3b4a", pants: "#2f3b4a", skin: "#c98a5e", hijab: "#8a3b4a" },
+    seat: { x: 80, y: 250, ax: 116, ay: H2 }, desk: "exec", screen: "#ffb37a",
+    task: "Atur jadwal produksi EP15–18 dan pastikan tim nggak lembur.",
+    lines: ["Sambil nunggu, EP15–18 jalan", "EP10–14 siap posting", "Jangan lupa makan siang", "Kalian keren semua"] },
+  { id: "dika", st: "ok", n: "Dika", r: "Riset & Fakta", look: { shirt: "#3b7dd8", pants: "#2c3446", skin: "#d9a074", hair: "#2a1b12", glasses: true },
+    seat: { x: 205, y: 148, ax: 239, ay: H1 }, desk: "std", screen: "#9fd0ff",
+    task: "Cek fakta tiap episode: sumber WHO, Kemenkes, dan IDAI.",
+    lines: ["Sumbernya udah aku tempel", "Kabar baiknya: bisa dicegah", "Yang belum pasti, tulis diduga", "Data WHO terbaru, dicek"] },
+  { id: "laras", st: "ok", n: "Laras", r: "Copywriter", look: { shirt: "#c2417a", pants: "#3b3b4f", skin: "#c98a5e", hijab: "#e9a3c0" },
+    seat: { x: 280, y: 148, ax: 314, ay: H1 }, desk: "std", screen: "#ffc6dd",
+    task: "Nulis naskah EP15–18: hook penasaran, nada menyemangati.",
+    lines: ["Tenang, gampang kok dikalahin", "Kalimatnya dibikin santai", "Hook 3 detik, cek", "Baca keras-keras, enak nggak?"] },
+  { id: "bima", st: "ok", n: "Bima", r: "Art Director", look: { shirt: "#8a5cd1", pants: "#2c3446", skin: "#b57a52", hair: "#1d140f", beret: "#2b2b33" },
+    seat: { x: 355, y: 148, ax: 389, ay: H1 }, desk: "std", screen: "#d8c4ff",
+    task: "Gambar cover dan Si Halus baru buat EP15–18.",
+    lines: ["Cover baru di dinding!", "Si Halus pose kabur", "Warna tetap hangat", "Mood board udah update"] },
+  { id: "fajar", st: "ok", n: "Fajar", r: "Sosmed Strategist", look: { shirt: "#e0566f", pants: "#3b3b4f", skin: "#b57a52", hair: "#1d140f", cap: "#f2b33d" },
+    seat: { x: 430, y: 148, ax: 464, ay: H1 }, desk: "std", screen: "#ffc1cb",
+    task: "Caption EP10–14 beres (tantangan + komentar pin). Nyiapin caption EP15–18.",
+    lines: ["Caption EP10–14 beres", "Challenge: 'botol aman' ✅", "Jam ramai 19.00–21.00", "Balas komen 1 jam pertama"] },
+  { id: "nina", st: "wait", n: "Nina", r: "QA & Safety", look: { shirt: "#5b6b7a", pants: "#2c3446", skin: "#d9a074", hijab: "#2f3a45", glasses: true },
+    seat: { x: 205, y: 250, ax: 239, ay: H2 }, desk: "qa", screen: "#cfe3f0",
+    task: "QA tiap video: angka cocok sumber, teks kebaca di HP, nada positif.",
+    lines: ["Angka wajib cocok sumber", "Teks kebaca di HP", "Durasi aman", "Nada tetap positif"] },
+  { id: "sekar", st: "run", n: "Sekar", r: "Motion Designer", look: { shirt: "#d98b1f", pants: "#3b3b4f", skin: "#d9a074", hijab: "#5b3a24" },
+    seat: { x: 284, y: 250, ax: 334, ay: H2 }, desk: "edit", screen: "#ffe08a",
+    task: "Animasi ulang EP15: gagang panci ke dalam, pertolongan pertama yang tenang.",
+    lines: ["Gagang panci muter ke dalam", "Timer 20 menit air sejuk", "Transisi tetap smooth", "Konfeti kecil di akhir"] },
+  { id: "yoga", st: "run", n: "Yoga", r: "Sound & VO", look: { shirt: "#2e9e83", pants: "#2c3446", skin: "#c98a5e", hair: "#2a1b12", phones: true },
+    seat: { x: 375, y: 246, ax: 415, ay: H2 }, desk: "booth", screen: "#9ff0d6",
+    task: "Rekam VO EP16–18, tiap kalimat dicek ulang.",
+    lines: ["Lagi rekam EP16…", "Suaranya udah rata", "Musik lebih cerah", "ON AIR, jangan berisik ya"] },
+  { id: "mansur", st: "run", n: "Mansur", r: "CEO & Co-founder", look: { shirt: "#14324a", coat: "#0f8a6d", pants: "#2b2b33", skin: "#b57a52", hair: "#1d140f" },
+    seat: { x: 38, y: 148, ax: 70, ay: H1 }, desk: "exec", screen: "#9ff0d6",
+    task: "Ngasih arahan: nada menyemangati, review video sebelum posting.",
+    lines: ["Bikin orang semangat, bukan takut", "Fakta tetap, nadanya hangat", "Good job, tim!", "Kantornya makin kece nih"] },
+  { id: "shafira", st: "run", n: "Shafira", r: "Co-founder", look: { shirt: "#ffd6a5", coat: "#6d597a", pants: "#3b3b4f", skin: "#f6dcc8", hijab: "#e7b8c8" },
+    seat: { x: 104, y: 148, ax: 138, ay: H1 }, desk: "exec", screen: "#ffc6dd",
+    task: "Jaga brand voice yang hangat & positif, review cover dan caption, cari ide kolaborasi.",
+    lines: ["Brand voice: hangat & positif", "Cover barunya lucu banget", "Ide kolab: komunitas lari?", "Caption-nya udah pas"] },
+];
+
+for (const a of AGENTS) a.crew = "pagi";
+const NIGHT = [
+  { id: "raka", deskOf: "rani", st: "run", n: "Raka", r: "Manager Shift Malam", look: { shirt: "#3d5a80", coat: "#22313f", pants: "#22313f", skin: "#b57a52", hair: "#1d140f" },
+    task: "Jaga produksi malam 19.00–05.00: render & upload jalan, catatan serah terima buat shift pagi.", lines: ["Catatan serah terima, siap", "Render malam aman", "Tim pagi lagi tidur, pelan-pelan", "Kopi malam, siap"] },
+  { id: "tari", deskOf: "dika", st: "ok", n: "Tari", r: "Riset & Fakta · malam", look: { shirt: "#4f9dd6", pants: "#2c3446", skin: "#e0b08a", hair: "#3b2418" },
+    task: "Cek ulang sumber dan berita malam, siapin bahan riset buat shift pagi.", lines: ["Cek berita malam ini", "Sumber udah aku arsipin", "Data WHO terbaru, dicek", "Bahan buat besok, siap"] },
+  { id: "gilang", deskOf: "laras", st: "run", n: "Gilang", r: "Copywriter · malam", look: { shirt: "#7a3e9d", pants: "#3b3b4f", skin: "#c98a5e", hair: "#2a1b12", glasses: true },
+    task: "Rapihin naskah biar makin membumi, siapin draf caption.", lines: ["Kalimatnya dibikin santai", "Draf caption buat besok", "Baca keras-keras, enak nggak?", "Hook 3 detik, cek"] },
+  { id: "wulan", deskOf: "bima", st: "ok", n: "Wulan", r: "Art Director · malam", look: { shirt: "#f28c8c", pants: "#2c3446", skin: "#e8c3a0", hijab: "#4a6fa5" },
+    task: "Finishing cover dan thumbnail, cek warna di layar HP.", lines: ["Thumbnail versi HP", "Warna hangat, aman", "Si Halus pose baru", "Cover siap pagi"] },
+  { id: "putri", deskOf: "fajar", st: "run", n: "Putri", r: "Sosmed · malam", look: { shirt: "#2a9d8f", pants: "#3b3b4f", skin: "#d9a074", hair: "#2a1b12" },
+    task: "Posting di jam ramai 19.00–21.00, balas komen satu jam pertama, pantau FYP.", lines: ["Posting jam 19.00!", "Balas komen dulu", "Views naik nih", "Komen 'udah dicek' banyak"] },
+  { id: "hendra", deskOf: "nina", st: "ok", n: "Hendra", r: "QA · malam", look: { shirt: "#6c757d", pants: "#2c3446", skin: "#b57a52", hair: "#1d140f" },
+    task: "QA hasil render malam: durasi, audio, teks kebaca, nada tetap positif.", lines: ["Render malam lolos QA", "Audio −13 LUFS, oke", "Teks kebaca di HP", "Nada tetap positif"] },
+  { id: "bayu", deskOf: "sekar", st: "run", n: "Bayu", r: "Motion · malam", look: { shirt: "#e9c46a", pants: "#3b3b4f", skin: "#c98a5e", hair: "#2a1b12", cap: "#264653" },
+    task: "Jalanin render malam dan revisi kecil animasi dari catatan QA.", lines: ["Render jalan semalaman", "Revisi transisi dikit", "Antrean render berikutnya", "60 fps, aman"] },
+  { id: "citra", deskOf: "yoga", st: "run", n: "Citra", r: "Sound & VO · malam", look: { shirt: "#e76f51", pants: "#2c3446", skin: "#e0b08a", hijab: "#264653", phones: true },
+    task: "Mixing musik dan efek suara, cek tiap kalimat VO pakai Whisper.", lines: ["Mixing malam", "Whisper: kata lengkap", "Volume udah rata", "Musik lebih santai"] },
+];
+for (const n of NIGHT) { const d = AGENTS.find((a) => a.id === n.deskOf); n.crew = "malam"; n.seat = d.seat; n.desk = d.desk; n.screen = d.screen; AGENTS.push(n); }
+// apartemen 4 tingkat: lantai 3/2/1 = kamar pribadi (1 orang 1 kamar), lantai dasar = gym, lounge, GOR mini. Lift di x=690.
+const LV = { 3: { top: 0, floor: 96 }, 2: { top: 100, floor: 196 }, 1: { top: 200, floor: 296 }, 0: { top: 300, floor: 396 } };
+const laneY = (lv) => LV[lv].floor - 3;
+const LIFT_X = 690, ROOM_X0 = 704, ROOM_W = 95;
+// tiap kamar: slot (0–5), lebar (slot), penghuni. Mansur & Shafira sekamar (301–302), Sekar & Nina sekamar (202–203).
+const ROOMS = {
+  3: [[0, 2, ["mansur", "shafira"]], [2, 1, ["rani"]], [3, 1, ["dika"]], [4, 1, ["laras"]], [5, 1, ["bima"]]],
+  2: [[0, 1, ["fajar"]], [1, 2, ["nina", "sekar"]], [3, 1, ["yoga"]], [4, 1, ["raka"]], [5, 1, ["tari"]]],
+  1: [[0, 1, ["gilang"]], [1, 1, ["wulan"]], [2, 1, ["putri"]], [3, 1, ["hendra"]], [4, 1, ["bayu"]], [5, 1, ["citra"]]],
+};
+const ROOM_LIST = [];
+for (const [lv, rooms] of Object.entries(ROOMS)) rooms.forEach(([slot, span, ids]) => {
+  const L = +lv, x0 = ROOM_X0 + slot * ROOM_W, w = span * ROOM_W;
+  const room = { lv: L, x0, w, top: LV[L].top, floor: LV[L].floor, no: span > 1 ? `${L}0${slot + 1}–${L}0${slot + span}` : `${L}0${slot + 1}`, ids, slot, span };
+  ROOM_LIST.push(room);
+  ids.forEach((id, k) => {
+    const a = AGENTS.find((x) => x.id === id);
+    a.room = room; a.bedX = x0 + 16 + k * ROOM_W;
+    a.bed = { x: a.bedX + 48, y: laneY(L), ax: a.bedX + 48, area: "a", level: L, face: "left", bed: true };
+  });
+});
+const G = laneY(0);
+const LEISURE = [
+  { id: "tread1", x: 724, act: "run", kind: "gym", label: "lari di treadmill", say: ["Lari santai 20 menit", "Keringetan, enak"] },
+  { id: "tread2", x: 758, act: "run", kind: "gym", label: "lari di treadmill", say: ["Pemanasan dulu", "Jaga napas"] },
+  { id: "bike", x: 796, act: "bike", kind: "gym", sit: true, label: "sepeda statis", say: ["Gowes dulu", "Kaki pegel, mantap"] },
+  { id: "lift", x: 834, act: "lift", kind: "gym", label: "angkat dumbel", say: ["Satu set lagi", "Teknik dulu, baru berat"] },
+  { id: "mat1", x: 866, act: "stretch", kind: "gym", sit: true, label: "peregangan di matras", say: ["Stretching biar nggak kaku", "Leher pegel abis ngedit"] },
+  { id: "sofa1", x: 906, act: "sit", kind: "lounge", sit: true, face: "down", label: "nonton TV di lounge", say: ["Film apa nih?", "Santai dulu"] },
+  { id: "sofa2", x: 932, act: "sit", kind: "lounge", sit: true, face: "down", label: "ngobrol di sofa", say: ["Tadi seru ya", "Besok libur nggak?"] },
+  { id: "sofa3", x: 958, act: "sit", kind: "lounge", sit: true, face: "down", label: "main HP di sofa", say: ["Komennya lucu-lucu", "Liat FYP bentar"] },
+  { id: "makan1", x: 998, act: "sit", kind: "lounge", sit: true, face: "down", label: "makan bareng", say: ["Nasi goreng enak", "Tambah teh manis"] },
+  { id: "makan2", x: 1024, act: "sit", kind: "lounge", sit: true, face: "down", label: "main board game", say: ["Giliranmu!", "Curang nih, hehe"] },
+  { id: "karaoke", x: 1052, act: "sing", kind: "lounge", label: "karaoke", say: ["Lagu kenangan!", "Nada tinggi nih"] },
+  { id: "bad1", x: 1098, act: "badminton", kind: "court", face: "right", label: "main badminton", say: ["Smash!", "Satu set lagi"] },
+  { id: "bad2", x: 1244, act: "badminton", kind: "court", face: "left", label: "main badminton", say: ["Servis, ya!", "Out, out!"] },
+];
+for (const L of LEISURE) Object.assign(L, { y: G, area: "a", level: 0, ax: L.x, face: L.face || "down" });
+const PHASE_LAB = { kerja: "kerja", santai: "santai", olahraga: "olahraga", tidur: "tidur" };
+
+/* ---------- obrolan: biar nggak itu-itu aja */
+const VIBES = {
+  pagi: ["Pagi, tim! Udah sarapan belum?", "Kopi pertama hari ini, bismillah", "Hari ini kita bikin yang keren", "Matahari cerah, mood ikut cerah", "Absen dulu, hadir!"],
+  siang: ["Makan siang di mana nih?", "Ngantuk abis makan, wajar kan?", "Siang-siang enaknya es teh", "Bentar lagi beres, sabar ya", "AC-nya kurang dingin nggak sih?"],
+  sore: ["Jam segini otak mulai lemot", "Gorengan sore siapa yang beli?", "Dikit lagi pulang, semangat!", "Langit sore lagi cantik banget", "Kerjaan hari ini aman terkendali"],
+  malam: ["Malam-malam gini paling fokus", "Kota masih rame aja ya", "Ngopi lagi? Ngopi lagi.", "Lampu kota cakep dari sini", "Yang shift pagi udah pada bobo"],
+};
+const MOOD_KERJA = ["Fokus mode: on", "Bentar, lagi seru nih", "Ide muncul pas lagi mandi tadi", "Save dulu, takut ilang", "Ctrl+S tiap lima detik", "Dikit lagi beres, sumpah", "Hmm, ini kurang pas deh", "Nah, gini baru enak dilihat", "Siapa yang nyetel lagu enak ini?", "Revisi kecil, nggak apa-apa"];
+const MOOD_SANTAI = ["Ini baru namanya hidup", "Badan pegel, hati senang", "Besok kita jalan-jalan yuk", "Ada yang mau mi instan?", "Playlist siapa nih? Enak!", "Libur kapan ya kita?"];
+const CHATS = {
+  kerja: [
+    [["A", "Eh {B}, liat deh hook baru ini"], ["B", "Wih, nempel di kepala!"], ["A", "Kan? Tiga detik langsung nyangkut"]],
+    [["A", "{B}, kamu ada charger cadangan?"], ["B", "Ada, tapi jangan dicas di kasur ya, hehe"], ["A", "Siap, udah nonton EP18 kok"]],
+    [["A", "Warna cover ini terlalu ngejreng nggak?"], ["B", "Dikit. Turunin satu tingkat aja"], ["A", "Oke, biar tetep hangat"]],
+    [["A", "{B}, angka WHO-nya udah dicek?"], ["B", "Udah, sumbernya aku tempel di catatan"], ["A", "Mantap, aman buat tayang"]],
+    [["A", "Kalimat ini kepanjangan nggak sih?"], ["B", "Iya, pecah jadi dua aja"], ["A", "Bener juga, jadi lebih enak dibaca"]],
+    [["A", "Render udah berapa persen?"], ["B", "Delapan puluh. Sabar, sabar"], ["A", "Aku bikinin kopi deh sambil nunggu"]],
+    [["A", "{B}, komen di EP terakhir rame banget"], ["B", "Serius? Yang paling lucu apa?"], ["A", "Ada yang bilang langsung cek selang gas jam dua pagi"], ["B", "Hahaha, misi berhasil"]],
+    [["A", "Si Halus kayaknya perlu pose baru"], ["B", "Yang lagi kabur ketakutan gitu?"], ["A", "Nah itu! Lucu pasti"]],
+    [["A", "{B}, suaranya udah pas belum?"], ["B", "Udah, volumenya rata semua"], ["A", "Telinga aman, hati senang"]],
+    [["A", "Kita butuh contoh kejadian yang lebih dekat"], ["B", "Yang di rumah-rumah biasa ya"], ["A", "Iya, biar orang ngerasa ini soal mereka"]],
+    [["A", "Teksnya kebaca di HP kecil nggak?"], ["B", "Aku cek di HP lamaku, aman"], ["A", "Sip, nggak ada yang ketinggalan"]],
+    [["A", "Makasih ya {B}, tadi udah bantuin"], ["B", "Santai, kita kan satu tim"]],
+  ],
+  malam: [
+    [["A", "{B}, masih kuat melek?"], ["B", "Masih, kopi ketiga baru masuk"], ["A", "Jangan lupa minum air putih juga"]],
+    [["A", "Jam segini upload paling rame"], ["B", "Langsung pantau komen satu jam pertama"], ["A", "Siap, aku pegang yang lucu-lucu"]],
+    [["A", "Catatan buat shift pagi udah?"], ["B", "Udah, aku tempel di papan"], ["A", "Biar mereka bangun langsung gas"]],
+    [["A", "Sepi juga ya kantor malem"], ["B", "Tapi kerjanya jadi fokus"], ["A", "Bener, cuma ada suara AC sama keyboard"]],
+  ],
+  santai: [
+    [["A", "{B}, mau mi instan nggak?"], ["B", "Mau! Pakai telur ya"], ["A", "Siap, chef {A} beraksi"]],
+    [["A", "Film apa yang seru minggu ini?"], ["B", "Yang horor, tapi nontonnya bareng-bareng"], ["A", "Deal, tapi lampunya jangan dimatiin"]],
+    [["A", "{B}, besok libur mau ke mana?"], ["B", "Rebahan profesional"], ["A", "Cita-cita mulia"]],
+    [["A", "Capek, tapi seneng hari ini"], ["B", "Sama. Kerjaan beres, makan enak"], ["A", "Tinggal tidur yang cukup"]],
+    [["A", "Main board game yuk"], ["B", "Siap kalah lagi?"], ["A", "Hari ini giliran aku menang"]],
+    [["A", "Lagu ini lagi viral ya?"], ["B", "Iya, di FYP aku muncul terus"], ["A", "Nyanyi bareng yuk!"]],
+  ],
+  olahraga: [
+    [["A", "{B}, lari berapa kilo hari ini?"], ["B", "Tiga aja, pelan-pelan"], ["A", "Yang penting rutin, bukan ngebut"]],
+    [["A", "Jangan lupa pemanasan dulu"], ["B", "Siap, coach!"], ["A", "Hehe, demi lutut kita bersama"]],
+    [["A", "Satu set lagi, ayo!"], ["B", "Napas dulu, napas"], ["A", "Oke, minum air dulu"]],
+    [["A", "Skor berapa sekarang?"], ["B", "Dua puluh, dua puluh. Seri!"], ["A", "Siap-siap kena smash"]],
+  ],
+};
+const shortName = (a) => a.n.replace("Mbak ", "");
+const ROLE_ICON = { rani: "📋", raka: "📋", dika: "🔎", tari: "🔎", laras: "💡", gilang: "💡", bima: "🎨", wulan: "🎨", sekar: "🎬", bayu: "🎬", yoga: "🎧", citra: "🎧", nina: "✅", hendra: "✅", fajar: "📈", putri: "📈", mansur: "🚀", shafira: "✨" };
+const EMOTES = [];
+function emote(x, y, icon, life = 2.2) { EMOTES.push({ x, y, icon, t0: now, life }); if (EMOTES.length > 40) EMOTES.shift(); }
+let steamUntil = 0, chatEv = null, nextChatEv = 6, nextEmote = 2;
+function timeBucket() { const { h } = wib(); return h >= 5 && h < 11 ? "pagi" : h >= 11 && h < 15 ? "siang" : h >= 15 && h < 19 ? "sore" : "malam"; }
+function lineFor(a) {
+  const pool = a.state === "work" ? [...a.lines, ...a.lines, ...MOOD_KERJA] : a.spot ? [...a.spot.say, ...MOOD_SANTAI] : [...a.lines, ...MOOD_SANTAI];
+  pool.push(...VIBES[timeBucket()]);
+  let l = pick(pool);
+  for (let i = 0; i < 8 && (a.recent || []).includes(l); i++) l = pick(pool);
+  a.recent = [l, ...(a.recent || [])].slice(0, 5);
+  return l;
+}
+
+const POI = {
+  kopi: { x: 520, y: 338, ax: 520, ay: H2, face: "up", label: "bikin kopi di pantry", say: ["Kopi susu satu, ya", "Kaya toast enak nih", "Ngopi dulu, biar fokus", "Gula dikit aja, lagi diet", "Wangi kopinya juara", "Siapa lagi yang mau? Sekalian"] },
+  air: { x: 604, y: 338, ax: 604, ay: H2, face: "up", label: "ambil minum", say: ["Minum air dulu", "Hidrasi, hidrasi"] },
+  siram: { x: 162, y: 150, ax: 162, ay: H1, face: "left", label: "nyiram tanaman", say: ["Minum dulu ya, tanaman", "Daunnya makin seger nih", "Tanaman juga butuh perhatian"] },
+  meja: { x: 528, y: 390, ax: 528, ay: H2, face: "up", label: "nongkrong di meja bar", say: ["Brainstorming judul", "Ide: challenge 30 detik"] },
+  mood: { x: 474, y: 112, ax: 474, ay: H1, face: "up", label: "lihat mood board", say: ["Palet hangat masih oke", "Cover EP16 paling eye-catching"] },
+  sofa: { x: 72, y: 372, ax: 72, ay: H2, face: "down", sit: true, label: "rehat di sofa", say: ["Rehat 5 menit", "Mikirin hook…"] },
+  bean: { x: 150, y: 338, ax: 150, ay: H2, face: "down", sit: true, label: "duduk di beanbag", say: ["Beanbag terbaik", "Baca komentar netizen"] },
+  studio: { x: 286, y: 346, ax: 286, ay: H2, face: "down", label: "rekam konten di studio", say: ["Halo guys, tips hari ini!", "Take dua, ya"] },
+};
+const MEET = [ { x: 512, y: 184, ax: 512, face: "up" }, { x: 556, y: 184, ax: 556, face: "up" }, { x: 600, y: 184, ax: 600, face: "up" } ];
+const PING = [ { x: 468, y: 244, ax: 468, ay: H1, face: "right" }, { x: 618, y: 244, ax: 618, ay: H1, face: "left" } ];
+
+const STAGES = ["riset", "naskah", "cover", "vo", "animasi", "render", "qa", "caption"];
+const REV = (vo) => ({ riset: "ok", naskah: "ok", cover: "ok", vo, animasi: "wait", render: "wait", qa: "wait", caption: "run" });
+const EPS = [
+  { ep: "EP13", judul: "Cium bau gas? Tenang, lakuin ini", tint: "#f6c2a0", s: { ...REV("ok"), animasi: "ok", render: "ok", qa: "ok", caption: "ok" } },
+  { ep: "EP14", judul: "Isinya air? Cek botol di rumah", tint: "#cde8dc", s: { ...REV("ok"), animasi: "ok", render: "ok", qa: "ok", caption: "ok" } },
+  { ep: "EP15", judul: "Trik gagang panci, dapur ramah anak", tint: "#f3c1c8", s: { ...REV("ok"), animasi: "run" } },
+  { ep: "EP16", judul: "Enzy curiga salad? Tenang, ada caranya", tint: "#cfe8c6", s: REV("run") },
+  { ep: "EP17", judul: "Demam lari? Siapin ini dulu, yuk", tint: "#f7cdb0", s: REV("wait") },
+  { ep: "EP18", judul: "Ngecas di kasur? Pindah ke meja, yuk", tint: "#f6dfa4", s: REV("wait") },
+];
+const LOG = [
+  ["19.15", "Kantor makin hidup: obrolan bolak-balik antartim, tos habis rapat, kopi dibawa balik ke meja, siram tanaman, ngelus Kopi si kucing, dan ikon aktivitas yang melayang."],
+  ["18.27", "Mansur & Shafira sekamar: kamar 301–302 digabung jadi satu kamar besar."],
+  ["18.25", "Jam kerja baru: shift pagi 07.00–17.00, shift malam 19.00–05.00. Jam tidur tetap: pagi 22.00, malam 10.00."],
+  ["18.24", "Sekar & Nina sekamar: kamar 202–203 digabung jadi satu kamar besar dengan dua kasur."],
+  ["18.23", "Apartemen tim diganti jadi 3 lantai kamar pribadi: 1 orang 1 kamar (301–306, 201–206, 101–106), lift di sisi kiri. Lantai dasar: gym, lounge, dan GOR mini badminton."],
+  ["18.17", "Shift malam mulai jalan: Raka, Tari, Gilang, Wulan, Putri, Hendra, Bayu, Citra. Tim pagi pindah ke apartemen di samping kantor: ada gym, lounge, dan lapangan badminton. Jam tidur: shift pagi 22.00, shift malam 10.00."],
+  ["16.19", "Paket EP10–14 (video, cover, caption) dikirim ke Mansur. EP14 versi baru: 76 dtk, lolos QA."],
+  ["13.36", "Bima selesai moodboard slide per scene (11 frame)."],
+  ["10.04", "Mbak Rani: produksi EP14–18 dijeda dulu, fokus ke kantor IHOH & klinik. Lanjut setelah limit tersedia lagi."],
+  ["10.01", "EP13 versi baru selesai dirender (75 dtk) dan dikirim. Nina: lolos QA, nada positif dari awal sampai akhir."],
+  ["09.51", "Sekar selesai animasi ulang EP13: 18 adegan, 'TENANG, GAMPANG DIKALAHIN', 'UDAH, GITU AJA!'. Render EP13 dimulai."],
+  ["09.30", "Yoga selesai VO EP13 versi positif (75 dtk). Sekar mulai animasi ulang EP13; Yoga lanjut VO EP14."],
+  ["08.43", "Mansur (CEO & co-founder) dan Shafira (co-founder) gabung ke kantor. Ruang kaca jadi Founders' Room; Mbak Rani pindah ke meja manager dekat tim."],
+  ["08.42", "Bima selesai cover EP13–18 versi positif: karakter senyum, Si Halus yang kalah."],
+  ["08.36", "Yoga mulai rekam ulang VO EP13–18 pakai naskah baru (sekitar 50 menit per episode)."],
+  ["08.35", "Laras selesai nulis ulang naskah EP13–18: nada menyemangati, kasus disebut sekali dengan lembut, CTA jadi tantangan."],
+  ["08.30", "Mbak Rani: brief baru dari klien. Naskah EP13–18 ditulis ulang dengan nada menyemangati, bukan menakut-nakuti."],
+  ["08.30", "Tim pindah ke studio baru: kopi bar, booth VO, ruang edit, studio konten, ping-pong, dan Kopi si kucing kantor."],
+  ["08.29", "Yoga menghentikan VO EP16–18 versi lama karena naskahnya direvisi."],
+  ["08.23", "Bima selesai cover EP16–18 dan 3 Si Halus baru: Salad Licik, Garis Finis, Bantal Bara."],
+  ["08.20", "Laras selesai naskah pertama EP16–18."],
+  ["08.16", "Dika selesai riset: Enzy Storia & salad, demam lari, powerbank di kasur."],
+  ["08.11", "Mbak Rani buka shift EP16–18: tema artis/yang lagi hype + K3 sehari-hari."],
+];
+
+/* =================================================================== UTIL */
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const rnd = (a, b) => a + Math.random() * (b - a);
+const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+const clamp01 = (x) => Math.max(0, Math.min(1, x));
+const lerp = (a, b, k) => a + (b - a) * k;
+let SPEED = 1, simBase = Date.now(), realBase = Date.now();
+const simMs = () => simBase + (Date.now() - realBase) * SPEED;
+function setSpeed(sp) { simBase = simMs(); realBase = Date.now(); SPEED = sp; }
+const wib = () => { const d = new Date(simMs() + 7 * 3600e3); return { h: d.getUTCHours(), m: d.getUTCMinutes() }; };
+function nightness() {
+  const { h, m } = wib(); const x = h + m / 60;
+  if (x >= 7 && x < 17) return 0;
+  if (x >= 17 && x < 19.5) return (x - 17) / 2.5;
+  if (x >= 5 && x < 7) return 1 - (x - 5) / 2;
+  return 1;
+}
+function mix(a, c, k) {
+  const pa = parseInt(a.slice(1), 16), pc = parseInt(c.slice(1), 16);
+  return `rgb(${Math.round(lerp(pa >> 16, pc >> 16, k))},${Math.round(lerp((pa >> 8) & 255, (pc >> 8) & 255, k))},${Math.round(lerp(pa & 255, pc & 255, k))})`;
+}
+function roundRect(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+const easeOutBack = (x) => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+
+/* =================================================================== CANVAS */
+const W = 1280, H = 400;
+const view = document.getElementById("office");
+const vctx = view.getContext("2d");
+const off = document.createElement("canvas"); off.width = W; off.height = H;
+const g = off.getContext("2d");
+const bg = document.createElement("canvas"); bg.width = W; bg.height = H;
+const b = bg.getContext("2d");
+let S = 1, DPR = 1;
+function resize() {
+  DPR = Math.min(window.devicePixelRatio || 1, 1.5);
+  const css = view.clientWidth || 640;
+  S = (css * DPR) / W;
+  view.width = Math.round(W * S); view.height = Math.round(H * S);
+}
+addEventListener("resize", resize);
+const R = (ctx, c, x, y, w = 1, h = 1) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
+
+/* ------------------------------------------------ latar statis (di-cache sekali) */
+function drawBG() {
+  R(b, "#efe4d3", 0, 0, 440, 100);
+  // dinding bata kanan (shophouse)
+  R(b, "#b86a4e", 440, 0, 200, 100);
+  for (let y = 0; y < 100; y += 6) for (let x = 440 + ((y / 6) % 2) * 7; x < 640; x += 14) { R(b, "#a65b41", x, y, 13, 1); R(b, "#a65b41", x, y, 1, 6); }
+  R(b, "#2f3b3a", 6, 6, 430, 88); // kusen jendela
+  R(b, "#d8c9b3", 0, 96, 640, 4); // lis
+  // lantai oak terang
+  for (let y = 100; y < H; y += 10) {
+    R(b, (y / 10) % 2 ? "#dcbf94" : "#d6b88c", 0, y, 640, 10);
+    for (let x = ((y / 10) % 4) * 37; x < 640; x += 148) R(b, "#c8a87b", x, y, 1, 10);
+  }
+  // pantry terrazzo
+  R(b, "#e9e4dc", 460, 296, 180, 104);
+  for (let i = 0; i < 260; i++) R(b, pick(["#c9c0b3", "#e0a48d", "#9fb8ad", "#d8cdbf"]), 462 + Math.random() * 176, 298 + Math.random() * 100, 2, 2);
+  R(b, "#cfc6b9", 460, 296, 180, 2);
+  // karpet lounge
+  R(b, "#e8d6bd", 18, 308, 176, 84); R(b, "#0f8a6d", 22, 312, 168, 76); R(b, "#e8d6bd", 30, 320, 152, 60); R(b, "#ef6f53", 34, 324, 144, 52);
+  for (let x = 40; x < 176; x += 12) R(b, "#f4a28f", x, 348, 6, 4);
+  // studio konten: kertas backdrop
+  R(b, "#5b4a3e", 214, 298, 124, 5); R(b, "#f6c9b8", 220, 303, 112, 62); R(b, "#f3bfae", 220, 360, 112, 12);
+  // ruang manager kaca
+  R(b, "rgba(160,215,240,0.18)", 0, 100, 150, 104);
+  R(b, "#9fc6d6", 148, 100, 3, 72); R(b, "#9fc6d6", 148, 204, 3, 3); R(b, "#9fc6d6", 0, 204, 151, 3); R(b, "#c8e3ee", 149, 104, 1, 64);
+  R(b, "#7a5236", 16, 108, 40, 8); for (let k = 0; k < 6; k++) R(b, ["#ef6f53", "#3b7dd8", "#0f8a6d"][k % 3], 18 + k * 6, 102, 4, 6);
+  // booth VO: dinding busa
+  R(b, "#2f5f58", 345, 204, 86, 56); R(b, "#3e766d", 349, 208, 78, 48);
+  for (let y = 210; y < 254; y += 8) for (let x = 351; x < 425; x += 8) R(b, "#356b63", x, y, 6, 6);
+  // rak buku kiri
+  R(b, "#7a5236", 0, 214, 14, 76);
+  for (let r = 0; r < 5; r++) for (let k = 0; k < 3; k++) R(b, ["#ef6f53", "#3b7dd8", "#0f8a6d", "#e0b04a"][(r + k) % 4], 2 + k * 4, 217 + r * 14, 3, 11);
+  // pantry: counter + kulkas + kopi + roti + buah + dispenser + papan KOPI
+  R(b, "#f4efe7", 468, 298, 140, 8); R(b, "#2f3b3a", 468, 306, 140, 18);
+  for (let x = 474; x < 604; x += 26) R(b, "#45524f", x, 309, 22, 12);
+  R(b, "#dde4e3", 612, 262, 26, 62); R(b, "#b9c4c2", 612, 290, 26, 2); R(b, "#9aa5a3", 632, 270, 2, 14);
+  R(b, "#3a3433", 478, 280, 24, 18); R(b, "#c9c2bd", 481, 284, 18, 6); R(b, "#ef6f53", 497, 293, 3, 3);
+  R(b, "#d9d2ca", 512, 288, 16, 10); R(b, "#2b2b33", 515, 286, 10, 2);
+  R(b, "#f2e6d0", 540, 290, 18, 8); R(b, "#f2b33d", 542, 287, 5, 4); R(b, "#e0566f", 548, 286, 5, 5); R(b, "#7cb342", 553, 288, 4, 4);
+  R(b, "#eef3f5", 596, 282, 14, 16); R(b, "#8fd0f0", 598, 270, 10, 13);
+  R(b, "#2f3b3a", 476, 254, 46, 18); R(b, "#f2b33d", 478, 256, 42, 14);
+  // dinding kanan: mood board & papan produksi (isinya dinamis)
+  R(b, "#d9c3a3", 452, 46, 108, 48); R(b, "#c9b08e", 452, 46, 108, 2);
+  R(b, "#4a3a2e", 566, 44, 68, 52); R(b, "#fbf8f1", 568, 46, 64, 48);
+  R(b, "#2f3b3a", 436, 0, 6, 100);
+  drawAptBG();
+}
+function drawAptBG() {
+  // taman & jalan setapak
+  R(b, "#8cc7a3", 640, 0, 40, 100); R(b, "#7fbf7a", 640, 100, 40, 300);
+  for (let y = 104; y < 400; y += 7) R(b, "#6eae6b", 642 + ((y * 7) % 34), y, 2, 3);
+  R(b, "#d9c7a6", 652, 286, 14, 112); R(b, "#d9c7a6", 640, 286, 26, 12);
+  // badan gedung
+  R(b, "#3a2f2a", 680, 0, 600, 400);
+  // shaft lift
+  R(b, "#4b5560", 682, 0, 18, 400); for (let y = 0; y < 400; y += 10) R(b, "#55606b", 682, y, 18, 1);
+  for (const lv of [3, 2, 1, 0]) {
+    const { top, floor } = LV[lv];
+    R(b, "#9aa5a3", 683, floor - 30, 16, 28); R(b, "#b9c4c2", 690, floor - 30, 1, 28);
+    R(b, "#2b2320", 680, floor, 600, 4);
+  }
+  // kamar pribadi
+  for (const r of ROOM_LIST) {
+    const { x0, w, top, floor, slot } = r, i = slot, wallC = ["#f3e9dd", "#e7f0ea", "#efe5f3", "#f6ead2", "#e5eef6", "#f4e2dc"][i];
+    R(b, wallC, x0, top + 2, w - 3, floor - top - 2);
+    for (let y = floor - 16; y < floor; y += 4) R(b, (y / 4) % 2 ? "#cfa77c" : "#c89f74", x0, y, w - 3, 4);
+    R(b, "#3a2f2a", x0 + w - 3, top, 3, floor - top);
+    R(b, "#8a5a3a", x0 + 2, floor - 40, 12, 40); R(b, "#f2b33d", x0 + 11, floor - 22, 2, 2);
+    for (let k = 0; k < r.span; k++) {
+      const xx = x0 + k * ROOM_W;
+      R(b, "#a87a50", xx + 74, floor - 50, 16, 34); R(b, "#8a5a3a", xx + 81, floor - 50, 1, 34);
+      R(b, "#7a5236", xx + 20, top + 30, 26, 3); R(b, ["#ef6f53", "#3b7dd8", "#0f8a6d"][(i + k) % 3], xx + 22, top + 24, 4, 6); R(b, "#f2b33d", xx + 28, top + 25, 4, 5);
+    }
+    if (r.span > 1) { R(b, "#b85c4a", x0 + 70, floor - 4, 60, 3); R(b, "#d9c3a3", x0 + 82, floor - 30, 14, 16); R(b, "#ffe08a", x0 + 86, floor - 36, 6, 6); }
+  }
+  // lantai dasar: gym, lounge, GOR mini
+  const { top: t0, floor: f0 } = LV[0];
+  R(b, "#e6eef0", 704, t0 + 2, 178, f0 - t0 - 2); R(b, "#4b5560", 704, f0 - 22, 178, 22); for (let x = 704; x < 882; x += 12) R(b, "#55606b", x, f0 - 22, 1, 22);
+  R(b, "#cfe6ef", 712, t0 + 10, 160, 30); R(b, "#e8f6fb", 716, t0 + 12, 46, 26);
+  R(b, "#3a2f2a", 882, t0, 3, f0 - t0);
+  R(b, "#f6e7d3", 885, t0 + 2, 180, f0 - t0 - 2); R(b, "#d9b38c", 885, f0 - 22, 180, 22); R(b, "#b85c4a", 900, f0 - 14, 140, 12);
+  R(b, "#3a2f2a", 1065, t0, 3, f0 - t0);
+  R(b, "#cfe3f0", 1068, t0 + 2, 208, f0 - t0 - 2); R(b, "#3f8f55", 1068, f0 - 24, 208, 24); R(b, "#f4f4f4", 1078, f0 - 24, 188, 1); R(b, "#f4f4f4", 1078, f0 - 2, 188, 1);
+  // pintu masuk dari taman
+  R(b, "#d9c7a6", 666, f0 - 30, 16, 30);
+}
+function drawAptDynamic(t, night) {
+  const day = 1 - night;
+  for (const r of ROOM_LIST) for (let k = 0; k < r.span; k++) {
+    const x0 = r.x0 + k * ROOM_W, top = r.top, wx = x0 + 52, wy = top + 12;
+    R(g, "#5a4a40", wx - 2, wy - 2, 22, 22);
+    const gr = g.createLinearGradient(0, wy, 0, wy + 18); gr.addColorStop(0, mix("#1c2552", "#86cbf2", day)); gr.addColorStop(1, mix("#4a3f78", "#d6f0ff", day));
+    g.fillStyle = gr; g.fillRect(wx, wy, 18, 18); R(g, "#5a4a40", wx + 8, wy, 2, 18);
+    if (night > 0.5) R(g, "#fff3c4", wx + 13, wy + 4, 1, 1);
+  }
+  const t0 = LV[0].top;
+  R(g, "#2b2f33", 920, t0 + 12, 52, 26); R(g, `hsl(${(t * 20) % 360},55%,62%)`, 923, t0 + 15, 46, 20);
+  R(g, "#3a3f45", 660, 300, 2, 60); R(g, night > 0.3 ? "#ffe08a" : "#f4efe7", 656, 294, 10, 7);
+  // kabin lift bergerak naik-turun mengikuti yang sedang naik lift
+  const rider = AGENTS.find((a) => a.state === "walk" && Math.abs(a.x - LIFT_X) < 1);
+  const cy = rider ? rider.y : laneY(0);
+  R(g, "#c9d3d1", 683, cy - 46, 16, 46); R(g, "#9aa5a3", 683, cy - 46, 16, 2);
+}
+/* furnitur apartemen */
+function bedItem(a, t) {
+  const r = a.room, bx = a.bedX, by = r.floor - 14;
+  R(g, "#6a4128", bx - 4, by - 10, 5, 24);
+  R(g, "#a87a50", bx, by, 46, 12); R(g, "#ffffff", bx + 1, by - 3, 44, 5); R(g, "#e9eef0", bx + 2, by - 5, 9, 4);
+  if (a.state === "sleep") {
+    const L = a.look, br = Math.sin(t * 1.6 + r.x0) > 0 ? 1 : 0;
+    R(g, L.skin, bx + 2, by - 10, 8, 7);
+    if (L.hijab) { R(g, L.hijab, bx + 1, by - 11, 10, 3); R(g, L.hijab, bx + 1, by - 11, 3, 8); } else R(g, L.hair, bx + 1, by - 11, 9, 3);
+    R(g, "#2b1d16", bx + 5, by - 7, 1, 1);
+    R(g, L.shirt, bx + 11, by - 7 - br, 34, 6 + br); R(g, "rgba(255,255,255,0.25)", bx + 11, by - 7 - br, 34, 1);
+  } else { R(g, a.look.shirt, bx + 30, by - 5, 15, 4); }
+  R(g, "#5a4a40", bx, by + 10, 3, 4); R(g, "#5a4a40", bx + 43, by + 10, 3, 4);
+}
+function treadmill(x, t, on) {
+  const f = LV[0].floor;
+  R(g, "#2b2f33", x - 14, f - 8, 28, 6); R(g, "#3a3f45", x - 12, f - 11, 24, 3);
+  if (on) for (let i = 0; i < 3; i++) R(g, "#5b636b", x - 12 + ((t * 40 + i * 8) % 24), f - 10, 3, 2);
+  R(g, "#3a3f45", x + 10, f - 38, 2, 28); R(g, "#2b2f33", x + 6, f - 40, 10, 6); R(g, on ? "#3fd1a8" : "#5b636b", x + 8, f - 39, 6, 3);
+}
+function bikeItem(x) { const f = LV[0].floor; R(g, "#3a3f45", x - 10, f - 6, 20, 4); R(g, "#3a3f45", x - 2, f - 22, 3, 18); R(g, "#2b2f33", x - 6, f - 24, 10, 3); R(g, "#ef6f53", x + 6, f - 30, 2, 14); R(g, "#2b2f33", x + 3, f - 32, 8, 3); }
+function rackItem() { const f = LV[0].floor; R(g, "#2b2f33", 846, f - 40, 12, 38); for (let i = 0; i < 4; i++) R(g, "#1f2a2a", 847, f - 36 + i * 9, 10, 3); }
+function matsItem() { const f = LV[0].floor; R(g, "#8a5cd1", 852, f - 4, 28, 4); }
+function sofaApt() { const f = LV[0].floor; R(g, "#0f8a6d", 892, f - 26, 80, 12); R(g, "#127a62", 888, f - 16, 88, 12); R(g, "#0c6e57", 888, f - 18, 6, 16); R(g, "#0c6e57", 970, f - 18, 6, 16); }
+function diningItem() { const f = LV[0].floor; R(g, "#8a5a3a", 986, f - 14, 52, 5); R(g, "#6a4128", 990, f - 9, 3, 9); R(g, "#6a4128", 1031, f - 9, 3, 9); R(g, "#ffffff", 994, f - 17, 7, 3); R(g, "#f2b33d", 1012, f - 18, 8, 4); R(g, "#e0566f", 1026, f - 17, 5, 3); }
+function micItem(t, on) { const f = LV[0].floor; R(g, "#3a3f45", 1060, f - 34, 2, 32); R(g, "#2b2f33", 1058, f - 38, 6, 5); if (on) R(g, `hsla(${(t * 90) % 360},80%,70%,0.8)`, 1056 + Math.sin(t * 6) * 4, f - 48, 3, 3); }
+function netItem(t, playing) {
+  const f = LV[0].floor;
+  R(g, "#3a3f45", 1170, f - 40, 2, 40); R(g, "#f4f4f4", 1170, f - 34, 2, 16); for (let y = f - 34; y < f - 18; y += 3) R(g, "#cfd5d3", 1171, y, 1, 1);
+  if (playing) { const p = (Math.sin(t * 3.4) + 1) / 2, bx = lerp(1110, 1232, p), by = f - 50 - Math.abs(Math.sin(t * 6.8)) * 34; R(g, "#ffffff", bx, by, 3, 3); }
+}
+function benchItem() {}
+
+/* ------------------------------------------------ jendela & skyline Singapura (animasi) */
+function drawWindow(t, night) {
+  g.save(); g.beginPath(); g.rect(8, 8, 426, 84); g.clip();
+  const day = 1 - night;
+  const top = mix("#1c2552", "#86cbf2", day), bot = mix("#4a3f78", "#d6f0ff", day);
+  const gr = g.createLinearGradient(0, 8, 0, 92); gr.addColorStop(0, top); gr.addColorStop(1, bot);
+  g.fillStyle = gr; g.fillRect(8, 8, 426, 84);
+  if (day > 0.4) { g.fillStyle = "rgba(255,226,140,0.9)"; g.beginPath(); g.arc(70, 26, 7, 0, 7); g.fill(); }
+  else {
+    g.fillStyle = "#fff3c4"; g.beginPath(); g.arc(70, 24, 6, 0, 7); g.fill(); g.fillStyle = top; g.beginPath(); g.arc(73, 22, 5, 0, 7); g.fill();
+    for (let i = 0; i < 18; i++) R(g, `rgba(255,250,220,${0.4 + 0.6 * Math.abs(Math.sin(t * 0.8 + i * 3.1))})`, 12 + ((i * 97) % 420), 10 + ((i * 53) % 34), 1, 1);
+  }
+  for (let i = 0; i < 4; i++) {
+    const x = ((t * (3 + i) + i * 140) % 520) - 60, y = 14 + i * 7;
+    g.fillStyle = `rgba(255,255,255,${0.75 * day + 0.12})`; g.fillRect(x, y, 34, 5); g.fillRect(x + 6, y - 3, 20, 4);
+  }
+  const far = mix("#2c3363", "#a9c7dc", day);
+  for (let i = 0; i < 16; i++) { const x = 8 + i * 27, h = 22 + ((i * 37) % 26); g.fillStyle = far; g.fillRect(x, 80 - h, 20, h + 2); }
+  // Singapore Flyer
+  const cx = 116, cy = 56, rr = 18;
+  g.strokeStyle = mix("#c9d3ff", "#ffffff", day); g.lineWidth = 1.5; g.beginPath(); g.arc(cx, cy, rr, 0, 7); g.stroke();
+  for (let k = 0; k < 8; k++) {
+    const a = t * 0.15 + (k * Math.PI) / 4;
+    g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); g.stroke();
+    g.fillStyle = night > 0.5 ? "#ffd96b" : "#ffffff"; g.fillRect(cx + Math.cos(a) * rr - 1.5, cy + Math.sin(a) * rr - 1.5, 3, 3);
+  }
+  g.fillStyle = mix("#3b4270", "#7f97a8", day); g.fillRect(cx - 2, cy, 4, 32); g.fillRect(cx - 10, 86, 20, 4);
+  const near = mix("#232846", "#6f8da3", day);
+  [[150, 40], [176, 52], [204, 34], [238, 46], [262, 30], [410, 44], [424, 30]].forEach(([x, h], i) => {
+    g.fillStyle = near; g.fillRect(x, 88 - h, 20, h + 2);
+    for (let yy = 92 - h; yy < 86; yy += 5) for (let xx = x + 3; xx < x + 18; xx += 5) {
+      const lit = night > 0.3 && Math.sin(xx * 12.9 + yy * 7.1 + Math.floor(t * 0.2 + i)) > 0.2;
+      g.fillStyle = lit ? "rgba(255,220,140,0.9)" : mix("#3a4266", "#9fbfd2", day); g.fillRect(xx, yy, 2, 2);
+    }
+  });
+  // Marina Bay Sands
+  const mbs = mix("#2a2f50", "#8aa6b8", day);
+  [296, 318, 340].forEach((x) => { g.fillStyle = mbs; g.beginPath(); g.moveTo(x, 90); g.lineTo(x + 4, 44); g.lineTo(x + 14, 44); g.lineTo(x + 16, 90); g.fill(); });
+  g.fillStyle = mix("#3b4270", "#b7cad6", day); g.fillRect(290, 40, 74, 5); g.fillRect(358, 41, 10, 2);
+  if (night > 0.3) for (let x = 292; x < 362; x += 4) R(g, "rgba(255,230,160,0.8)", x, 42, 2, 1);
+  // Supertree
+  [[378, 30], [392, 38], [404, 26]].forEach(([x, h], i) => {
+    g.fillStyle = mix("#3a3156", "#5f7f6e", day); g.fillRect(x, 90 - h, 3, h);
+    g.fillStyle = mix("#6a3f8a", "#7aa36a", day); g.fillRect(x - 7, 90 - h - 3, 17, 4);
+    if (night > 0.3) for (let k = 0; k < 4; k++) R(g, `hsla(${(t * 40 + k * 70 + i * 50) % 360},90%,70%,0.9)`, x - 6 + k * 5, 90 - h - 2, 2, 2);
+  });
+  g.fillStyle = mix("#1b2a4a", "#6fb6d6", day); g.fillRect(8, 86, 426, 6);
+  for (let i = 0; i < 10; i++) g.fillStyle = "rgba(255,255,255,0.35)", g.fillRect(12 + ((i * 47 + t * 6) % 420), 88 + (i % 2) * 2, 6, 1);
+  g.restore();
+  for (let x = 8; x <= 434; x += 86) R(g, "#2f3b3a", x - 1, 6, 3, 88);
+  R(g, "#2f3b3a", 6, 48, 430, 2);
+  g.fillStyle = "rgba(255,255,255,0.06)"; g.beginPath(); g.moveTo(30, 92); g.lineTo(70, 8); g.lineTo(84, 8); g.lineTo(44, 92); g.fill();
+}
+
+/* ------------------------------------------------ dinding kanan dinamis */
+function drawWall(t) {
+  EPS.forEach((e, i) => {
+    const x = 456 + i * 17, y = 52 + (i % 2) * 3;
+    R(g, "rgba(0,0,0,0.14)", x + 1, y + 1, 14, 22); R(g, e.tint, x, y, 14, 22); R(g, "#2f3b3a", x + 3, y + 4, 8, 3);
+    R(g, "rgba(255,255,255,0.7)", x + 4, y + 12, 6, 6); R(g, "#ef6f53", x + 6, y - 1, 2, 2);
+  });
+  R(g, "#f2b33d", 458, 80, 30, 7); R(g, "#9fd0ff", 492, 81, 26, 6); R(g, "#cfe8c6", 522, 80, 34, 7);
+  EPS.forEach((e, i) => {
+    R(g, "#c9b9a6", 571, 50 + i * 6.5, 12, 3);
+    STAGES.forEach((s, k) => { const v = e.s[s] || "wait"; R(g, v === "ok" ? "#2f9a5c" : v === "run" ? (Math.sin(t * 4 + k + i) > 0 ? "#f2a71b" : "#c47f0a") : "#cfd5d3", 586 + k * 5.5, 50 + i * 6.5, 4, 3); });
+  });
+}
+
+/* ------------------------------------------------ furnitur (diurutkan kedalaman) */
+function deskStd(x, y, screen, t, working) {
+  R(g, "#d9dde0", x + 6, y - 31, 20, 14); R(g, "#2b2f33", x + 7, y - 30, 18, 11);
+  g.globalAlpha = working ? 1 : 0.35; R(g, screen, x + 8, y - 29, 16, 9); g.globalAlpha = 1;
+  if (working) for (let i = 0; i < 3; i++) R(g, "#2b2f33", x + 10, y - 27 + i * 2.5, 3 + ((Math.floor(t * 4) + i * 5 + x) % 9), 1);
+  R(g, "#c9ced2", x + 14, y - 17, 4, 5); R(g, "#c9ced2", x + 10, y - 13, 12, 2);
+  R(g, "#f1ece4", x - 24, y - 12, 48, 8); R(g, "#ffffff", x - 24, y - 12, 48, 1); R(g, "#e2dbd0", x - 24, y - 4, 48, 3);
+  R(g, "#3a3f45", x - 22, y - 1, 3, 18); R(g, "#3a3f45", x + 19, y - 1, 3, 18); R(g, "#3a3f45", x - 22, y + 6, 44, 2);
+  R(g, "#e6e8ea", x - 8, y - 10, 16, 3); R(g, "#ffffff", x - 21, y - 13, 5, 5);
+  if (working && Math.sin(t * 2 + x) > 0) R(g, "rgba(255,255,255,0.6)", x - 19, y - 17 - ((t * 6) % 4), 1, 2);
+}
+function deskExec(x, y, t, working) {
+  R(g, "#7a4d2f", x - 26, y - 12, 52, 8); R(g, "#94603d", x - 26, y - 12, 52, 1); R(g, "#6a4128", x - 26, y - 4, 52, 18);
+  R(g, "#bfc5ca", x + 6, y - 15, 20, 2); R(g, "#2b2f33", x + 7, y - 25, 18, 11);
+  g.globalAlpha = working ? 1 : 0.4; R(g, "#ffb37a", x + 8, y - 24, 16, 9); g.globalAlpha = 1;
+  R(g, "#ffffff", x - 12, y - 14, 5, 5); R(g, "#2f9a5c", x - 22, y - 20, 4, 8); R(g, "#8a4b2e", x - 23, y - 13, 6, 3);
+}
+function deskEdit(x, y, t, working) {
+  for (let k = 0; k < 2; k++) {
+    const mx = k === 0 ? x - 40 : x + 10;
+    R(g, "#2b2f33", mx, y - 36, 30, 18);
+    g.globalAlpha = working ? 1 : 0.35;
+    R(g, "#1e2226", mx + 1, y - 35, 28, 16);
+    if (k === 0) { R(g, "#ffe08a", mx + 3, y - 33, 24, 8); R(g, "#ef6f53", mx + 6 + Math.sin(t * 2) * 3, y - 31, 6, 4); }
+    else for (let r = 0; r < 4; r++) R(g, ["#f2b33d", "#3fd1a8", "#8a5cd1", "#ef6f53"][r], mx + 3 + ((r * 7) % 10), y - 33 + r * 3.5, 12, 2);
+    if (k === 1 && working) R(g, "#ffffff", mx + 3 + ((t * 10) % 24), y - 34, 1, 14);
+    g.globalAlpha = 1;
+    R(g, "#9aa1a6", mx + 13, y - 18, 4, 6);
+  }
+  R(g, "#f1ece4", x - 42, y - 12, 84, 8); R(g, "#e2dbd0", x - 42, y - 4, 84, 3);
+  R(g, "#3a3f45", x - 40, y - 1, 3, 18); R(g, "#3a3f45", x + 37, y - 1, 3, 18);
+  R(g, "#e6e8ea", x - 8, y - 10, 16, 3); R(g, "#2b2f33", x + 14, y - 11, 8, 5);
+}
+function deskQA(x, y, t, working) {
+  deskStd(x, y, "#cfe3f0", t, working);
+  R(g, "#2b2f33", x - 22, y - 28, 9, 16); g.globalAlpha = working ? 1 : 0.4; R(g, "#f6c9b8", x - 21, y - 27, 7, 13); R(g, "#ef6f53", x - 20, y - 20 + Math.sin(t * 3) * 2, 5, 3); g.globalAlpha = 1;
+}
+function boothInside() { R(g, "#2b2f33", 360, 232, 2, 12); R(g, "#2b2f33", 360, 232, 12, 2); R(g, "#555b66", 370, 226, 5, 9); R(g, "#22262b", 369, 235, 7, 1); R(g, "#2b2f33", 384, 238, 18, 6); R(g, "#3fd1a8", 386, 239, 2, 2); R(g, "#f2b33d", 390, 239, 2, 2); }
+function boothFront(t, onAir) {
+  R(g, "#2f5f58", 345, 256, 56, 16); R(g, "#3e766d", 345, 256, 56, 2);
+  R(g, "rgba(170,225,235,0.35)", 401, 214, 22, 58); R(g, "#2f5f58", 399, 212, 2, 60); R(g, "#2f5f58", 423, 212, 8, 60);
+  R(g, "#e6e8ea", 418, 240, 2, 6);
+  R(g, "#2b2f33", 360, 196, 30, 9); R(g, onAir ? (Math.sin(t * 5) > -0.6 ? "#ff3b3b" : "#c42a2a") : "#5a2b2b", 361, 197, 28, 7);
+}
+function meetingTable() {
+  [506, 546, 590].forEach((x) => R(g, "#0f8a6d", x, 118, 14, 10));
+  R(g, "#c99a6b", 488, 128, 128, 34); R(g, "#d8ab7c", 488, 128, 128, 2); R(g, "#a87a50", 488, 162, 128, 8);
+  R(g, "#3a3f45", 494, 170, 3, 10); R(g, "#3a3f45", 607, 170, 3, 10);
+  R(g, "#d9dde0", 528, 138, 16, 10); R(g, "#2b2f33", 529, 139, 14, 7); R(g, "#ffffff", 560, 140, 10, 7); R(g, "#f2b33d", 584, 141, 6, 5);
+}
+function pingTable(t, playing) {
+  R(g, "#1f6f8b", 480, 222, 126, 34); R(g, "#ffffff", 480, 238, 126, 1); R(g, "#ffffff", 542, 222, 2, 34);
+  R(g, "#e9eef0", 542, 216, 2, 10); R(g, "#165469", 480, 256, 126, 4);
+  R(g, "#3a3f45", 488, 260, 3, 10); R(g, "#3a3f45", 596, 260, 3, 10);
+  if (playing) { const p = (Math.sin(t * 4.2) + 1) / 2, bx = lerp(492, 594, p), by = 232 - Math.abs(Math.sin(t * 8.4)) * 14; g.fillStyle = "#ffb347"; g.fillRect(bx, by, 3, 3); g.fillStyle = "rgba(0,0,0,0.15)"; g.fillRect(bx, 236, 3, 1); }
+}
+function sofa() {
+  R(g, "#0f8a6d", 36, 360, 80, 14); R(g, "#127a62", 32, 370, 88, 14); R(g, "#0c6e57", 32, 368, 6, 20); R(g, "#0c6e57", 114, 368, 6, 20);
+  R(g, "#f2b33d", 44, 363, 12, 9); R(g, "#ef6f53", 96, 363, 12, 9);
+}
+function beanbagA() { g.fillStyle = "#ef6f53"; g.beginPath(); g.ellipse(150, 340, 15, 8, 0, 0, 7); g.fill(); g.fillStyle = "#f58a72"; g.beginPath(); g.ellipse(146, 337, 7, 3, 0, 0, 7); g.fill(); }
+function beanbagB() { g.fillStyle = "#f2b33d"; g.beginPath(); g.ellipse(176, 378, 14, 8, 0, 0, 7); g.fill(); }
+function coffeeTable() { R(g, "#e8d6bd", 88, 332, 34, 4); R(g, "#7a5236", 90, 336, 3, 8); R(g, "#7a5236", 117, 336, 3, 8); R(g, "#ffffff", 98, 328, 6, 4); R(g, "#3b7dd8", 108, 329, 8, 3); }
+function studioGear(t, live) {
+  R(g, "#3a3f45", 318, 340, 2, 34); R(g, "#3a3f45", 312, 372, 14, 2);
+  g.strokeStyle = live ? "#fffbe8" : "#c9c2b8"; g.lineWidth = 3; g.beginPath(); g.arc(319, 334, 8, 0, 7); g.stroke();
+  if (live) { const gr = g.createRadialGradient(319, 334, 2, 319, 334, 30); gr.addColorStop(0, "rgba(255,250,230,0.35)"); gr.addColorStop(1, "rgba(255,250,230,0)"); g.fillStyle = gr; g.fillRect(289, 304, 60, 60); }
+  R(g, "#3a3f45", 252, 364, 2, 22); R(g, "#3a3f45", 246, 384, 14, 2); R(g, "#2b2f33", 246, 356, 14, 9); R(g, "#5b636b", 258, 358, 4, 5);
+  if (live) R(g, Math.sin(t * 6) > 0 ? "#ff3b3b" : "#7a1d1d", 248, 358, 2, 2);
+}
+function highTable() {
+  R(g, "#f4efe7", 498, 360, 60, 6); R(g, "#3a3f45", 526, 366, 3, 22); R(g, "#3a3f45", 516, 386, 24, 2);
+  [490, 558].forEach((x) => { R(g, "#3a3f45", x + 3, 376, 2, 12); R(g, "#2f3b3a", x - 2, 372, 12, 4); });
+  R(g, "#ffffff", 506, 356, 5, 4); R(g, "#f2b33d", 540, 357, 8, 3);
+}
+function plant(x, y, t, big, k) {
+  const sw = Math.sin(t * 1.3 + k) * (big ? 1.5 : 1);
+  R(g, "#d8cfc3", x - 8, y - 12, 16, 12); R(g, "#c4b9ab", x - 8, y - 12, 16, 2);
+  g.fillStyle = "#2f7d4f";
+  const leaves = big ? [[-14, -30], [6, -36], [-4, -44], [10, -24], [-18, -20]] : [[-8, -22], [4, -26], [-2, -30]];
+  leaves.forEach(([lx, ly], i) => { g.beginPath(); g.ellipse(x + lx + sw * (i % 2 ? 1 : -1), y + ly, big ? 9 : 6, big ? 5 : 4, (i - 2) * 0.5, 0, 7); g.fill(); });
+  g.fillStyle = "#3f9a62"; g.beginPath(); g.ellipse(x + sw, y - (big ? 30 : 18), big ? 7 : 5, big ? 4 : 3, 0.4, 0, 7); g.fill();
+}
+function floorLamp(x, y) { R(g, "#3a3f45", x, y - 40, 2, 40); R(g, "#3a3f45", x - 5, y, 12, 2); R(g, "#f2e2b8", x - 7, y - 48, 16, 9); }
+
+/* =================================================================== ORANG */
+function drawPerson(ctx, a, fx, fy, t, opt = {}) {
+  const L = a.look, u = 2;
+  const pose = opt.pose || "stand", face = opt.face || "down", f = opt.frame || 0;
+  const sx = Math.round(fx) - 11, sy = Math.round(fy) - 44 + (pose === "sit" ? 6 : 0) + (pose === "walk" && f % 2 ? -1 : 0);
+  const P = (c, x, y, w = 1, h = 1) => { ctx.fillStyle = c; ctx.fillRect(sx + x * u, sy + y * u, w * u, h * u); };
+  if (!opt.portrait) { ctx.fillStyle = "rgba(0,0,0,0.16)"; ctx.fillRect(Math.round(fx) - 9, Math.round(fy) - 2, 18, 4); }
+  if (pose === "sit" && opt.chair !== false) { P("#2f3438", 1, 8, 9, 10); P("#41474d", 2, 9, 7, 8); }
+  const lUp = pose === "walk" && f === 1 ? 1 : 0, rUp = pose === "walk" && f === 3 ? 1 : 0;
+  P(L.pants, 2, 16 - lUp, 3, 5); P(L.pants, 6, 16 - rUp, 3, 5);
+  P("#2b1d16", 2, 21 - lUp, 3, 1); P("#2b1d16", 6, 21 - rUp, 3, 1);
+  P(L.shirt, 1, 9, 9, 8);
+  if (L.coat) { P(L.coat, 1, 9, 3, 8); P(L.coat, 7, 9, 3, 8); }
+  const typing = pose === "sit" && opt.working;
+  const sw = pose === "walk" ? (f === 1 ? 1 : f === 3 ? -1 : 0) : 0;
+  const tp = typing ? Math.floor(t * 7 + a.seat.x) % 2 : 0;
+  P(L.coat || L.shirt, 0, 10 + sw, 1, 5); P(L.skin, 0, 15 + sw + tp, 1, 1);
+  P(L.coat || L.shirt, 10, 10 - sw, 1, 5); P(L.skin, 10, 15 - sw + (typing ? 1 - tp : 0), 1, 1);
+  P(L.skin, 2, 1, 7, 8);
+  const back = face === "up";
+  if (L.hijab) { P(L.hijab, 1, 0, 9, 3); P(L.hijab, 1, 2, 2, 8); P(L.hijab, 8, 2, 2, 8); P(L.hijab, 1, 8, 9, 3); if (back) P(L.hijab, 2, 2, 7, 7); }
+  else { P(L.hair, 2, 0, 7, 3); P(L.hair, 1, 1, 1, 4); P(L.hair, 9, 1, 1, 3); if (back) P(L.hair, 2, 2, 7, 6); }
+  if (L.beret) { P(L.beret, 1, -1, 8, 2); P(L.beret, 6, -2, 2, 1); }
+  if (L.cap) { P(L.cap, 1, -1, 9, 2); if (!back) P(L.cap, 8, 0, 3, 1); }
+  if (!back) {
+    const look = face === "left" ? -1 : face === "right" ? 1 : 0;
+    const blink = Math.floor(t * 10 + a.seat.x) % 41 === 0;
+    if (!blink) { P("#2b1d16", 3 + look, 4, 1, 2); P("#2b1d16", 7 + look, 4, 1, 2); }
+    if (L.glasses) { ctx.strokeStyle = "#2b1d16"; ctx.lineWidth = 1; ctx.strokeRect(sx + (2.5 + look) * u, sy + 3.5 * u, 3 * u, 3 * u); ctx.strokeRect(sx + (6.5 + look) * u, sy + 3.5 * u, 3 * u, 3 * u); }
+    P(opt.happy ? "#c95f4f" : "#e88f7a", 4 + look, 7, 3, 1);
+    P("rgba(239,111,83,0.35)", 2, 6, 1, 1); P("rgba(239,111,83,0.35)", 8, 6, 1, 1);
+  }
+  if (L.phones) { P("#1f2a2a", 1, 0, 9, 1); P("#2e9e83", 0, 3, 2, 3); P("#2e9e83", 9, 3, 2, 3); }
+  if (opt.holding === "cup") P("#ffffff", 10, 13, 2, 2);
+  if (opt.holding === "phone") { P("#1f2a2a", 10, 12, 2, 3); P("#9fe0ff", 10, 12, 1, 2); }
+}
+
+/* ------------------------------------------------ Kopi, kucing kantor */
+const CAT = { x: 46, y: 326, path: [], state: "sleep", timer: 10, dist: 0, face: 1 };
+const CAT_HOME = { x: 46, y: 326 };
+const CAT_SPOTS = [CAT_HOME, { x: 186, y: 300 }, { x: 300, y: 296 }, { x: 560, y: 286 }, { x: 440, y: 204 }, { x: 600, y: 200 }];
+function drawCat(t) {
+  const x = Math.round(CAT.x), y = Math.round(CAT.y);
+  if (Math.hypot(CAT.x - CAT_HOME.x, CAT.y - CAT_HOME.y) < 2) R(g, "#8a5cd1", x - 12, y - 4, 24, 5);
+  R(g, "rgba(0,0,0,0.15)", x - 8, y - 1, 16, 2);
+  if (CAT.state === "sleep") {
+    const br = Math.sin(t * 2) > 0 ? 1 : 0;
+    R(g, "#f0a04b", x - 8, y - 8 - br, 16, 7 + br); R(g, "#d9822f", x - 5, y - 8 - br, 3, 7); R(g, "#d9822f", x + 1, y - 8 - br, 3, 7);
+    R(g, "#f0a04b", x + 5, y - 11, 6, 5); R(g, "#d9822f", x + 5, y - 12, 2, 2); R(g, "#d9822f", x + 9, y - 12, 2, 2);
+    R(g, "#f0a04b", x - 11, y - 4, 4, 2);
+  } else {
+    const d = CAT.face, step = Math.floor(CAT.dist / 4) % 2, sit = CAT.state === "sit";
+    R(g, "#f0a04b", x - 7, y - 10 - (sit ? 2 : 0), 14, 6 + (sit ? 2 : 0)); R(g, "#d9822f", x - 3, y - 10, 2, 6); R(g, "#d9822f", x + 1, y - 10, 2, 6);
+    R(g, "#f0a04b", x + d * 6 - 3, y - 15 - (sit ? 3 : 0), 7, 6); R(g, "#d9822f", x + d * 6 - 3, y - 16 - (sit ? 3 : 0), 2, 2); R(g, "#d9822f", x + d * 6 + 2, y - 16 - (sit ? 3 : 0), 2, 2);
+    R(g, "#2b1d16", x + d * 6 + (d > 0 ? 1 : -2), y - 13 - (sit ? 3 : 0), 1, 1);
+    if (!sit) { R(g, "#f0a04b", x - 6, y - 4, 2, 4 - step); R(g, "#f0a04b", x + 4, y - 4, 2, 3 + step); }
+    g.fillStyle = "#f0a04b"; g.fillRect(x - d * 9 - 1, y - 14 + Math.sin(t * 5) * 1.5, 2, 7);
+  }
+}
+
+/* =================================================================== PERILAKU */
+const seatSpot = (a) => ({ x: a.seat.x, y: a.seat.y, ax: a.seat.ax, ay: a.seat.ay, home: true, face: "down" });
+function route(from, to) {
+  const pts = [{ x: from.ax, y: from.y }, { x: from.ax, y: from.ay }];
+  if (from.ay !== to.ay) {
+    const sp = SPINES.reduce((best, s) => (Math.abs(from.ax - s) + Math.abs(to.ax - s) < Math.abs(from.ax - best) + Math.abs(to.ax - best) ? s : best), SPINES[0]);
+    pts.push({ x: sp, y: from.ay }, { x: sp, y: to.ay });
+  }
+  pts.push({ x: to.ax, y: to.ay }, { x: to.ax, y: to.y }, { x: to.x, y: to.y });
+  return pts.filter((p, i, arr) => i === 0 || p.x !== arr[i - 1].x || p.y !== arr[i - 1].y);
+}
+const OEXIT = { x: 640, y: H2, ax: 640, ay: H2 };
+const AENT = { x: 682, y: G, ax: 682, area: "a", level: 0 };
+function aptRoute(from, to) {
+  const pts = [{ x: from.x, y: laneY(from.level) }];
+  if (from.level !== to.level) pts.push({ x: LIFT_X, y: laneY(from.level) }, { x: LIFT_X, y: laneY(to.level) });
+  pts.push({ x: to.x, y: laneY(to.level) }, { x: to.x, y: to.y });
+  return pts;
+}
+function routeAny(from, to) {
+  const fa = from.area === "a", ta = to.area === "a";
+  let pts;
+  if (!fa && !ta) pts = route(from, to);
+  else if (fa && ta) pts = aptRoute(from, to);
+  else if (!fa && ta) pts = [...route(from, OEXIT), { x: 659, y: H2 }, { x: 659, y: G }, ...aptRoute(AENT, to)];
+  else pts = [...aptRoute(from, AENT), { x: 659, y: G }, { x: 659, y: H2 }, ...route(OEXIT, to)];
+  return pts.filter((p, i, arr) => i === 0 || p.x !== arr[i - 1].x || p.y !== arr[i - 1].y);
+}
+function phaseOf(a) {
+  const { h, m } = wib(); const x = h + m / 60;
+  // shift pagi kerja 07–17, tidur 22.00; shift malam kerja 19–05, tidur 10.00
+  if (a.crew === "pagi") return x >= 6 && x < 7 ? "olahraga" : x >= 7 && x < 17 ? "kerja" : x >= 17 && x < 22 ? "santai" : "tidur";
+  return x >= 18 && x < 19 ? "olahraga" : x >= 19 || x < 5 ? "kerja" : x >= 5 && x < 10 ? "santai" : "tidur";
+}
+const taken = new Map();
+function freeLeisure(a, kinds) {
+  const opts = LEISURE.filter((l) => kinds.includes(l.kind) && (!taken.has(l.id) || taken.get(l.id) === a));
+  return opts.length ? pick(opts) : null;
+}
+function release(a) { for (const [k, v] of taken) if (v === a) taken.delete(k); }
+for (const a of AGENTS) Object.assign(a, { x: a.seat.x, y: a.seat.y, state: "work", timer: rnd(4, 14), path: [], at: null, speed: 0, dist: 0, face: "down", bubble: null, doing: "kerja di mejanya", event: null, phase: null, spot: null });
+function place(a) {
+  a.phase = phaseOf(a);
+  if (a.phase === "kerja") { Object.assign(a, { x: a.seat.x, y: a.seat.y, state: "work", at: null, doing: "kerja di mejanya" }); return; }
+  if (a.phase === "tidur") { Object.assign(a, { x: a.bed.x, y: a.bed.y, state: "sleep", at: a.bed, doing: "tidur di apartemen" }); return; }
+  const l = freeLeisure(a, a.phase === "olahraga" ? ["gym", "court"] : ["lounge", "gym", "court"]);
+  if (!l) { Object.assign(a, { x: a.bed.x, y: a.bed.y, state: "sleep", at: a.bed, doing: "rebahan di kamar" }); return; }
+  taken.set(l.id, a); a.spot = l;
+  Object.assign(a, { x: l.x, y: l.y, state: l.sit ? "lounge" : "idle", at: l, face: l.face, timer: rnd(8, 20), doing: l.label });
+}
+function goLeisure(a) {
+  release(a);
+  const l = freeLeisure(a, a.phase === "olahraga" ? ["gym", "court"] : pick([["lounge"], ["lounge", "court"], ["gym", "lounge", "court"]]));
+  if (!l) { a.timer = 5; return; }
+  taken.set(l.id, a); a.spot = l;
+  goTo(a, l, l.label, l.say, { stay: rnd(12, 24), leisure: true });
+}
+function changePhase(a, ph) {
+  const prev = a.phase; a.phase = ph; a.event = null; release(a); a.spot = null;
+  if (ph === "kerja") goTo(a, seatSpot(a), "mulai shift", [prev === "olahraga" ? "Seger, siap kerja!" : "Shift dimulai, semangat!"]);
+  else if (ph === "tidur") goTo(a, a.bed, "pulang tidur", [a.crew === "pagi" ? "Udah jam 10, tidur dulu ya" : "Jam 10 pagi, waktunya tidur"], { sleep: true });
+  else { say(a, ph === "olahraga" ? "Olahraga dulu sebelum shift" : a.crew === "pagi" ? "Shift selesai, santai dulu" : "Serah terima beres, santai dulu", 3.6); goLeisure(a); }
+}
+
+let now = 0;
+const busyRate = (a) => (a.st === "run" ? 0.72 : a.st === "ok" ? 0.5 : 0.35);
+function say(a, text, dur = 4.4) { a.bubble = { text, t0: now, until: now + dur }; }
+function goTo(a, dest, label, sayLines, extra = {}) {
+  const from = a.at || seatSpot(a);
+  a.path = routeAny(from, dest); a.state = "walk"; a.speed = 0;
+  a.next = { dest, label, sayLines, ...extra }; a.doing = "jalan buat " + label;
+}
+function arrive(a) {
+  const n = a.next;
+  a.face = n.dest.face || "down";
+  if (n.sayLines && (n.dest.home || n.sleep)) say(a, pick(n.sayLines), 3.4);
+  if (n.dest.home) { a.state = "work"; a.at = null; a.event = null; a.timer = rnd(9, 18); a.doing = "kerja di mejanya"; return; }
+  if (n.sleep) { a.state = "sleep"; a.at = n.dest; a.doing = "tidur di apartemen"; a.bubble = null; return; }
+  a.state = n.dest.sit ? "lounge" : "idle"; a.at = n.dest; a.timer = n.stay || rnd(5, 9); a.doing = n.label;
+  if (n.sayLines) say(a, pick(n.sayLines), 3.8);
+  if (n.label.includes("kopi")) { steamUntil = now + 6; a.cupUntil = now + 40; setTimeout(() => emote(500, 262, "☕"), 900); }
+  if (n.label.includes("tanaman")) { [0, 500, 1000].forEach((d) => setTimeout(() => emote(140 + Math.random() * 10, 100, "💧", 1.6), d)); }
+  if (n.label.includes("Kopi si kucing")) { setTimeout(() => { emote(CAT.x, CAT.y - 18, "💛"); emote(CAT.x + 14, CAT.y - 24, "meong~", 2.4); }, 1200); }
+  if (n.chat && chatEv && chatEv.A === a) runChat(a);
+}
+let meeting = null, ping = null, nextMeet = 20, nextPing = 40;
+function runChat(a) {
+  const { B, script } = chatEv;
+  a.face = B.x < a.x ? "left" : "right";
+  if (B.state !== "work") B.face = a.x < B.x ? "left" : "right";
+  script.forEach(([who, line], i) => setTimeout(() => {
+    const sp = who === "A" ? a : B;
+    if (sp.state === "sleep") return;
+    say(sp, line.replaceAll("{A}", shortName(a)).replaceAll("{B}", shortName(B)), 3.1);
+  }, i * 2600 + 200));
+  setTimeout(() => { const ic = pick(["😂", "👍", "🙌", "🤣", "💯", "😆"]); emote(a.x, a.y - 54, ic); emote(B.x, B.y - 54, ic); if (a.event === "chat") a.event = null; if (B.event === "chat") B.event = null; chatEv = null; a.timer = 1.5; }, script.length * 2600 + 300);
+}
+function startChatEv() {
+  const ok = (a) => !a.event && a.state !== "walk" && a.state !== "sleep";
+  const A = pick(AGENTS.filter(ok)); if (!A) return;
+  const B = pick(AGENTS.filter((b) => b !== A && ok(b) && b.phase === A.phase && (A.phase === "kerja" ? b.state === "work" || (b.at && !b.at.area) : b.at && b.at.area === "a")));
+  if (!B) return;
+  let dest;
+  if (B.state === "work") dest = { x: B.seat.ax, y: B.seat.y + 2, ax: B.seat.ax, ay: B.seat.ay, face: "left" };
+  else if (B.at && B.at.area === "a") { const dx = B.x > 1220 ? -24 : 24; dest = { x: B.x + dx, y: B.y, ax: B.x + dx, area: "a", level: B.at.level, face: dx > 0 ? "left" : "right" }; }
+  else if (B.at) { const dx = B.x > 600 ? -24 : 24; dest = { x: B.x + dx, y: B.y, ax: B.x + dx, ay: B.at.ay || H2, face: dx > 0 ? "left" : "right" }; }
+  else return;
+  const night = timeBucket() === "malam";
+  const ctx = A.phase === "kerja" ? (night && Math.random() < 0.5 ? "malam" : "kerja") : B.spot && (B.spot.kind === "gym" || B.spot.kind === "court") ? "olahraga" : "santai";
+  const script = pick(CHATS[ctx]);
+  A.event = B.event = "chat";
+  chatEv = { A, B, script };
+  goTo(A, dest, "ngobrol sama " + B.n, null, { stay: script.length * 2.6 + 2.5, chat: true });
+}
+const freeAgents = () => AGENTS.filter((a) => a.state === "work" && a.phase === "kerja" && !a.event);
+function startMeeting() {
+  const rani = pick(AGENTS.filter((a) => ["rani", "mansur", "raka"].includes(a.id) && a.state === "work" && a.phase === "kerja" && !a.event));
+  if (!rani) return;
+  const others = freeAgents().filter((a) => a !== rani).sort(() => Math.random() - 0.5).slice(0, 2);
+  if (others.length < 2) return;
+  meeting = { members: [rani, ...others], talking: false };
+  meeting.members.forEach((a, i) => { a.event = "meet"; goTo(a, { ...MEET[i], ay: H1 }, "stand-up meeting", null, { stay: 14 }); });
+}
+function startPing() {
+  const two = freeAgents().filter((a) => a.st !== "run").sort(() => Math.random() - 0.5).slice(0, 2);
+  if (two.length < 2) return;
+  ping = { members: two };
+  two.forEach((a, i) => { a.event = "ping"; goTo(a, PING[i], "main ping-pong", i ? ["Smash!", "Satu game lagi"] : ["Servis, ya!", "Hampir!"], { stay: 14 }); });
+}
+function update(dt) {
+  now += dt;
+  for (const a of AGENTS) {
+    if (a.bubble && now > a.bubble.until + 0.35) a.bubble = null;
+    if (a.state !== "walk") { const ph = phaseOf(a); if (ph !== a.phase) { changePhase(a, ph); continue; } }
+    if (a.state === "walk") {
+      const p = a.path[0];
+      if (!p) { arrive(a); continue; }
+      a.speed = Math.min(46, a.speed + 150 * dt);
+      let remain = Math.hypot(p.x - a.x, p.y - a.y);
+      for (let i = 1; i < a.path.length; i++) remain += Math.hypot(a.path[i].x - a.path[i - 1].x, a.path[i].y - a.path[i - 1].y);
+      const v = Math.min(a.speed, 14 + remain * 2.4);
+      const dx = p.x - a.x, dy = p.y - a.y, d = Math.hypot(dx, dy), step = v * dt;
+      if (d > 0.01) { if (Math.abs(dx) > Math.abs(dy)) a.face = dx > 0 ? "right" : "left"; else a.face = dy > 0 ? "down" : "up"; }
+      if (d <= step) { a.x = p.x; a.y = p.y; a.path.shift(); } else { a.x += (dx / d) * step; a.y += (dy / d) * step; }
+      a.dist += step;
+      continue;
+    }
+    if (a.state === "sleep") continue;
+    if (a.event === "chat" && a !== (chatEv && chatEv.A)) continue;
+    a.timer -= dt;
+    if (a.timer > 0) continue;
+    if (a.phase !== "kerja") { if (Math.random() < 0.35) a.timer = rnd(8, 14); else goLeisure(a); continue; }
+    if (a.state === "work") {
+      if (Math.random() < busyRate(a)) { a.timer = rnd(6, 12); continue; }
+      const r = Math.random();
+      if (a.id === "bima" && r < 0.4) goTo(a, POI.mood, POI.mood.label, POI.mood.say);
+      else if (a.id === "fajar" && r < 0.4) goTo(a, POI.studio, POI.studio.label, POI.studio.say);
+      else if (r < 0.62) { const k = pick(["kopi", "air", "meja", "sofa", "bean", "kopi", "siram"]); goTo(a, POI[k], POI[k].label, POI[k].say); }
+      else if (r < 0.78 && CAT.state === "sleep" && !AGENTS.some((o) => o.doing.includes("Kopi"))) goTo(a, { x: 66, y: 332, ax: 66, ay: H2, face: "left" }, "nyapa Kopi si kucing", ["Halo Kopi!", "Kopi bobo lagi…", "Pus, pus"]);
+      else {
+        const bb = pick(AGENTS.filter((o) => o !== a && o.state === "work" && o.desk !== "booth" && o.seat !== a.seat));
+        if (!bb) { a.timer = 4; continue; }
+        goTo(a, { x: bb.seat.ax, y: bb.seat.y + 2, ax: bb.seat.ax, ay: bb.seat.ay, face: "left" }, "nyamperin " + bb.n, ["Eh, cek draft ini dong", "Udah final belum?", "Mantap, lanjut!"]);
+      }
+    } else {
+      goTo(a, seatSpot(a), "balik ke mejanya");
+    }
+  }
+  if (meeting) {
+    if (!meeting.talking && meeting.members.every((m) => m.state === "idle")) {
+      meeting.talking = true;
+      meeting.members.forEach((m, i) => setTimeout(() => say(m, i === 0 ? pick(["Stand-up bentar, ya", "Update singkat dong, tim", "Oke, cek progres hari ini", "Siapa duluan? Gas"]) : pick(m.lines), 3.6), i * 2700 + 300));
+      const n = meeting.members.length, mem = meeting.members;
+      setTimeout(() => { say(mem[0], pick(["Mantap! Lanjut kerja", "Oke, semua jelas. Gas!", "Keren, tim. Tos dulu!"]), 3); mem.forEach((m) => emote(m.x, m.y - 54, "🙌")); }, n * 2700 + 600);
+    }
+    if (meeting.members.every((m) => m.event !== "meet")) meeting = null;
+  }
+  if (ping && ping.members.every((m) => m.event !== "ping")) ping = null;
+  if (now > nextMeet) { nextMeet = now + rnd(55, 80); if (!meeting) startMeeting(); }
+  if (now > nextPing) { nextPing = now + rnd(70, 110); if (!ping) startPing(); }
+  if (Math.random() < dt * 0.55) {
+    const max = view.clientWidth < 700 ? 2 : 3;
+    if (AGENTS.filter((a) => a.bubble).length < max) { const a = pick(AGENTS.filter((x) => !x.bubble && !x.event && x.state !== "sleep" && x.state !== "walk")); if (a) say(a, lineFor(a)); }
+  }
+  if (now > nextChatEv) { nextChatEv = now + rnd(14, 24); if (!chatEv) startChatEv(); }
+  if (now > nextEmote) {
+    nextEmote = now + rnd(1.2, 2.6);
+    const a = pick(AGENTS.filter((x) => x.state !== "sleep" && x.state !== "walk"));
+    if (a) {
+      const act = a.spot && a.at === a.spot ? a.spot.act : null;
+      const ic = act === "run" || act === "bike" || act === "lift" ? "💦" : act === "sing" ? pick(["🎵", "🎤", "🎶"]) : act === "badminton" ? "🏸" : act === "stretch" ? "🧘" : a.spot && a.spot.id.startsWith("makan") ? pick(["🍜", "🍵", "😋"]) : a.spot && a.spot.id.startsWith("sofa") ? pick(["😂", "🍿", "📺"]) : a.cupUntil > now ? "☕" : a.state === "work" ? ROLE_ICON[a.id] || "💡" : pick(["😊", "✨"]);
+      emote(a.x, a.y - (a.state === "work" || a.state === "lounge" ? 48 : 54), ic);
+    }
+  }
+  for (let i = EMOTES.length - 1; i >= 0; i--) if (now - EMOTES[i].t0 > EMOTES[i].life) EMOTES.splice(i, 1);
+  // Kopi si kucing
+  if (CAT.state === "walk") {
+    const p = CAT.path[0];
+    if (!p) { CAT.state = Math.hypot(CAT.x - CAT_HOME.x, CAT.y - CAT_HOME.y) < 2 ? "sleep" : "sit"; CAT.timer = rnd(8, 16); }
+    else {
+      const dx = p.x - CAT.x, dy = p.y - CAT.y, d = Math.hypot(dx, dy), st = 24 * dt;
+      if (Math.abs(dx) > 0.5) CAT.face = dx > 0 ? 1 : -1;
+      if (d <= st) { CAT.x = p.x; CAT.y = p.y; CAT.path.shift(); } else { CAT.x += (dx / d) * st; CAT.y += (dy / d) * st; }
+      CAT.dist += st;
+    }
+  } else if ((CAT.timer -= dt) < 0) {
+    const to = CAT.state === "sleep" ? pick(CAT_SPOTS.slice(1)) : Math.random() < 0.5 ? CAT_HOME : pick(CAT_SPOTS);
+    const lane = (y) => (y > 240 ? H2 : H1), fy = lane(CAT.y), ty = lane(to.y);
+    const pts = [{ x: CAT.x, y: fy }];
+    if (fy !== ty) pts.push({ x: 440, y: fy }, { x: 440, y: ty });
+    pts.push({ x: to.x, y: ty }, { x: to.x, y: to.y });
+    CAT.path = pts; CAT.state = "walk";
+  }
+}
+
+/* =================================================================== RENDER */
+let selected = AGENTS.find((a) => a.id === "mansur");
+function personFor(a, t) {
+  const working = a.state === "work";
+  const act = a.spot && a.state !== "walk" && a.at === a.spot ? a.spot.act : null;
+  let pose = a.state === "walk" ? "walk" : working || a.state === "lounge" ? "sit" : "stand";
+  let frame = Math.floor(a.dist / 7) % 4;
+  if (act === "run") { pose = "walk"; frame = Math.floor(t * 9) % 4; }
+  if (act === "bike") { frame = Math.floor(t * 6) % 4; }
+  if (act === "badminton" || act === "sing") frame = Math.floor(t * 4) % 4;
+  drawPerson(g, a, a.x, a.y - (act === "run" ? 4 : 0), t, { pose, face: working ? "down" : act === "run" || act === "bike" || act === "lift" ? "down" : a.face, frame, working, chair: !(a.state === "lounge"), happy: !!a.bubble || !!act,
+    holding: (a.cupUntil > now) || (a.doing.includes("kopi") && a.state !== "walk") ? "cup" : (a.id === "fajar" || a.id === "putri") && a.state !== "work" && !act ? "phone" : null });
+  if (act === "lift") { const up = Math.sin(t * 3) > 0 ? -4 : 0; R(g, "#1f2a2a", a.x - 15, a.y - 30 + up, 5, 3); R(g, "#1f2a2a", a.x + 10, a.y - 30 + up, 5, 3); }
+  if (act === "badminton") { const sw = Math.sin(t * 6.8) * 4; const dir = a.face === "left" ? -1 : 1; R(g, "#2b2f33", a.x + dir * 12, a.y - 32 + sw, 2, 8); R(g, "#f4f4f4", a.x + dir * 11, a.y - 38 + sw, 4, 6); }
+  if (act === "sing") R(g, "#2b2f33", a.x + 8, a.y - 30, 2, 4);
+}
+function render(t) {
+  const night = nightness();
+  g.drawImage(bg, 0, 0);
+  drawWindow(t, night);
+  drawWall(t);
+  if (night < 0.8) {
+    g.fillStyle = `rgba(255,236,190,${0.1 * (1 - night)})`;
+    for (let i = 0; i < 4; i++) { const x = 30 + i * 100 + Math.sin(t * 0.1) * 6; g.beginPath(); g.moveTo(x, 100); g.lineTo(x + 40, 100); g.lineTo(x + 110, 300); g.lineTo(x + 60, 300); g.fill(); }
+  }
+  const onAir = AGENTS.some((a) => (a.id === "yoga" || a.id === "citra") && a.state === "work" && a.st === "run");
+  const items = [];
+  drawAptDynamic(t, night);
+  for (const a of AGENTS) {
+    const working = AGENTS.some((o) => o.seat === a.seat && o.state === "work"), sx = a.seat.x, sy = a.seat.y;
+    items.push({ y: a.room.floor - 1.5, f: () => bedItem(a, t) });
+    if (a.deskOf) { if (a.state !== "sleep") items.push({ y: a.y, f: () => personFor(a, t) }); continue; }
+    if (a.desk === "std") items.push({ y: sy + 0.5, f: () => deskStd(sx, sy, a.screen, t, working) });
+    if (a.desk === "exec") items.push({ y: sy + 0.5, f: () => deskExec(sx, sy, t, working) });
+    if (a.desk === "edit") items.push({ y: sy + 0.5, f: () => deskEdit(sx, sy, t, working) });
+    if (a.desk === "qa") items.push({ y: sy + 0.5, f: () => deskQA(sx, sy, t, working) });
+    if (a.state !== "sleep") items.push({ y: a.y, f: () => personFor(a, t) });
+  }
+  const occ = (id) => { const o = taken.get(id); return o && o.state !== "walk" && o.spot && o.spot.id === id; };
+  const F0 = LV[0].floor;
+  items.push({ y: F0 - 2.5, f: () => treadmill(724, t, occ("tread1")) });
+  items.push({ y: F0 - 2.4, f: () => treadmill(758, t, occ("tread2")) });
+  items.push({ y: F0 - 2.3, f: () => bikeItem(796) });
+  items.push({ y: F0 - 5, f: rackItem });
+  items.push({ y: F0 - 5, f: matsItem });
+  items.push({ y: F0 - 5, f: sofaApt });
+  items.push({ y: F0 + 1, f: diningItem });
+  items.push({ y: F0 - 2.2, f: () => micItem(t, occ("karaoke")) });
+  items.push({ y: F0 + 1, f: () => netItem(t, occ("bad1") && occ("bad2")) });
+  items.push({ y: 240, f: boothInside });
+  items.push({ y: 270, f: () => boothFront(t, onAir) });
+  items.push({ y: 172, f: meetingTable });
+  items.push({ y: 262, f: () => pingTable(t, ping && ping.members.every((m) => m.state === "idle")) });
+  items.push({ y: 386, f: sofa });
+  items.push({ y: 344, f: beanbagA });
+  items.push({ y: 384, f: beanbagB });
+  items.push({ y: 340, f: coffeeTable });
+  items.push({ y: 387, f: () => studioGear(t, AGENTS.some((a) => a.doing.includes("studio") && a.state === "idle")) });
+  items.push({ y: 389, f: highTable });
+  items.push({ y: CAT.y, f: () => drawCat(t) });
+  [[436, 118, true, 1], [632, 300, true, 2], [200, 398, false, 3], [14, 304, false, 4], [462, 398, false, 5], [140, 128, false, 6]].forEach(([x, y, big, k]) => items.push({ y, f: () => plant(x, y, t, big, k) }));
+  items.push({ y: 300, f: () => floorLamp(30, 300) });
+  items.sort((p, q) => p.y - q.y).forEach((i) => i.f());
+  if (night > 0) {
+    g.fillStyle = `rgba(18,16,44,${0.36 * night})`; g.fillRect(0, 0, W, H);
+    const glow = (x, y, r, al) => { const gr = g.createRadialGradient(x, y, 1, x, y, r); gr.addColorStop(0, `rgba(255,208,140,${al})`); gr.addColorStop(1, "rgba(255,208,140,0)"); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); };
+    for (const a of AGENTS) glow(a.seat.x - 6, a.seat.y - 26, 40, 0.3 * night);
+    glow(30, 254, 50, 0.35 * night); glow(520, 270, 60, 0.25 * night); glow(540, 26, 70, 0.25 * night);
+  }
+  if (now < steamUntil) for (let i = 0; i < 4; i++) { const ph = ((now * 1.4 + i * 0.25) % 1); R(g, `rgba(255,255,255,${0.8 * (1 - ph)})`, 486 + Math.sin(now * 3 + i) * 2 + i * 2, 276 - ph * 18, 2, 3); }
+  for (const r of ROOM_LIST) if (r.ids.some((id) => AGENTS.find((a) => a.id === id).state === "sleep")) { g.fillStyle = "rgba(14,16,40,0.42)"; g.fillRect(r.x0, r.top + 2, r.w - 3, r.floor - r.top - 2); }
+  vctx.imageSmoothingEnabled = false;
+  vctx.drawImage(off, 0, 0, view.width, view.height);
+  overlay(t, night, onAir);
+}
+
+function overlay(t, night, onAir) {
+  const k = S, css = DPR;
+  vctx.textAlign = "center"; vctx.textBaseline = "middle";
+  const flick = Math.sin(t * 23) > 0.985 ? 0.55 : 1;
+  vctx.save();
+  vctx.font = `700 ${15 * k}px "Pixelify Sans", monospace`;
+  vctx.shadowColor = "#ff8aa8"; vctx.shadowBlur = (6 + 10 * night) * k * 0.6;
+  vctx.fillStyle = `rgba(255,214,226,${0.95 * flick})`; vctx.fillText("bahaya tak terlihat", 540 * k, 21 * k);
+  vctx.font = `${5.5 * k}px Silkscreen, monospace`; vctx.shadowColor = "#7ff0d0"; vctx.fillStyle = `rgba(200,255,238,${0.95 * flick})`;
+  vctx.fillText("CREATIVE STUDIO · SG × ID", 540 * k, 35 * k);
+  vctx.restore();
+  vctx.font = `${5 * k}px Silkscreen, monospace`;
+  vctx.fillStyle = "#2f3b3a"; vctx.fillText("KOPI", 499 * k, 263.5 * k);
+  vctx.fillStyle = "#3d6b7a"; vctx.font = `${4.6 * k}px Silkscreen, monospace`; vctx.fillText("FOUNDERS' ROOM", 112 * k, 104 * k); vctx.font = `${5 * k}px Silkscreen, monospace`;
+  vctx.fillStyle = onAir ? "#ffffff" : "#c98a8a"; vctx.fillText("ON AIR", 375 * k, 200.8 * k);
+  vctx.fillStyle = "#4a3a2e"; vctx.font = `${3.8 * k}px Silkscreen, monospace`; vctx.fillText("PRODUKSI", 600 * k, 92.5 * k); vctx.fillText("MOOD BOARD", 505 * k, 93 * k);
+  vctx.font = `${5 * k}px Silkscreen, monospace`;
+  vctx.font = `${4.2 * k}px Silkscreen, monospace`;
+  for (const r of ROOM_LIST) {
+    const who = r.ids.map((id) => AGENTS.find((a) => a.id === id)), a = who[0];
+    const tx = `${r.no} · ${who.map((o) => o.n.replace("Mbak ", "").toUpperCase()).join(" & ")}`, x = (r.x0 + r.w / 2 - 2) * k, y = (r.top + 7) * k;
+    vctx.fillStyle = a.crew === "pagi" ? "rgba(15,138,109,0.85)" : "rgba(61,90,128,0.9)"; const w = vctx.measureText(tx).width + 6 * k; roundRect(vctx, x - w / 2, y - 3.2 * k, w, 6.4 * k, 1.6 * k); vctx.fill();
+    vctx.fillStyle = "#ffffff"; vctx.fillText(tx, x, y);
+  }
+  vctx.font = `${5 * k}px Silkscreen, monospace`;
+  [["GYM", 792, LV[0].top + 50], ["LOUNGE", 1010, LV[0].top + 50], ["GOR MINI · BADMINTON", 1170, LV[0].top + 50], ["LIFT", 691, 6]].forEach(([tx, x, y]) => {
+    vctx.fillStyle = "rgba(31,42,42,0.7)"; const w = vctx.measureText(tx).width + 6 * k; roundRect(vctx, x * k - w / 2, (y - 4) * k, w, 8 * k, 2 * k); vctx.fill();
+    vctx.fillStyle = "#ffffff"; vctx.fillText(tx, x * k, y * k);
+  });
+  vctx.font = `700 ${7 * k}px "Atkinson Hyperlegible", sans-serif`;
+  for (const a of AGENTS) if (a.state === "sleep") { const r = a.room, bx = a.bedX; vctx.fillStyle = `rgba(210,220,255,${0.55 + 0.45 * Math.sin(t * 2 + bx)})`; vctx.fillText("z", (bx + 10 + ((t * 3 + bx) % 6)) * k, (r.floor - 34 - ((t * 3 + bx) % 10)) * k); }
+  if (CAT.state === "sleep") { vctx.font = `700 ${7 * k}px "Atkinson Hyperlegible", sans-serif`; vctx.fillStyle = `rgba(95,111,107,${0.5 + 0.5 * Math.sin(t * 2)})`; vctx.fillText("z z", (CAT.x + 12) * k, (CAT.y - 20 - (t * 4) % 6) * k); }
+  if (selected) {
+    const sl = selected.state === "sleep";
+    const x = (sl ? selected.bedX + 8 : selected.x) * k, y = ((sl ? selected.room.floor - 30 : selected.y - (selected.state === "work" || selected.state === "lounge" ? 46 : 52)) + Math.sin(t * 5) * 1.5) * k;
+    vctx.fillStyle = "#ffd23f"; vctx.strokeStyle = "#1f2a2a"; vctx.lineWidth = Math.max(1, k * 0.8);
+    vctx.beginPath(); vctx.moveTo(x - 5 * k, y - 5 * k); vctx.lineTo(x + 5 * k, y - 5 * k); vctx.lineTo(x, y + k); vctx.closePath(); vctx.fill(); vctx.stroke();
+  }
+  const ns = Math.max(5.5 * k, 9 * css);
+  vctx.font = `${ns}px Silkscreen, monospace`;
+  for (const a of AGENTS) {
+    if (a.state === "sleep") continue;
+    const label = a.n.replace("Mbak ", ""), w = vctx.measureText(label).width + ns * 0.9;
+    const x = a.x * k, y = Math.min((a.y + 7) * k, view.height - ns * 0.75);
+    vctx.fillStyle = a === selected ? "rgba(15,138,109,0.92)" : "rgba(31,42,42,0.72)";
+    roundRect(vctx, x - w / 2, y - ns * 0.65, w, ns * 1.3, ns * 0.35); vctx.fill();
+    vctx.fillStyle = "#ffffff"; vctx.fillText(label, x, y + ns * 0.05);
+  }
+  for (const e of EMOTES) {
+    const age = (now - e.t0) / e.life; if (age < 0 || age > 1) continue;
+    const isText = !/\p{Extended_Pictographic}/u.test(e.icon);
+    vctx.save(); vctx.globalAlpha = Math.min(1, (1 - age) * 1.6, age * 8);
+    vctx.font = isText ? `700 ${Math.max(6 * k, 10 * css)}px "Atkinson Hyperlegible", sans-serif` : `${Math.max(9 * k, 14 * css)}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
+    if (isText) { vctx.fillStyle = "#1f2a2a"; vctx.strokeStyle = "#ffffff"; vctx.lineWidth = 3 * css; vctx.strokeText(e.icon, e.x * k, (e.y - age * 16) * k); vctx.fillText(e.icon, e.x * k, (e.y - age * 16) * k); }
+    else vctx.fillText(e.icon, (e.x + Math.sin(age * 6) * 2) * k, (e.y - age * 18) * k);
+    vctx.restore();
+  }
+  const fs = Math.max(6.5 * k, 11.5 * css);
+  vctx.font = `700 ${fs}px "Atkinson Hyperlegible", system-ui, sans-serif`;
+  const placed = [];
+  const hit = (r) => placed.some((q) => r.x < q.x + q.w && r.x + r.w > q.x && r.y < q.y + q.h && r.y + r.h > q.y);
+  for (const a of AGENTS) {
+    const bu = a.bubble; if (!bu) continue;
+    const inK = clamp01((now - bu.t0) / 0.22), outK = clamp01((bu.until + 0.3 - now) / 0.3), alpha = Math.min(inK, outK);
+    if (alpha <= 0) continue;
+    const sc = 0.85 + 0.15 * easeOutBack(inK);
+    const tw = vctx.measureText(bu.text).width, pad = fs * 0.6, bw = tw + pad * 2, bh = fs * 1.75;
+    const headY = a.y - (a.state === "work" || a.state === "lounge" ? 40 : 46);
+    const cx = a.x * k;
+    let by = Math.max(4 * css, headY * k - bh - 6 * k + (1 - inK) * 6 * k);
+    let bx = Math.max(6 * css, Math.min(view.width - bw - 6 * css, cx - bw / 2));
+    for (let tries = 0; tries < 4 && hit({ x: bx, y: by, w: bw, h: bh }); tries++) {
+      if (by - bh - 4 * css > 2 * css) by -= bh + 4 * css; else bx = Math.min(view.width - bw - 6 * css, bx + bw * 0.6);
+    }
+    placed.push({ x: bx, y: by, w: bw, h: bh });
+    vctx.save(); vctx.globalAlpha = alpha;
+    vctx.translate(bx + bw / 2, by + bh); vctx.scale(sc, sc); vctx.translate(-(bx + bw / 2), -(by + bh));
+    vctx.fillStyle = "#fffdf9"; vctx.strokeStyle = "#1f2a2a"; vctx.lineWidth = Math.max(1.5, k * 0.9);
+    roundRect(vctx, bx, by, bw, bh, fs * 0.45); vctx.fill(); vctx.stroke();
+    const tx = Math.max(bx + 10 * css, Math.min(bx + bw - 10 * css, cx));
+    vctx.beginPath(); vctx.moveTo(tx - 4 * k, by + bh - 1); vctx.lineTo(tx, by + bh + 5 * k); vctx.lineTo(tx + 4 * k, by + bh - 1); vctx.closePath(); vctx.fill();
+    vctx.beginPath(); vctx.moveTo(tx - 4 * k, by + bh); vctx.lineTo(tx, by + bh + 5 * k); vctx.lineTo(tx + 4 * k, by + bh); vctx.stroke();
+    vctx.fillStyle = "#1f2a2a"; vctx.fillText(bu.text, bx + bw / 2, by + bh / 2 + fs * 0.05);
+    vctx.restore();
+  }
+}
+
+/* =================================================================== PANEL */
+const team = document.querySelector(".grid");
+const pctx = document.getElementById("portrait").getContext("2d");
+function showFocus() {
+  const a = selected;
+  document.getElementById("fName").textContent = a.n;
+  document.getElementById("fRole").textContent = `${a.r} · shift ${a.crew} · lagi ${PHASE_LAB[a.phase] || "kerja"}`;
+  document.getElementById("fTask").textContent = a.task;
+  document.getElementById("fNow").textContent = "Sekarang: " + a.doing + (a.bubble ? ` · “${a.bubble.text}”` : "");
+  pctx.clearRect(0, 0, 32, 48);
+  drawPerson(pctx, a, 16, 46, now, { portrait: true, pose: "stand", face: "down", happy: true });
+  for (const bt of team.querySelectorAll("button")) bt.setAttribute("aria-pressed", String(bt.dataset.id === a.id));
+}
+function selectAgent(a) { selected = a; if (a.state !== "sleep") say(a, pick(a.lines)); showFocus(); }
+function tickPhases() { for (const el of document.querySelectorAll("[data-ph]")) { const a = AGENTS.find((x) => x.id === el.dataset.ph); el.textContent = PHASE_LAB[a.phase] || ""; el.className = "ph ph-" + a.phase; } }
+for (const a of AGENTS) {
+  const bt = document.createElement("button");
+  bt.dataset.id = a.id;
+  bt.innerHTML = `<i class="dot" style="background:${a.look.shirt}"></i><span>${a.n}<small>${a.r} · <b class="ph" data-ph="${a.id}"></b></small></span>`;
+  bt.addEventListener("click", () => { selectAgent(a); const sc = document.getElementById("stageScroll"); sc.scrollTo({ left: Math.max(0, (a.state === "sleep" || a.x > 640 ? 1 : 0) * sc.scrollWidth - (a.state === "sleep" || a.x > 640 ? sc.clientWidth : 0)), behavior: "smooth" }); });
+  document.getElementById(a.crew === "pagi" ? "teamPagi" : "teamMalam").appendChild(bt);
+}
+view.addEventListener("click", (e) => {
+  const r = view.getBoundingClientRect();
+  const wx = ((e.clientX - r.left) / r.width) * W, wy = ((e.clientY - r.top) / r.height) * H;
+  let best = null, bd = 26;
+  for (const a of AGENTS) { const ax = a.state === "sleep" ? a.bedX + 14 : a.x, ay = a.state === "sleep" ? a.room.floor + 8 : a.y; const d = Math.hypot(ax - wx, ay - 22 - wy); if (d < bd) { bd = d; best = a; } }
+  if (best) selectAgent(best);
+});
+document.getElementById("board").innerHTML = `<thead><tr><th>Episode</th>${STAGES.map((s) => `<th>${s}</th>`).join("")}</tr></thead><tbody>${EPS.map(
+  (e) => `<tr><td><b>${e.ep}</b><span>${e.judul}</span></td>${STAGES.map((s) => { const v = e.s[s] || "wait"; return `<td><i class="st ${v}" title="${s}: ${LAB[v]}"></i></td>`; }).join("")}</tr>`
+).join("")}</tbody>`;
+document.getElementById("log").innerHTML = LOG.map(([tm, m]) => `<li><time>${tm}</time><span>${m}</span></li>`).join("");
+
+function tickClock() {
+  const { h, m } = wib(); document.getElementById("clock").textContent = `${String(h).padStart(2, "0")}.${String(m).padStart(2, "0")}`;
+  const ph = (c) => phaseOf(AGENTS.find((a) => a.crew === c && a.id !== "mansur" && a.id !== "shafira"));
+  document.getElementById("shiftName").textContent = `Shift pagi ${ph("pagi")} · shift malam ${ph("malam")} ·`;
+}
+
+/* =================================================================== LOOP */
+let last = performance.now(), lastPanel = 0;
+function frame(ts) {
+  const dt = Math.min(0.05, (ts - last) / 1000); last = ts;
+  if (!reduce) update(dt);
+  render(now);
+  if (ts - lastPanel > 600) { showFocus(); tickClock(); tickPhases(); lastPanel = ts; }
+  requestAnimationFrame(frame);
+}
+function start() {
+  drawBG(); resize();
+  const sc = document.getElementById("stageScroll");
+  sc.scrollLeft = 0;
+  AGENTS.forEach(place);
+  document.getElementById("goOffice").addEventListener("click", () => sc.scrollTo({ left: 0, behavior: "smooth" }));
+  document.getElementById("goApt").addEventListener("click", () => sc.scrollTo({ left: sc.scrollWidth, behavior: "smooth" }));
+  const tR = document.getElementById("tReal"), tF = document.getElementById("tFast");
+  tR.addEventListener("click", () => { simBase = Date.now(); realBase = Date.now(); SPEED = 1; tR.setAttribute("aria-pressed", "true"); tF.setAttribute("aria-pressed", "false"); });
+  tF.addEventListener("click", () => { setSpeed(360); tF.setAttribute("aria-pressed", "true"); tR.setAttribute("aria-pressed", "false"); });
+  const awake = AGENTS.filter((a) => a.state === "work");
+  if (selected.state !== "sleep") say(selected, selected.lines[0], 6);
+  awake.slice(0, 2).forEach((a, i) => say(a, a.lines[1], 5 + i));
+  showFocus(); tickClock();
+  requestAnimationFrame(frame);
+}
+(document.fonts && document.fonts.load
+  ? Promise.all([document.fonts.load('10px "Silkscreen"'), document.fonts.load('700 12px "Atkinson Hyperlegible"'), document.fonts.load('700 12px "Pixelify Sans"')]).catch(() => {})
+  : Promise.resolve()).then(start);
+</script>
+<style>
+/* ===== kantor hidup: acara, misteri, mini-game ===== */
+.evbar { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; justify-content: space-between; background: var(--panel); border: 2px solid var(--line); border-radius: 10px; padding: 10px 14px; margin-top: -6px; }
+.evbar b { font-family: var(--f-display); font-size: 18px; }
+.evbar span { color: var(--muted); font-size: 14px; }
+.evbar .next { font-family: var(--f-pixel); font-size: 10.5px; }
+.playrow { display: flex; flex-wrap: wrap; gap: 8px; }
+.playrow button, .gbtn { all: unset; box-sizing: border-box; cursor: pointer; font-weight: 700; font-size: 14px; padding: 8px 12px; border-radius: 8px; border: 2px solid var(--ink); background: var(--panel); color: var(--ink); text-align: center; }
+.playrow button:hover, .gbtn:hover { background: var(--accent); color: #fff; }
+.playrow button:focus-visible, .gbtn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.mystery ol { margin: 0; padding-left: 1.3em; display: grid; gap: 8px; }
+.mystery li.locked { color: var(--muted); }
+.mystery .end { margin-top: 12px; padding: 12px; border-radius: 8px; background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: #1f2a2a; color: #fff; padding: 10px 16px; border-radius: 10px; font-weight: 700; z-index: 60; max-width: calc(100% - 32px); box-shadow: 0 4px 0 #0f8a6d; }
+.gmodal { position: fixed; inset: 0; z-index: 50; background: rgba(10,14,14,.62); display: grid; place-items: center; padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+.gbox { background: var(--panel); color: var(--ink); border: 3px solid var(--ink); border-radius: 12px; box-shadow: 0 6px 0 var(--ink); width: min(440px, 100%); max-height: 100%; overflow: auto; padding: 16px; display: grid; gap: 12px; }
+.ghead { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.ghead h3 { font-family: var(--f-display); font-size: 22px; margin: 0; }
+.gbox canvas { width: 100%; height: auto; background: #1f6f8b; border-radius: 8px; touch-action: none; display: block; }
+.gnote { font-size: 14px; color: var(--muted); margin: 0; }
+.gscore { font-family: var(--f-pixel); font-size: 12px; }
+.mem { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.mem button { all: unset; cursor: pointer; aspect-ratio: 1; border-radius: 8px; border: 2px solid var(--ink); background: #8a5cd1; display: grid; place-items: center; font-size: 28px; }
+.mem button.open, .mem button.done { background: #fffdf9; }
+.mem button.done { opacity: .55; }
+.mem button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.simon { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.simon button { all: unset; cursor: pointer; aspect-ratio: 1.6; border-radius: 10px; border: 3px solid var(--ink); opacity: .55; }
+.simon button.lit { opacity: 1; transform: scale(1.03); }
+.bar { position: relative; height: 34px; border: 2px solid var(--ink); border-radius: 8px; overflow: hidden; background: #f4efe7; }
+.bar i { position: absolute; top: 0; bottom: 0; background: #2f9a5c55; border-left: 2px dashed #2f9a5c; border-right: 2px dashed #2f9a5c; }
+.bar u { position: absolute; left: 0; top: 0; bottom: 0; background: #6b3f22; }
+.quiz { display: grid; gap: 8px; }
+.quiz .gbtn { text-align: left; font-weight: 400; }
+.quiz .ok { background: #2f9a5c; color: #fff; } .quiz .no { background: #d9534f; color: #fff; }
+.quiz .gbtn:disabled { cursor: default; } .quiz .gbtn:disabled:not(.ok):not(.no), .quiz .gbtn:disabled:not(.ok):not(.no):hover { background: var(--panel); color: var(--muted); }
+@media (prefers-reduced-motion: reduce) { .simon button.lit { transform: none; } }
+</style>
+<script>
+/* =================================================================== KANTOR HIDUP */
+(() => {
+  const $ = (s) => document.querySelector(s);
+  const store = { get(k, d) { try { const v = localStorage.getItem("btt-kantor-" + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem("btt-kantor-" + k, JSON.stringify(v)); } catch (e) {} } };
+  const byId = (id) => AGENTS.find((a) => a.id === id);
+  let toastT = 0;
+  function toast(msg) { let el = $(".toast"); if (!el) { el = document.createElement("div"); el.className = "toast"; el.setAttribute("role", "status"); document.body.appendChild(el); } el.textContent = msg; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => (el.hidden = true), 4200); }
+  function logLine(msg) { const { h, m } = wib(); const li = document.createElement("li"); li.innerHTML = `<time>${String(h).padStart(2, "0")}.${String(m).padStart(2, "0")}</time><span></span>`; li.querySelector("span").textContent = msg; $("#log").prepend(li); }
+
+  for (const a of AGENTS) a.workLines = a.lines.slice();
+
+  /* ---------- acara per jam (WIB) */
+  const EVENTS = [
+    { id: "pagi", from: 5, to: 7, name: "🏃 Olahraga pagi", desc: "Shift pagi olahraga di gym apartemen, shift malam serah terima.", pool: ["Pagi! Udah olahraga?", "Serah terima dulu, ya"] },
+    { id: "kerja", from: 7, to: 12, name: "💼 Jam fokus", desc: "Kerja dulu, ngobrol tipis-tipis.", pool: [] },
+    { id: "lunch", from: 12, to: 13, name: "🍜 Makan siang + main game", desc: "Semua ke pantry dan lounge. Coba Barista Kopi sambil nunggu nasi.", pool: ["Nasi padang datang!", "Rendangnya juara", "Es tehnya siapa?", "Habis makan, main game yuk"] },
+    { id: "kerja2", from: 13, to: 15, name: "💼 Jam fokus siang", desc: "Ngantuk habis makan? Jalan sebentar ke pantry.", pool: ["Ngantuk habis makan…", "Jalan dulu, biar seger"] },
+    { id: "main", from: 15, to: 16, name: "🏓 Jam Main!", desc: "Turnamen ping-pong dan kuis K3. Klik meja ping-pong buat ikut.", pool: ["Ayo turnamen ping-pong!", "Siapa juara hari ini?", "Kuis K3 berhadiah gorengan!"] },
+    { id: "kerja3", from: 16, to: 17, name: "💼 Beres-beres kerjaan", desc: "Satu jam lagi shift pagi pulang.", pool: [] },
+    { id: "ganti", from: 17, to: 19, name: "🔄 Ganti shift", desc: "Shift pagi santai di apartemen, shift malam olahraga dulu.", pool: ["Hati-hati pulangnya!", "Selamat datang, shift malam"] },
+    { id: "ramai", from: 19, to: 21, name: "📱 Jam ramai sosmed", desc: "Shift malam posting dan balas komentar.", pool: ["Komennya rame!", "Ada yang minta episode kucing"] },
+    { id: "gamenight", from: 21, to: 22, name: "🎤 Game night", desc: "Karaoke dan board game di lounge apartemen. Kamu main Simon di booth, yuk.", pool: ["Lagu kenangan, gas!", "Giliranmu!"] },
+    { id: "malam", from: 22, to: 29, name: "🌙 Kantor malam", desc: "Shift pagi tidur. Kopi berkeliling. Ada yang aneh di meja rapat…", pool: ["Lampu pantry siapa yang nyala?", "Kopi kok melek terus?"] },
+  ];
+  function curEvent() { const { h } = wib(); const hh = h < 5 ? h + 24 : h; return EVENTS.find((e) => hh >= e.from && hh < e.to) || EVENTS[1]; }
+  function nextEvent(e) { const i = EVENTS.indexOf(e); return EVENTS[(i + 1) % EVENTS.length]; }
+  let ev = null;
+  const bar = document.createElement("div"); bar.className = "evbar"; bar.setAttribute("aria-live", "polite");
+  $(".hint").after(bar);
+  function applyEvent() {
+    const e = curEvent();
+    const nx = nextEvent(e);
+    bar.innerHTML = `<div><b></b> <span></span></div><span class="next"></span>`;
+    bar.querySelector("b").textContent = e.name; bar.querySelector("span").textContent = e.desc;
+    bar.querySelector(".next").textContent = `Berikutnya ${String(nx.from % 24).padStart(2, "0")}.00 WIB: ${nx.name}`;
+    if (ev === e) return;
+    if (ev) { logLine(`Acara dimulai: ${e.name}`); toast(`${e.name} dimulai!`); }
+    ev = e;
+    for (const a of AGENTS) a.lines = [...a.workLines, ...e.pool];
+  }
+  function tickEvent() {
+    if (!ev) return;
+    if (ev.id === "lunch" && Math.random() < 0.02) {
+      const a = pick(AGENTS.filter((x) => x.state === "work" && x.phase === "kerja" && !x.event));
+      if (a) { const k = pick(["kopi", "meja", "sofa", "bean", "air"]); a.event = "lunch"; goTo(a, POI[k], "makan siang", ev.pool, { stay: rnd(20, 34) }); }
+    }
+    for (const a of AGENTS) if (a.event === "lunch" && a.state === "work") a.event = null;
+    if (ev.id === "main" && !ping && now > 5) nextPing = Math.min(nextPing, now + 6);
+  }
+
+  /* ---------- misteri Kotak Biru: petunjuk muncul di jam tertentu */
+  const CLUES = [
+    { h: 8, t: "Ada kotak biru kecil di meja rapat. Berpita ungu, tanpa nama pengirim. Kopi mengendusnya lama sekali." },
+    { h: 10, t: "Laras melihat Shafira membeli pita ungu di toko seberang. Ditanya buat apa, Shafira cuma jawab, \"Buat… kerjaan.\"" },
+    { h: 12, t: "Waktu makan siang, Dika menemukan kalender di pantry. Ada satu tanggal yang dilingkari merah: hari ini." },
+    { h: 15, t: "Yoga merekam sesuatu diam-diam di booth. Bukan VO episode. Ada suara tepuk tangan dan tiupan terompet kecil." },
+    { h: 19, t: "Di sketsa rahasia Bima ada Si Halus baru: pakai topi kerucut dan membawa kue dengan lilin." },
+    { h: 22, t: "Malam-malam, Kopi tidur di atas kotak biru. Di bawah pitanya terselip kartu kecil bertulisan: \"Untuk M…\"" },
+  ];
+  const ENDING = "Kotak biru itu kado ulang tahun untuk Mbak Rani dari seluruh tim: mug bergambar Si Halus dan rekaman ucapan dari Yoga. Mansur dan Shafira yang mengatur semuanya. Kopi? Dia cuma suka kotaknya. 🎂";
+  let found = store.get("clues", []);
+  const card = document.createElement("section"); card.className = "card mystery"; card.id = "misteri"; if (location.hash === "#misteri") setTimeout(() => card.scrollIntoView(), 600);
+  $(".wrap").insertBefore(card, $("#log").closest("section"));
+  function renderMystery() {
+    const items = CLUES.map((c, i) => found.includes(i) ? `<li>${c.t}</li>` : `<li class="locked">🔒 Petunjuk terbuka jam ${String(c.h).padStart(2, "0")}.00–${String(c.h).padStart(2, "0")}.59 WIB. Mampir lagi di jam itu.</li>`).join("");
+    card.innerHTML = `<h2>Side story: Misteri Kotak Biru</h2><p class="gnote">Petunjuk muncul di jam tertentu (WIB) selama halaman ini dibuka. Klik kotak biru di meja rapat untuk melihat catatan ini. Ditemukan: ${found.length}/${CLUES.length}.</p><ol>${items}</ol>${found.length === CLUES.length ? `<div class="end"><b>Terpecahkan!</b> ${ENDING}</div>` : ""}`;
+  }
+  function tickClues() {
+    const { h } = wib();
+    CLUES.forEach((c, i) => {
+      if (c.h === h && !found.includes(i)) {
+        found.push(i); store.set("clues", found); renderMystery();
+        toast(`🔎 Petunjuk baru: Misteri Kotak Biru (${found.length}/${CLUES.length})`); logLine("Petunjuk misteri baru ditemukan.");
+        const who = pick(AGENTS.filter((x) => x.state !== "sleep")); if (who) say(who, "Eh, kotak biru itu punya siapa, sih?", 4.5);
+      }
+    });
+  }
+
+  /* ---------- benda yang bisa diklik → mini-game */
+  const HOT = [
+    { id: "pong", x: 478, y: 214, w: 130, h: 50, label: "Ping-pong" },
+    { id: "kopi", x: 474, y: 252, w: 52, h: 48, label: "Barista Kopi" },
+    { id: "memory", x: 450, y: 44, w: 112, h: 52, label: "Mood board: cari pasangan" },
+    { id: "simon", x: 345, y: 194, w: 86, h: 78, label: "Booth ON AIR: ikuti nada" },
+    { id: "kuis", x: 564, y: 42, w: 72, h: 56, label: "Papan produksi: kuis K3" },
+    { id: "box", x: 594, y: 126, w: 18, h: 14, label: "Kotak biru" },
+  ];
+  const best = store.get("best", {});
+  function saveBest(k, v, higher = true) { if (best[k] == null || (higher ? v > best[k] : v < best[k])) { best[k] = v; store.set("best", best); return true; } return false; }
+
+  let modal = null, cleanup = null;
+  function openGame(title, note, build) {
+    closeGame();
+    modal = document.createElement("div"); modal.className = "gmodal";
+    modal.innerHTML = `<div class="gbox" role="dialog" aria-modal="true" aria-label="${title}"><div class="ghead"><h3></h3><button class="gbtn" type="button" data-close>Tutup</button></div><p class="gnote"></p><div class="gbody"></div></div>`;
+    modal.querySelector("h3").textContent = title; modal.querySelector(".gnote").textContent = note;
+    modal.addEventListener("click", (e) => { if (e.target === modal || e.target.hasAttribute("data-close")) closeGame(); });
+    document.body.appendChild(modal);
+    cleanup = build(modal.querySelector(".gbody")) || null;
+    modal.querySelector("[data-close]").focus();
+  }
+  function closeGame() { if (cleanup) cleanup(); cleanup = null; if (modal) modal.remove(); modal = null; }
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && modal) closeGame(); });
+
+  let actx = null;
+  function tone(freq, dur = 0.22) {
+    try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); const o = actx.createOscillator(), gn = actx.createGain(); o.frequency.value = freq; o.type = "square"; gn.gain.value = 0.05; o.connect(gn); gn.connect(actx.destination); o.start(); o.stop(actx.currentTime + dur); } catch (e) {}
+  }
+
+  const GAMES = {
+    pong(root) {
+      root.innerHTML = `<canvas width="320" height="200" aria-label="Lapangan ping-pong"></canvas><p class="gscore" aria-live="polite"></p><p class="gnote">Geser jari/mouse di meja atau pakai panah ↑↓. Yang duluan dapat 5 poin menang.</p>`;
+      const cv = root.querySelector("canvas"), c = cv.getContext("2d"), sc = root.querySelector(".gscore");
+      const foe = pick(AGENTS.filter((a) => a.state !== "sleep")) || AGENTS[0];
+      let py = 80, cy = 80, bx = 160, by = 100, vx = 150, vy = 70, me = 0, cpu = 0, keys = {}, raf, lastT = performance.now(), over = false;
+      const PH = 40;
+      const move = (e) => { const r = cv.getBoundingClientRect(); const yy = ((e.touches ? e.touches[0].clientY : e.clientY) - r.top) / r.height * 200; py = Math.max(0, Math.min(200 - PH, yy - PH / 2)); };
+      cv.addEventListener("mousemove", move); cv.addEventListener("touchmove", (e) => { e.preventDefault(); move(e); }, { passive: false });
+      const kd = (e) => { if (e.key.startsWith("Arrow")) { keys[e.key] = e.type === "keydown"; e.preventDefault(); } };
+      addEventListener("keydown", kd); addEventListener("keyup", kd);
+      const serve = (dir) => { bx = 160; by = 100; vx = 150 * dir; vy = rnd(-80, 80); };
+      function step(ts) {
+        const dt = Math.min(0.03, (ts - lastT) / 1000); lastT = ts;
+        if (!over) {
+          if (keys.ArrowUp) py = Math.max(0, py - 220 * dt); if (keys.ArrowDown) py = Math.min(200 - PH, py + 220 * dt);
+          cy += Math.max(-120 * dt, Math.min(120 * dt, by - (cy + PH / 2)));
+          bx += vx * dt; by += vy * dt;
+          if (by < 4 || by > 196) { vy = -vy; by = Math.max(4, Math.min(196, by)); }
+          if (bx < 16 && bx > 6 && by > py - 4 && by < py + PH + 4) { vx = Math.abs(vx) * 1.06; vy += (by - (py + PH / 2)) * 3; tone(660, .05); }
+          if (bx > 304 && bx < 314 && by > cy - 4 && by < cy + PH + 4) { vx = -Math.abs(vx) * 1.04; vy += (by - (cy + PH / 2)) * 2; tone(520, .05); }
+          if (bx < -6) { cpu++; serve(1); } if (bx > 326) { me++; serve(-1); tone(880, .15); }
+          if (me >= 5 || cpu >= 5) { over = true; const win = me > cpu; sc.textContent = win ? `Kamu menang ${me}–${cpu} lawan ${foe.n}! 🏆` : `${foe.n} menang ${cpu}–${me}. Coba lagi!`; say(foe, win ? "Wah, kamu jago juga!" : "Satu game lagi?", 4); if (win) { const n = (best.pongWins || 0) + 1; best.pongWins = n; store.set("best", best); } }
+          else sc.textContent = `Kamu ${me} – ${cpu} ${foe.n} · total menang: ${best.pongWins || 0}`;
+        }
+        c.fillStyle = "#1f6f8b"; c.fillRect(0, 0, 320, 200); c.fillStyle = "#ffffff"; c.fillRect(159, 0, 2, 200); c.fillRect(0, 99, 320, 1);
+        c.fillStyle = "#ffd23f"; c.fillRect(6, py, 6, PH); c.fillStyle = "#ff8a6a"; c.fillRect(308, cy, 6, PH);
+        c.fillStyle = "#ffb347"; c.fillRect(bx - 3, by - 3, 6, 6);
+        raf = requestAnimationFrame(step);
+      }
+      raf = requestAnimationFrame(step);
+      return () => { cancelAnimationFrame(raf); removeEventListener("keydown", kd); removeEventListener("keyup", kd); };
+    },
+    kopi(root) {
+      root.innerHTML = `<div class="bar" aria-hidden="true"><u></u><i></i></div><button class="gbtn" type="button">Tuang! (atau spasi)</button><p class="gscore" aria-live="polite"></p>`;
+      const fill = root.querySelector("u"), zone = root.querySelector("i"), btn = root.querySelector("button"), sc = root.querySelector(".gscore");
+      let cup = 0, pts = 0, lvl = 0, dir = 1, zx = 0, zw = 0, raf, lastT = performance.now(), pause = 0;
+      const ORD = ["Kopi susu Mbak Rani", "Teh tarik Dika", "Latte Laras", "Kopi hitam Bima", "Es kopi Fajar"];
+      const newCup = () => { zw = 22 - cup * 2.5; zx = rnd(10, 90 - zw); zone.style.left = zx + "%"; zone.style.width = zw + "%"; lvl = 0; dir = 1; };
+      newCup();
+      const hit = () => {
+        if (pause > 0 || cup >= 5) return;
+        const ok = lvl >= zx && lvl <= zx + zw; if (ok) { pts++; tone(780, .12); } else tone(200, .2);
+        sc.textContent = `${ORD[cup]}: ${ok ? "pas! ☕" : lvl < zx ? "kurang penuh" : "tumpah 😅"} · skor ${pts}/5`;
+        cup++; pause = 0.9;
+        if (cup >= 5) { const nb = saveBest("kopi", pts); sc.textContent += nb ? " · rekor baru!" : ` · rekor: ${best.kopi}`; say(byId("rani"), pts >= 4 ? "Barista andalan kantor!" : "Kopinya… unik 😆", 4); }
+      };
+      btn.addEventListener("click", hit);
+      const kd = (e) => { if (e.code === "Space" && modal) { e.preventDefault(); hit(); } }; addEventListener("keydown", kd);
+      function step(ts) {
+        const dt = Math.min(0.05, (ts - lastT) / 1000); lastT = ts;
+        if (pause > 0) { pause -= dt; if (pause <= 0 && cup < 5) newCup(); }
+        else if (cup < 5) { lvl += dir * (45 + cup * 12) * dt; if (lvl > 100) { lvl = 100; dir = -1; } if (lvl < 0) { lvl = 0; dir = 1; } }
+        fill.style.width = lvl + "%"; raf = requestAnimationFrame(step);
+      }
+      raf = requestAnimationFrame(step);
+      sc.textContent = `Pesanan 1: ${ORD[0]}`;
+      return () => { cancelAnimationFrame(raf); removeEventListener("keydown", kd); };
+    },
+    memory(root) {
+      const icons = ["🔥", "🧴", "♨️", "🥗", "🔋", "🎧"];
+      const deck = [...icons, ...icons].sort(() => Math.random() - 0.5);
+      root.innerHTML = `<div class="mem"></div><p class="gscore" aria-live="polite">Langkah: 0</p>`;
+      const grid = root.querySelector(".mem"), sc = root.querySelector(".gscore");
+      let open = [], moves = 0, done = 0, lock = false;
+      deck.forEach((ic, i) => {
+        const bt = document.createElement("button"); bt.type = "button"; bt.setAttribute("aria-label", "Kartu " + (i + 1)); bt.dataset.ic = ic;
+        bt.addEventListener("click", () => {
+          if (lock || bt.classList.contains("open") || bt.classList.contains("done")) return;
+          bt.classList.add("open"); bt.textContent = ic; open.push(bt); tone(400 + open.length * 120, .08);
+          if (open.length === 2) {
+            moves++; lock = true;
+            const [a, b2] = open;
+            setTimeout(() => {
+              if (a.dataset.ic === b2.dataset.ic) { a.className = b2.className = "done"; done++; } else { a.className = b2.className = ""; a.textContent = b2.textContent = ""; }
+              open = []; lock = false;
+              sc.textContent = `Langkah: ${moves}` + (done === 6 ? ` · selesai! ${saveBest("memory", moves, false) ? "rekor baru!" : "rekor: " + best.memory}` : "");
+              if (done === 6) say(byId("bima"), "Ingatanmu tajam, cocok jadi art director!", 4);
+            }, 650);
+          }
+        });
+        grid.appendChild(bt);
+      });
+    },
+    simon(root) {
+      const pads = [["#ef6f53", 262], ["#3fd1a8", 330], ["#f2b33d", 392], ["#8a5cd1", 523]];
+      root.innerHTML = `<div class="simon"></div><button class="gbtn" type="button">Mulai</button><p class="gscore" aria-live="polite"></p>`;
+      const wrap = root.querySelector(".simon"), go = root.querySelector(".gbtn"), sc = root.querySelector(".gscore");
+      let seq = [], pos = 0, busy = true, timers = [];
+      const btns = pads.map(([col, f], i) => { const b2 = document.createElement("button"); b2.type = "button"; b2.style.background = col; b2.setAttribute("aria-label", "Nada " + (i + 1)); wrap.appendChild(b2); return b2; });
+      const flash = (i) => { btns[i].classList.add("lit"); tone(pads[i][1], .25); timers.push(setTimeout(() => btns[i].classList.remove("lit"), 260)); };
+      const play = () => { busy = true; seq.forEach((v, k) => timers.push(setTimeout(() => flash(v), 500 + k * 480))); timers.push(setTimeout(() => { busy = false; pos = 0; sc.textContent = `Giliranmu · ronde ${seq.length}`; }, 500 + seq.length * 480)); };
+      btns.forEach((b2, i) => b2.addEventListener("click", () => {
+        if (busy) return; flash(i);
+        if (i !== seq[pos]) { busy = true; const r = seq.length - 1; sc.textContent = `Salah nada! Skor ${r}. ${saveBest("simon", r) ? "Rekor baru!" : "Rekor: " + (best.simon || 0)}`; say(byId("yoga"), r >= 5 ? "Telingamu bagus, gabung booth, yuk" : "Santai, nadanya memang licin", 4); go.hidden = false; go.textContent = "Main lagi"; return; }
+        pos++; if (pos === seq.length) { seq.push(Math.floor(Math.random() * 4)); busy = true; sc.textContent = "Mantap!"; timers.push(setTimeout(play, 500)); }
+      }));
+      go.addEventListener("click", () => { go.hidden = true; seq = [Math.floor(Math.random() * 4)]; play(); });
+      sc.textContent = "Dengar urutan nadanya, lalu ulangi.";
+      return () => timers.forEach(clearTimeout);
+    },
+    kuis(root) {
+      const Q = [
+        ["Cium bau gas elpiji di dapur. Langkah pertama?", ["Nyalakan lampu supaya terang", "Jangan sentuh saklar, buka pintu dan jendela", "Nyalakan kipas angin"], 1, "Saklar dan steker bisa memercikkan api. Buka jalan buat gas keluar dulu."],
+        ["Anak tersiram air panas. Didinginkan dengan apa?", ["Es batu", "Odol", "Air mengalir yang sejuk ±20 menit"], 2, "Es dan odol justru memperparah. Air mengalir sejuk sekitar 20 menit."],
+        ["Batas aman bising di tempat kerja untuk 8 jam?", ["85 dB", "100 dB", "60 dB"], 0, "85 dBA untuk 8 jam. Tiap naik 3 dB, jatahnya setengah."],
+        ["Tempat paling aman buat mengecas powerbank?", ["Di bawah bantal", "Di atas meja atau lantai", "Di dalam selimut"], 1, "Permukaan keras membantu panas keluar."],
+        ["Sayur untuk salad sebaiknya dicuci dengan…", ["Sabun cuci piring", "Air mengalir sambil digosok", "Air rendaman semalam"], 1, "Sabun bisa tertinggal di sayur. Cukup air mengalir dan digosok."],
+        ["Anak menelan minyak tanah. Yang benar?", ["Pancing supaya muntah", "Beri susu", "Ke IGD dan bawa botolnya"], 2, "Muntah bisa membuat cairan masuk ke paru. Langsung ke IGD."],
+        ["Kecepatan tekan dada saat CPR?", ["100–120 kali per menit", "30 kali per menit", "Secepat mungkin, 200 kali"], 0, "Seirama lagu 'Stayin' Alive'."],
+        ["Genset saat mati lampu sebaiknya diletakkan…", ["Di garasi tertutup", "Di luar, jauh dari pintu dan jendela", "Di dapur"], 1, "Gas CO tidak berbau. Genset di luar, minimal 6 meter dari bukaan."],
+        ["Butuh teman bicara saat stres berat? Layanan Kemenkes:", ["119 ekstensi 8", "110", "113"], 0, "Healing119.id atau telepon 119 ekstensi 8."],
+      ].sort(() => Math.random() - 0.5).slice(0, 5);
+      let i = 0, pts = 0;
+      const show = () => {
+        if (i >= Q.length) { root.innerHTML = `<p class="gscore">Skor ${pts}/${Q.length}. ${saveBest("kuis", pts) ? "Rekor baru!" : "Rekor: " + best.kuis}</p><button class="gbtn" type="button">Main lagi</button>`; root.querySelector("button").onclick = () => GAMES.kuis(root); say(byId("nina"), pts === Q.length ? "Sempurna! Kamu QA kehormatan" : "Bagus! Baca artikelnya biar makin jago", 4); return; }
+        const [q, opts, ans, why] = Q[i];
+        root.innerHTML = `<p class="gscore">Soal ${i + 1}/${Q.length}</p><p style="margin:0;font-weight:700"></p><div class="quiz"></div><p class="gnote" aria-live="polite"></p>`;
+        root.querySelector("p[style]").textContent = q;
+        const box = root.querySelector(".quiz"), note = root.querySelector(".gnote");
+        opts.forEach((o, k) => { const bt = document.createElement("button"); bt.className = "gbtn"; bt.type = "button"; bt.textContent = o; bt.onclick = () => {
+          box.querySelectorAll("button").forEach((x) => (x.disabled = true, x.onclick = null));
+          bt.classList.add(k === ans ? "ok" : "no"); box.children[ans].classList.add("ok"); if (k === ans) { pts++; tone(780, .12); } else tone(200, .2);
+          note.textContent = why; const nx = document.createElement("button"); nx.className = "gbtn"; nx.type = "button"; nx.textContent = "Lanjut"; nx.onclick = () => { i++; show(); }; root.appendChild(nx); nx.focus();
+        }; box.appendChild(bt); });
+      };
+      show();
+    },
+  };
+  const NOTES = {
+    pong: ["Ping-pong lawan tim", "Lawanmu dipilih acak dari tim kantor."],
+    kopi: ["Barista Kopi", "Tekan saat kopi sampai di zona hijau. Lima pesanan, makin lama makin cepat."],
+    memory: ["Mood board: cari pasangan", "Temukan 6 pasang Si Halus dengan langkah sesedikit mungkin."],
+    simon: ["Booth ON AIR: ikuti nada", "Yoga memainkan nada. Ulangi urutannya, makin lama makin panjang."],
+    kuis: ["Kuis K3 kilat", "Lima soal dari artikel Bahaya Tak Terlihat."],
+  };
+  function launch(id) {
+    if (id === "box") { renderMystery(); card.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" }); toast(`Catatan misteri: ${found.length}/${CLUES.length} petunjuk`); return; }
+    const [t, n] = NOTES[id]; openGame(t, n, GAMES[id]);
+  }
+
+  /* klik di kanvas: benda lebih dulu, lalu Kopi, baru orang */
+  let purr = 0;
+  view.addEventListener("click", (e) => {
+    const r = view.getBoundingClientRect();
+    const wx = ((e.clientX - r.left) / r.width) * W, wy = ((e.clientY - r.top) / r.height) * H;
+    if (Math.hypot(CAT.x - wx, CAT.y - 8 - wy) < 14) {
+      e.stopImmediatePropagation(); purr++;
+      catHearts = 1.4; tone(pick([620, 700, 760]), .1);
+      const { h } = wib();
+      const msg = h >= 21 || h < 5 ? "Kopi mengeong pelan ke arah kotak biru… 🐾" : pick(["Kopi mendengkur 😺", "Kopi minta dielus lagi", "Kopi guling-guling", "Kopi pura-pura cuek"]);
+      toast(`${msg} (elusan: ${purr})`);
+      if (purr === 10) { logLine("Kopi resmi jadi sahabatmu. 🐱"); toast("🏅 Kopi resmi jadi sahabatmu!"); }
+      return;
+    }
+    const hitObj = HOT.find((o) => wx >= o.x && wx <= o.x + o.w && wy >= o.y && wy <= o.y + o.h);
+    const nearPerson = AGENTS.some((a) => Math.hypot(a.x - wx, a.y - 22 - wy) < 12);
+    if (hitObj && !nearPerson) { e.stopImmediatePropagation(); launch(hitObj.id); }
+  }, true);
+  view.addEventListener("mousemove", (e) => {
+    const r = view.getBoundingClientRect(); const wx = ((e.clientX - r.left) / r.width) * W, wy = ((e.clientY - r.top) / r.height) * H;
+    const o = HOT.find((q) => wx >= q.x && wx <= q.x + q.w && wy >= q.y && wy <= q.y + q.h);
+    view.title = o ? `Klik: ${o.label}` : Math.hypot(CAT.x - wx, CAT.y - 8 - wy) < 14 ? "Elus Kopi" : "";
+  });
+
+  /* tombol main (juga untuk keyboard & layar kecil) */
+  const play = document.createElement("div"); play.className = "playrow";
+  play.innerHTML = Object.entries(NOTES).map(([k, [t]]) => `<button type="button" data-g="${k}">🎮 ${t}</button>`).join("") + `<button type="button" data-g="box">🔎 Misteri Kotak Biru</button>`;
+  play.addEventListener("click", (e) => { const b2 = e.target.closest("button"); if (b2) launch(b2.dataset.g); });
+  bar.after(play);
+  document.querySelector(".sub").textContent += " Klik benda di kantor (meja ping-pong, mesin kopi, mood board, booth, papan produksi) buat main, dan elus Kopi si kucing.";
+
+  /* ---------- gambar tambahan: kotak biru, kilau benda, hati Kopi */
+  let catHearts = 0;
+  const baseOverlay = overlay;
+  overlay = function (t, night, onAir) {
+    baseOverlay(t, night, onAir);
+    const k = S;
+    // kotak biru
+    vctx.fillStyle = "#3b7dd8"; vctx.fillRect(598 * k, 131 * k, 10 * k, 8 * k);
+    vctx.fillStyle = "#8a5cd1"; vctx.fillRect(602 * k, 131 * k, 2 * k, 8 * k); vctx.fillRect(598 * k, 134 * k, 10 * k, 2 * k);
+    // kilau penanda benda yang bisa diklik
+    HOT.forEach((o, i) => {
+      const p = (t * 0.5 + i * 0.37) % 2; if (p > 0.5) return;
+      const a = Math.sin(p * Math.PI * 2), x = (o.x + o.w - 4) * k, y = (o.y + 4) * k, s = (2 + 2 * a) * k;
+      vctx.fillStyle = `rgba(255,236,120,${a})`; vctx.fillRect(x - s, y - 0.6 * k, s * 2, 1.2 * k); vctx.fillRect(x - 0.6 * k, y - s, 1.2 * k, s * 2);
+    });
+    if (catHearts > 0) {
+      catHearts -= 1 / 60;
+      vctx.font = `${8 * k}px sans-serif`; vctx.textAlign = "center";
+      vctx.globalAlpha = Math.max(0, catHearts / 1.4); vctx.fillText("❤", CAT.x * k, (CAT.y - 18 - (1.4 - catHearts) * 10) * k); vctx.globalAlpha = 1;
+    }
+  };
+
+  /* ---------- loop tambahan */
+  const baseUpdate = update;
+  update = function (dt) {
+    baseUpdate(dt);
+    tickEvent();
+  };
+  // perkenalan: semua orang menyapa sesuai acara
+  function tickSlow() { applyEvent(); tickClues(); }
+  renderMystery(); applyEvent(); tickClues();
+  setInterval(tickSlow, 2000);
+  setTimeout(() => { const a = pick(AGENTS.filter((x) => x.state !== "sleep")); if (a && ev && ev.pool.length) say(a, ev.pool[0], 5); }, 2500);
+})();
+</script>

@@ -33,11 +33,11 @@ Kabar baiknya, cara mencegahnya hampir tidak memerlukan biaya.
 
 **Pindahkan ke permukaan keras.** Isi daya ponsel atau powerbank di atas meja, lantai keramik, atau rak yang tidak tertutup kain. Kalau ingin tetap dekat dengan tempat tidur, taruh di meja kecil di samping kasur. Pastikan juga tidak tertutup buku atau pakaian.
 
-**Jangan semalaman kalau tidak perlu.** Banyak ponsel modern sudah punya fitur pengisian yang lebih pintar, tetapi powerbank murah belum tentu punya. Biasakan mencabut perangkat setelah penuh, atau mengisi daya pada sore dan malam hari sebelum tidur, saat Anda masih terjaga.
+**Jangan semalaman kalau tidak perlu.** Banyak ponsel modern sudah punya fitur pengisian yang lebih pintar, tetapi powerbank murah belum tentu punya. Biasakan mencabut perangkat setelah penuh, atau mengisi daya pada sore dan malam hari sebelum tidur, saat kamu masih terjaga.
 
 **Pakai charger yang tepat.** Gunakan charger bawaan atau charger bersertifikat yang sesuai dengan perangkat. Charger yang terlalu murah dan tanpa merek jelas bisa saja tidak punya pengaman arus dan suhu yang memadai. Kabel yang terkelupas atau colokan yang longgar juga sebaiknya segera diganti.
 
-**Pilih powerbank yang jelas.** Belilah powerbank dari toko resmi, dengan merek, label kapasitas, dan sertifikasi yang terbaca jelas. Label kapasitas ini juga akan berguna saat Anda membawanya bepergian.
+**Pilih powerbank yang jelas.** Belilah powerbank dari toko resmi, dengan merek, label kapasitas, dan sertifikasi yang terbaca jelas. Label kapasitas ini juga akan berguna saat kamu membawanya bepergian.
 
 **Jangan diisi di tempat panas.** Hindari mengisi daya di dasbor mobil yang terkena matahari, di dekat kompor, atau di bawah sinar matahari langsung.
 
@@ -70,7 +70,7 @@ Banyak powerbank hanya mencantumkan kapasitas dalam mAh, bukan Wh. Cara menghitu
 
 ## Satu langkah malam ini
 
-Tidak perlu membeli alat baru atau mengubah banyak hal. Cukup pindahkan tempat mengecas dari kasur ke meja. Satu gerakan kecil itu memberi baterai ruang untuk melepaskan panas, dan memberi Anda tidur yang lebih tenang.
+Tidak perlu membeli alat baru atau mengubah banyak hal. Cukup pindahkan tempat mengecas dari kasur ke meja. Satu gerakan kecil itu memberi baterai ruang untuk melepaskan panas, dan memberi kamu tidur yang lebih tenang.
 
 Kalau di rumah masih ada anggota keluarga yang suka mengecas sambil berbaring, ajak mereka membaca tulisan ini, atau sekadar tunjukkan tempat baru untuk charger-nya.
 

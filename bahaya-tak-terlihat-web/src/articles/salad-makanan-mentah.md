@@ -23,7 +23,7 @@ Jawaban singkatnya: masalahnya hampir selalu ada di kebersihan, bukan pada sayur
 
 Sayur yang dimakan mentah tidak melewati tahap pemanasan yang biasanya membunuh kuman. Jadi, apa pun yang menempel di permukaannya ikut masuk ke mulut. Kuman bisa berasal dari tanah atau pupuk kandang di kebun, air yang dipakai untuk menyiram atau mencuci, tangan yang menyiapkan makanan, talenan yang sebelumnya dipakai memotong daging mentah, sampai es batu yang dibuat dari air yang belum dimasak.
 
-Amuba penyebab disentri, contohnya, menular lewat jalur yang dalam istilah kesehatan disebut fekal-oral. Artinya, kuman dari kotoran (baik manusia maupun hewan) berpindah ke mulut, biasanya lewat makanan, minuman, atau tangan yang tidak bersih. Kedengarannya tidak menyenangkan, tetapi pemahaman ini justru memudahkan pencegahan. Kalau jalurnya diputus, kumannya tidak sampai.
+Amuba penyebab disentri, contohnya, menular lewat jalur "dari kotoran ke mulut". Maksudnya, kuman dari kotoran (baik manusia maupun hewan) berpindah ke mulut, biasanya lewat makanan, minuman, atau tangan yang tidak bersih. Kedengarannya tidak menyenangkan, tetapi pemahaman ini justru memudahkan pencegahan. Kalau jalurnya diputus, kumannya tidak sampai.
 
 WHO memperkirakan sekitar 600 juta orang di dunia, hampir satu dari sepuluh orang, jatuh sakit setiap tahun setelah mengonsumsi makanan yang tercemar, dan sekitar 420.000 orang meninggal. Anak di bawah lima tahun menanggung sekitar 40 persen beban penyakit ini. Untuk menekannya, WHO merumuskan lima kunci makanan aman yang sederhana dan bisa diterapkan di dapur mana pun.
 
@@ -45,7 +45,7 @@ Di kulkas, simpan daging mentah di rak paling bawah dalam wadah tertutup, supaya
 
 ### 3. Masak sampai matang
 
-Kunci ketiga ini memang tidak berlaku untuk salad, tetapi tetap penting untuk lauk pendampingnya. Ayam, telur, dan daging cincang perlu dimasak sampai benar-benar matang. Kalau Anda makan di tempat yang kebersihannya meragukan, memilih menu yang dimasak matang dan disajikan panas adalah keputusan yang bijak.
+Kunci ketiga ini memang tidak berlaku untuk salad, tetapi tetap penting untuk lauk pendampingnya. Ayam, telur, dan daging cincang perlu dimasak sampai benar-benar matang. Kalau kamu makan di tempat yang kebersihannya meragukan, memilih menu yang dimasak matang dan disajikan panas adalah keputusan yang bijak.
 
 ### 4. Simpan pada suhu yang aman
 

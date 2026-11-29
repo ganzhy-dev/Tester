@@ -15,7 +15,7 @@ simpan:
 ---
 Air mendidih di panci, termos di meja makan, segelas teh yang baru diseduh. Benda-benda ini ada di hampir setiap rumah dan rasanya tidak berbahaya sama sekali. Sampai suatu sore, seorang anak menarik ujung taplak meja untuk melihat apa yang ada di atasnya.
 
-Luka bakar akibat cairan panas (sering disebut luka bakar *scald*) adalah salah satu cedera paling umum pada anak kecil. Kulit anak lebih tipis daripada kulit orang dewasa, sehingga air yang bagi kita hanya terasa "panas sekali" bisa menimbulkan luka yang jauh lebih dalam pada mereka.
+Luka bakar karena cairan panas termasuk salah satu cedera paling umum pada anak kecil. Kulit anak lebih tipis daripada kulit orang dewasa, sehingga air yang bagi kita hanya terasa "panas sekali" bisa menimbulkan luka yang jauh lebih dalam pada mereka.
 
 WHO memperkirakan sekitar 180.000 orang meninggal setiap tahun akibat luka bakar, sebagian besar di negara berpenghasilan rendah dan menengah. Sebagian besar luka bakar terjadi di rumah dan tempat kerja. Angka itu besar, tetapi kabar baiknya adalah banyak luka bakar bisa dicegah, dan pertolongan pertama yang tepat sangat memengaruhi seberapa parah lukanya nanti.
 
@@ -27,7 +27,7 @@ Begitu anak tersiram cairan panas, langkah terpenting adalah menghentikan proses
 2. **Lepaskan cincin, gelang, atau jam tangan** di area yang terkena. Kulit yang terbakar akan membengkak, dan perhiasan bisa menjepit.
 3. **Alirkan air yang sejuk** (air keran biasa, bukan air es) ke area luka selama sekitar **20 menit.** Ini terasa lama, apalagi kalau anak menangis. Coba alihkan perhatiannya dengan lagu atau cerita, tetapi tetap lanjutkan. Pendinginan masih bermanfaat bila dilakukan dalam beberapa jam pertama setelah kejadian.
 4. **Jaga anak tetap hangat.** Ini terdengar bertolak belakang, tetapi anak kecil cepat kedinginan. Dinginkan lukanya saja, lalu selimuti bagian tubuh yang lain.
-5. **Tutup luka secara longgar** dengan kain bersih yang tidak berbulu atau plastik pembungkus makanan (plastic wrap) yang dilapiskan, bukan dililit kencang.
+5. **Tutup luka secara longgar** dengan kain bersih yang tidak berbulu atau plastik pembungkus makanan yang ditempel longgar, jangan dililit kencang.
 
 WHO juga mengingatkan agar luka bakar tidak didinginkan dengan es. Es dan air yang terlalu dingin bisa memperparah kerusakan jaringan dan membuat anak kedinginan.
 
@@ -49,7 +49,7 @@ Luka bakar kecil yang hanya merah dan perih pada orang dewasa sering bisa dirawa
 - muncul lepuh yang luas;
 - anak berusia di bawah satu tahun;
 - anak tampak lemas, mengantuk berlebihan, atau sulit bernapas;
-- Anda ragu. Keraguan adalah alasan yang cukup untuk memeriksakan anak.
+- Kamu ragu. Keraguan adalah alasan yang cukup untuk memeriksakan anak.
 
 Untuk keadaan darurat, hubungi ambulans 119 atau nomor darurat 112.
 
@@ -67,13 +67,13 @@ Kejadian luka bakar pada anak biasanya berlangsung dalam hitungan detik. Pengawa
 
 **Air mandi.** Siapkan air dingin lebih dulu, lalu tambahkan air panas sedikit demi sedikit. Sebelum anak masuk, cek suhu air dengan siku atau termometer mandi. Jangan meninggalkan anak sendirian di kamar mandi meskipun hanya sebentar.
 
-**Zona aman dapur.** Kalau dapur cukup luas, buat garis imajiner atau gunakan pagar pengaman bayi selama Anda memasak. Anak bisa bermain di dekat Anda, tetapi di luar zona kompor.
+**Zona aman dapur.** Kalau dapur cukup luas, buat garis imajiner atau gunakan pagar pengaman bayi selama kamu memasak. Anak bisa bermain di dekat kamu, tetapi di luar zona kompor.
 
 ## Ajak semua pengasuh tahu caranya
 
-Pertolongan pertama yang benar hanya berguna kalau orang yang ada di lokasi tahu caranya. Bagikan panduan ini kepada kakek dan nenek, pengasuh, guru PAUD, atau tetangga yang sering menjaga anak Anda. Di banyak keluarga, nasihat odol justru datang dari orang yang paling sayang pada anak. Cara menjelaskannya cukup sederhana: sekarang kita tahu yang lebih baik, yaitu air mengalir selama 20 menit.
+Pertolongan pertama yang benar hanya berguna kalau orang yang ada di lokasi tahu caranya. Bagikan panduan ini kepada kakek dan nenek, pengasuh, guru PAUD, atau tetangga yang sering menjaga anak kamu. Di banyak keluarga, nasihat odol justru datang dari orang yang paling sayang pada anak. Cara menjelaskannya cukup sederhana: sekarang kita tahu yang lebih baik, yaitu air mengalir selama 20 menit.
 
-Coba juga cek dapur Anda hari ini. Gagang panci di kompor sekarang menghadap ke mana?
+Coba juga cek dapur kamu hari ini. Gagang panci di kompor sekarang menghadap ke mana?
 
 ## Rujukan
 

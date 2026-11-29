@@ -80,7 +80,7 @@ MEDIA = ROOT / "media"
 
 BULAN = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"]
 
-FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Baloo+2:wght@700;800&display=swap">'
+FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap">'
 
 THEME_BOOT = "<script>(function(){try{var t=localStorage.getItem('btt-theme');if(t)document.documentElement.setAttribute('data-theme',t);if(localStorage.getItem('btt-fs')==='lg')document.documentElement.setAttribute('data-fs','lg');}catch(e){}})();</script>"
 
@@ -238,7 +238,7 @@ def header(rel: str, current: str) -> str:
     return f"""<a class="skip" href="#isi">Langsung ke isi</a>
 <header class="site-header"><div class="wrap">
 <a class="brand" href="{home}" aria-label="{SITE['name']}, ke beranda">{halus_svg('lpg')}<span><b>Bahaya Tak Terlihat</b><small>Edukasi K3 &amp; kesehatan sehari-hari</small></span></a>
-<nav class="nav" aria-label="Menu utama">{nav('' if rel else './', 'Beranda', 'home').replace('href=""', f'href="{home}"')}{nav('artikel/index.html', 'Artikel', 'artikel')}{nav('video.html', 'Video', 'video')}{nav('tentang.html', 'Tentang', 'tentang')}{nav('kolaborasi.html', 'Kolaborasi', 'kolaborasi')}</nav>
+<nav class="nav" aria-label="Menu utama">{nav('' if rel else './', 'Beranda', 'home').replace('href=""', f'href="{home}"')}{nav('artikel/index.html', 'Artikel', 'artikel')}{nav('video.html', 'Video', 'video')}{nav('kantor.html', 'Kantor', 'kantor')}{nav('tentang.html', 'Tentang', 'tentang')}{nav('kolaborasi.html', 'Kolaborasi', 'kolaborasi')}</nav>
 <div class="tools"><button class="icon-btn" id="fs-toggle" type="button" aria-label="Perbesar huruf" aria-pressed="false">A+</button><button class="icon-btn" id="theme-toggle" type="button" aria-label="Ganti mode gelap" aria-pressed="false">{ICON['moon']}</button></div>
 </div></header>
 <main id="isi">
@@ -324,25 +324,35 @@ def has_video(n: int) -> bool:
 def video_card(e, rel: str, by_slug: dict) -> str:
     n, title, _season, slug, variant = e
     poster = f"{rel}media/poster/ep{n}.jpg"
-    if has_video(n):
+    clip = "" if has_video(n) else "-cuplikan" if (MEDIA / "video" / f"ep{n}-cuplikan.mp4").exists() else None
+    if clip is not None:
         media = (f'<video controls preload="none" playsinline poster="{poster}" aria-label="Video EP{n}: {esc(title)}">'
-                 f'<source src="{rel}media/video/ep{n}.mp4" type="video/mp4"></video>')
+                 f'<source src="{rel}media/video/ep{n}{clip}.mp4" type="video/mp4"></video>')
     else:
         media = (f'<a class="reel-tiktok" href="{SITE["tiktok"]}" target="_blank" rel="noopener" aria-label="Tonton EP{n} di TikTok">'
                  f'<img src="{poster}" alt="" loading="lazy" width="360" height="640"><span class="play">{ICON["tiktok"]} Tonton di TikTok</span></a>')
     art = by_slug.get(slug)
     links = f'<a href="{rel}artikel/{slug}.html">Baca artikelnya</a>' if art else ""
     links += f'<a href="{SITE["tiktok"]}" target="_blank" rel="noopener">Buka di TikTok</a>'
-    return f'<li class="reel"><div class="frame">{media}</div><span class="ep">EP{n:02d}</span><b>{esc(title)}</b><div class="links">{links}</div></li>'
+    return f'<li class="reel"><div class="frame">{media}</div><span class="ep">EP{n:02d}</span><b>{esc(title)}</b>{'<span class="tag">cuplikan 15 detik · versi penuh di TikTok</span>' if clip == "-cuplikan" else ""}<div class="links">{links}</div></li>'
+
+
+def kantor_live() -> str:
+    return f"""<section class="section kantor-live" aria-labelledby="kl-h"><div class="wrap">
+<div class="section-head"><div><span class="eyebrow"><i class="live-dot"></i> Live sekarang</span><h2 id="kl-h">Intip kantor kami</h2></div>
+<p>Tim kami kerja, ngopi, rapat, dan main ping-pong mengikuti jam WIB. Klik benda di kantor buat main game kecil.</p></div>
+<div class="kantor-frame"><iframe src="kantor.html#embed" title="Kantor virtual Bahaya Tak Terlihat, tampilan langsung" loading="lazy"></iframe></div>
+<div class="btn-row" style="margin-top:16px"><a class="btn btn-primary" href="kantor.html">Buka kantor penuh</a><a class="btn" href="kantor.html#misteri">Misteri Kotak Biru</a></div>
+</div></section>"""
 
 
 def kantor_block(rel: str = "") -> str:
     return f"""<section class="section"><div class="wrap kantor">
-<a class="kantor-shot" href="{KANTOR_URL}" target="_blank" rel="noopener"><img src="{rel}media/kantor.jpg" alt="Kantor pixel-art Bahaya Tak Terlihat: tim riset, copywriter, art director, motion designer, booth VO, ruang rapat, pantry kopi, dan Kopi si kucing kantor" loading="lazy" width="1148" height="720"></a>
+<a class="kantor-shot" href="{rel}kantor.html"><img src="{rel}media/kantor.jpg" alt="Kantor pixel-art Bahaya Tak Terlihat: tim riset, copywriter, art director, motion designer, booth VO, ruang rapat, pantry kopi, dan Kopi si kucing kantor" loading="lazy" width="1148" height="720"></a>
 <div><span class="eyebrow">Di balik layar</span><h2>Mampir ke kantor kami</h2>
 <p>Setiap episode lahir dari kantor virtual ini: Dika mengecek fakta, Laras menulis naskah, Bima menggambar Si Halus, Sekar menganimasikan, Yoga merekam suara, Nina memeriksa, Fajar menyiapkan caption. Klik orangnya untuk melihat apa yang sedang ia kerjakan. Jangan bangunkan Kopi, kucing kantor yang sedang tidur di karpet.</p>
-<div class="btn-row"><a class="btn btn-scan" href="{KANTOR_URL}" target="_blank" rel="noopener">Masuk ke kantor</a></div>
-<p class="form-note">Kantor dibuka di tab baru.</p></div>
+<div class="btn-row"><a class="btn btn-scan" href="{rel}kantor.html">Masuk ke kantor</a></div>
+<p class="form-note">Ada mini-game, jam main, dan side story yang muncul di jam tertentu.</p></div>
 </div></section>"""
 
 
@@ -357,7 +367,7 @@ def build_videos(arts: list[dict]) -> str:
         for n, t, slug, v in SOON)
     secs.insert(0, f'<section class="cat-section" id="segera"><h2>Segera tayang</h2><p>Naskah dan cover sudah jadi, videonya sedang diproduksi.</p><ul class="reels">{soon}</ul></section>')
     nav = '<a href="#segera">Segera</a>' + "".join(f'<a href="#{k}">{esc(v[0].split(": ")[1])}</a>' for k, v in SEASONS.items())
-    content = f"""<div class="wrap"><div class="page-head"><h1>Video</h1><p>Semua episode Si Halus, dari bahaya di tempat kerja sampai di dapur sendiri. Yang bertanda putar bisa ditonton langsung di sini.</p>
+    content = f"""<div class="wrap"><div class="page-head"><h1>Video</h1><p>Semua episode Si Halus, dari bahaya di tempat kerja sampai di dapur sendiri. EP10–15 bisa ditonton penuh di sini, EP1–9 ada cuplikan 15 detiknya.</p>
 <div class="btn-row" style="margin-top:18px"><a class="btn btn-scan" href="{SITE['tiktok']}" target="_blank" rel="noopener">{ICON['tiktok']} Follow {SITE['tiktok_handle']}</a></div></div>
 <nav class="cat-nav" aria-label="Musim video">{nav}</nav>
 {''.join(secs)}
@@ -387,17 +397,19 @@ def build_home(arts: list[dict], full: bool = True) -> str:
 <section class="hero"><div class="wrap">
 <div><span class="eyebrow">Edukasi K3 &amp; IHOH untuk sehari-hari</span>
 <h1>Bahaya yang tak terlihat, kita bikin <mark>kelihatan</mark>.</h1>
-<p class="lede">Panduan singkat tentang keselamatan di rumah, di tempat kerja, dan di jalan. Bahasanya ringan, sumbernya jelas. Tenang, gampang kok dikalahin.</p>
+<p class="lede">Tips keselamatan buat di rumah, di kantor, dan di jalan. Bahasanya santai, sumbernya jelas. Tenang, semuanya bisa dicegah.</p>
 <div class="btn-row"><a class="btn btn-primary" href="artikel/index.html">Baca artikel</a><a class="btn btn-scan" href="{SITE['tiktok']}" target="_blank" rel="noopener">{ICON['tiktok']} Follow TikTok</a></div></div>
 <div class="scanner" aria-hidden="true">{halus_svg('lpg')}<div class="readout"><span>PINDAI: DAPUR</span><span>1 TERDETEKSI</span></div></div>
 </div></section>
 
+{kantor_live()}
+
 <section class="section band"><div class="wrap">
-<div class="section-head"><h2>Kenapa kami ada</h2><p>Banyak kecelakaan berawal dari hal yang tidak kelihatan: gas yang tidak berbau kuat, panas yang terperangkap di kasur, bising yang terasa "sudah biasa".</p></div>
+<div class="section-head"><h2>Kenapa kami ada</h2><p>Banyak kecelakaan datang dari hal yang nggak kelihatan: gas bocor, powerbank kepanasan di kasur, bising yang dianggap biasa.</p></div>
 <div class="mission">
-<div><span class="num">1</span><h3>Membuat yang samar jadi jelas</h3><p>Setiap bahaya kami beri wajah: Si Halus, makhluk halus lucu yang gampang diingat anak-anak sampai kakek-nenek.</p></div>
-<div><span class="num">2</span><h3>Menyemangati, bukan menakuti</h3><p>Kami fokus pada langkah kecil yang bisa langsung dilakukan hari ini, bukan cerita seram.</p></div>
-<div><span class="num">3</span><h3>Bersumber dan dicek ulang</h3><p>Angka dan anjuran kami ambil dari WHO, Kemenkes, ESDM, IDAI, AHA, dan regulasi K3 Indonesia, lengkap dengan rujukannya.</p></div>
+<div><span class="num">1</span><h3>Bikin yang samar jadi jelas</h3><p>Tiap bahaya kami kasih wajah: Si Halus. Lucu, gampang diingat, dari anak-anak sampai kakek-nenek.</p></div>
+<div><span class="num">2</span><h3>Bikin semangat, bukan takut</h3><p>Isinya langkah kecil yang bisa langsung kamu coba hari ini.</p></div>
+<div><span class="num">3</span><h3>Ada sumbernya</h3><p>Angka dan saran kami ambil dari WHO, Kemenkes, ESDM, IDAI, AHA, dan aturan K3 di Indonesia. Rujukannya selalu kami tulis.</p></div>
 </div></div></section>
 
 <section class="section"><div class="wrap">
@@ -423,12 +435,10 @@ def build_home(arts: list[dict], full: bool = True) -> str:
 <ul class="cats">{cats}</ul>
 </div></section>
 
-{kantor_block()}
-
 <section class="section band" id="ikuti"><div class="wrap follow">
 <div><h2>Ikuti supaya tidak ketinggalan</h2><p>Episode baru dan tips singkat terbit di TikTok. Kami juga hadir di Facebook untuk keluarga yang lebih nyaman membaca di sana, dan saluran WhatsApp sedang disiapkan.</p>
 {social_buttons()}<div class="btn-row" style="margin-top:12px">{wa_btn}</div></div>
-<form class="newsletter" data-demo="Terima kasih! Formulir ini masih pratinjau dan belum tersambung ke layanan buletin, jadi alamat Anda belum tersimpan.">
+<form class="newsletter" data-demo="Terima kasih! Formulir ini masih pratinjau dan belum tersambung ke layanan buletin, jadi alamat kamu belum tersimpan.">
 <h3>Buletin bulanan</h3><p class="form-note">Satu surel sebulan: ringkasan artikel baru dan daftar periksa keselamatan. <span class="ph">belum aktif</span></p>
 <div class="field"><label for="nl-email">Alamat surel</label><input id="nl-email" name="email" type="email" autocomplete="email" placeholder="nama@contoh.com" required></div>
 <button class="btn btn-primary" type="submit">Daftar buletin</button>
@@ -448,7 +458,7 @@ def build_index(arts: list[dict]) -> str:
         items = [a for a in arts if a["category"] == k]
         inner = f'<ul class="cards">{"".join(card(a, rel) for a in items)}</ul>' if items else '<p class="empty">Artikel untuk kategori ini sedang ditulis. Sementara itu, intip videonya di TikTok.</p>'
         secs.append(f'<section class="cat-section" id="{k}"><h2>{esc(name)}</h2><p>{esc(blurb)}</p>{inner}</section>')
-    content = f"""<div class="wrap"><div class="page-head"><h1>Artikel</h1><p>Panduan praktis tentang bahaya yang sering tidak terlihat, disusun per kategori. Pilih yang paling dekat dengan keseharian Anda.</p></div>
+    content = f"""<div class="wrap"><div class="page-head"><h1>Artikel</h1><p>Panduan praktis tentang bahaya yang sering tidak terlihat, disusun per kategori. Pilih yang paling dekat dengan keseharian kamu.</p></div>
 <nav class="cat-nav" aria-label="Kategori artikel">{nav}</nav>
 {ad_slot()}
 {''.join(secs)}
@@ -548,7 +558,7 @@ def build_collab() -> str:
 
 <section class="section" style="padding-top:0"><div class="section-head"><h2>Bentuk kerja sama</h2></div>
 <ul class="offer">
-<li><b>Video edukasi bersponsor</b><p>Satu episode Si Halus tentang topik yang relevan dengan produk atau program Anda. Selalu diberi label "bersponsor".</p></li>
+<li><b>Video edukasi bersponsor</b><p>Satu episode Si Halus tentang topik yang relevan dengan produk atau program kamu. Selalu diberi label "bersponsor".</p></li>
 <li><b>Artikel bersponsor</b><p>Artikel panjang dengan rujukan, ditulis oleh tim kami, diberi label jelas, dan tetap mengikuti standar cek fakta.</p></li>
 <li><b>Edukasi K3 internal</b><p>Video atau poster Si Halus untuk safety induction, safety talk, dan kampanye K3 di perusahaan.</p></li>
 <li><b>Sekolah &amp; komunitas</b><p>Materi keselamatan untuk anak dan keluarga, bisa dicetak atau ditayangkan di kelas.</p></li>
@@ -585,27 +595,27 @@ Terakhir diperbarui: {tanggal(date.today().isoformat())}.
 
 ## Data yang kami kumpulkan
 
-Situs ini dapat dibaca tanpa membuat akun. Kami hanya mengumpulkan data yang Anda berikan sendiri, misalnya alamat surel saat mendaftar buletin atau nama dan pesan saat mengisi formulir kontak. Saat ini formulir tersebut masih dalam tahap pratinjau dan belum menyimpan data apa pun.
+Situs ini dapat dibaca tanpa membuat akun. Kami hanya mengumpulkan data yang kamu berikan sendiri, misalnya alamat surel saat mendaftar buletin atau nama dan pesan saat mengisi formulir kontak. Saat ini formulir tersebut masih dalam tahap pratinjau dan belum menyimpan data apa pun.
 
 Server dan penyedia hosting dapat mencatat data teknis standar, seperti alamat IP, jenis peramban, dan halaman yang dikunjungi, untuk keperluan keamanan dan statistik.
 
 ## Penyimpanan di peramban
 
-Kami menyimpan dua pengaturan kecil di peramban Anda (localStorage): pilihan mode terang atau gelap dan ukuran huruf. Data ini tidak dikirim ke mana pun dan bisa dihapus dengan membersihkan data situs di peramban.
+Kami menyimpan dua pengaturan kecil di peramban kamu (localStorage): pilihan mode terang atau gelap dan ukuran huruf. Data ini tidak dikirim ke mana pun dan bisa dihapus dengan membersihkan data situs di peramban.
 
 ## Kuki pihak ketiga dan iklan
 
-Ke depan, situs ini dapat menampilkan iklan melalui pihak ketiga seperti Google AdSense dan memakai layanan analitik. Pihak ketiga tersebut, termasuk Google, dapat menggunakan kuki untuk menayangkan iklan berdasarkan kunjungan Anda ke situs ini dan situs lain. Anda dapat mengatur iklan yang dipersonalisasi melalui Setelan Iklan Google di https://adssettings.google.com, dan mempelajari cara Google memakai data di https://policies.google.com/technologies/partner-sites.
+Ke depan, situs ini dapat menampilkan iklan melalui pihak ketiga seperti Google AdSense dan memakai layanan analitik. Pihak ketiga tersebut, termasuk Google, dapat menggunakan kuki untuk menayangkan iklan berdasarkan kunjungan kamu ke situs ini dan situs lain. kamu dapat mengatur iklan yang dipersonalisasi melalui Setelan Iklan Google di https://adssettings.google.com, dan mempelajari cara Google memakai data di https://policies.google.com/technologies/partner-sites.
 
-Ketika iklan atau analitik diaktifkan, halaman ini akan diperbarui dan, bila diwajibkan, kami akan meminta persetujuan Anda terlebih dahulu.
+Ketika iklan atau analitik diaktifkan, halaman ini akan diperbarui dan, bila diwajibkan, kami akan meminta persetujuan kamu terlebih dahulu.
 
 ## Tautan ke situs lain
 
-Artikel kami memuat tautan ke sumber rujukan dan media sosial. Kebijakan privasi situs tersebut berlaku saat Anda mengunjunginya.
+Artikel kami memuat tautan ke sumber rujukan dan media sosial. Kebijakan privasi situs tersebut berlaku saat kamu mengunjunginya.
 
-## Hak Anda
+## Hak kamu
 
-Sesuai Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi, Anda berhak meminta akses, perbaikan, atau penghapusan data pribadi yang pernah Anda berikan kepada kami. Kirim permintaan ke alamat surel di halaman kontak.
+Sesuai Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi, kamu berhak meminta akses, perbaikan, atau penghapusan data pribadi yang pernah kamu berikan kepada kami. Kirim permintaan ke alamat surel di halaman kontak.
 
 ## Anak-anak
 
@@ -676,9 +686,19 @@ def main():
         write(f"artikel/{a['slug']}.html", build_article(a, arts))
     write("tentang.html", build_about())
     write("video.html", build_videos(arts))
+    kantor_src = ROOT / "kantor" / "kantor.html"
+    if kantor_src.exists():
+        body = kantor_src.read_text(encoding="utf-8")
+        bar = ('<script>if(location.hash==="#embed")document.documentElement.classList.add("embed")</script>'
+               '<style>.embed #kbar,.embed header,.embed .hint,.embed .grid,.embed .card,.embed .evbar,.embed .playrow{display:none!important}.embed .wrap{padding:0!important;max-width:none!important;gap:0!important}.embed .stage-scroll{border:0!important;border-radius:0!important;box-shadow:none!important}.embed .stage-scroll canvas{width:200%!important;min-width:0!important}.embed body{background:#2a2422}</style>'
+               '<div id="kbar" style="position:sticky;top:0;z-index:40;background:#17141f;color:#fff;font:600 15px/1.4 system-ui,sans-serif;padding:10px max(16px,env(safe-area-inset-left,0px));display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between">'
+               '<a href="./" style="color:#c8ff3d;text-decoration:none">← Bahaya Tak Terlihat</a><span>Kantor virtual tim · klik benda untuk main</span></div>')
+        write("kantor.html", '<!doctype html>\n<html lang="id">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
+              f'<meta name="description" content="Kantor virtual pixel-art tim Bahaya Tak Terlihat: mini-game, jam main, dan side story.">\n<link rel="canonical" href="{SITE['url']}/kantor.html">\n<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">\n'
+              '<style>body{margin:0}</style>\n</head>\n<body>\n' + bar + body + '\n</body>\n</html>\n')
     write("kolaborasi.html", build_collab())
-    write("kebijakan-privasi.html", text_page("kebijakan-privasi.html", "Kebijakan privasi", "Kebijakan privasi Bahaya Tak Terlihat: data yang dikumpulkan, kuki, iklan pihak ketiga, dan hak Anda.", "Bagaimana kami memperlakukan data Anda di situs ini.", PRIVACY))
-    write("disclaimer.html", text_page("disclaimer.html", "Disclaimer", "Disclaimer Bahaya Tak Terlihat: konten edukasi umum, bukan pengganti nasihat medis atau profesional.", "Hal-hal yang perlu Anda ketahui sebelum memakai informasi di situs ini.", DISCLAIMER))
+    write("kebijakan-privasi.html", text_page("kebijakan-privasi.html", "Kebijakan privasi", "Kebijakan privasi Bahaya Tak Terlihat: data yang dikumpulkan, kuki, iklan pihak ketiga, dan hak kamu.", "Bagaimana kami memperlakukan data kamu di situs ini.", PRIVACY))
+    write("disclaimer.html", text_page("disclaimer.html", "Disclaimer", "Disclaimer Bahaya Tak Terlihat: konten edukasi umum, bukan pengganti nasihat medis atau profesional.", "Hal-hal yang perlu kamu ketahui sebelum memakai informasi di situs ini.", DISCLAIMER))
     write("404.html", page("404.html", "Halaman tidak ditemukan", "Halaman tidak ditemukan.", "",
           f'<div class="wrap"><div class="page-head" style="display:grid;gap:16px;justify-items:start">{halus_svg("co2", size=160)}<h1>Halaman ini menghilang</h1><p>Sepertinya ada Si Halus yang menyembunyikannya. Coba kembali ke beranda atau buka daftar artikel.</p><div class="btn-row"><a class="btn btn-primary" href="/">Ke beranda</a><a class="btn" href="/artikel/">Lihat artikel</a></div></div></div>', noindex=True)
           .replace('href="assets/', 'href="/assets/').replace('src="assets/', 'src="/assets/')
@@ -688,7 +708,7 @@ def main():
     # artefak pratinjau: beranda tanpa kerangka <html> (dibungkus otomatis saat publikasi)
     write("_preview_index.html", build_home(arts, full=False))
 
-    urls = ["", "artikel/", "video.html", "tentang.html", "kolaborasi.html", "kebijakan-privasi.html", "disclaimer.html"] + [f"artikel/{a['slug']}.html" for a in arts]
+    urls = ["", "artikel/", "video.html", "kantor.html", "tentang.html", "kolaborasi.html", "kebijakan-privasi.html", "disclaimer.html"] + [f"artikel/{a['slug']}.html" for a in arts]
     today = date.today().isoformat()
     sm = "".join(f"<url><loc>{SITE['url']}/{u}</loc><lastmod>{today}</lastmod></url>" for u in urls)
     write("sitemap.xml", f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sm}</urlset>\n')

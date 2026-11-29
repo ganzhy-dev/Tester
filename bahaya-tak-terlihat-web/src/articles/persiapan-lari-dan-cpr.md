@@ -31,18 +31,18 @@ Artinya, ada dua sisi yang sama-sama bisa kita kerjakan: menjaga diri sendiri, d
 
 Godaan terbesar pelari pemula adalah langsung mendaftar jarak yang jauh karena teman-teman juga ikut. Tidak apa-apa punya target besar, asalkan tubuh diberi waktu untuk beradaptasi. Tambah jarak atau durasi latihan sedikit demi sedikit setiap minggu, selingi dengan hari istirahat, dan jangan menambah jarak serta kecepatan pada minggu yang sama.
 
-Kalau lomba tinggal beberapa minggu dan latihan Anda belum cukup, memilih kategori yang lebih pendek adalah keputusan yang cerdas, bukan tanda kalah.
+Kalau lomba tinggal beberapa minggu dan latihan kamu belum cukup, memilih kategori yang lebih pendek adalah keputusan yang cerdas, bukan tanda kalah.
 
-### Kenali faktor risiko Anda
+### Kenali faktor risiko kamu
 
-Pemeriksaan kesehatan sebelum mulai berlatih intens sangat dianjurkan, terutama bila Anda:
+Pemeriksaan kesehatan sebelum mulai berlatih intens sangat dianjurkan, terutama bila kamu:
 
 - berusia 35 tahun ke atas dan baru mulai rutin berolahraga;
 - punya tekanan darah tinggi, diabetes, kolesterol tinggi, atau kebiasaan merokok;
 - punya anggota keluarga yang meninggal mendadak di usia muda atau punya penyakit jantung bawaan;
 - pernah merasakan nyeri dada, pingsan, atau berdebar tidak wajar saat berolahraga.
 
-Ceritakan rencana lari Anda kepada dokter. Dokter bisa menilai apakah perlu pemeriksaan tambahan seperti rekam jantung (EKG) atau uji latih jantung.
+Ceritakan rencana lari kamu kepada dokter. Dokter bisa menilai apakah perlu pemeriksaan tambahan seperti rekam jantung (EKG) atau uji latih jantung.
 
 ### Minum dengan cukup, tidak berlebihan
 
@@ -52,7 +52,7 @@ Di Indonesia, panas dan lembap menjadi tantangan tersendiri. Pilih jadwal latiha
 
 ### Jangan berlari saat sakit
 
-Kalau Anda sedang demam, flu berat, atau baru sembuh dari sakit, beri tubuh waktu pulih. Infeksi virus kadang bisa memengaruhi otot jantung, dan beban lari jarak jauh hanya menambah tekanan. Lintasan akan tetap ada di lomba berikutnya.
+Kalau kamu sedang demam, flu berat, atau baru sembuh dari sakit, beri tubuh waktu pulih. Infeksi virus kadang bisa memengaruhi otot jantung, dan beban lari jarak jauh hanya menambah tekanan. Lintasan akan tetap ada di lomba berikutnya.
 
 ## Saat berlari: dengarkan tubuh
 
@@ -64,9 +64,9 @@ Selama lomba, suasana ramai dan musik yang meriah membuat kita mudah lupa diri. 
 - jantung berdebar sangat cepat atau tidak teratur;
 - kram hebat yang tidak membaik.
 
-Setelah lomba, perhatikan juga warna urine. Urine yang berwarna cokelat gelap seperti teh pekat, disertai nyeri otot yang sangat hebat, bisa menjadi tanda kerusakan otot (rabdomiolisis). Kondisi ini perlu segera diperiksakan ke IGD.
+Setelah lomba, perhatikan juga warna urine. Urine yang berwarna cokelat gelap seperti teh pekat, disertai nyeri otot yang sangat hebat, bisa menjadi tanda kerusakan otot (dokter menyebutnya rabdomiolisis). Kondisi ini perlu segera diperiksakan ke IGD.
 
-## Kalau ada yang kolaps di dekat Anda
+## Kalau ada yang kolaps di dekat kamu
 
 Bagian ini berlaku tidak hanya di lomba lari, tetapi juga di rumah, kantor, atau tempat umum mana pun. CPR tangan saja (hands-only CPR) dirancang untuk orang awam yang melihat orang dewasa tiba-tiba kolaps.
 
@@ -83,7 +83,7 @@ Untuk bayi, anak, korban tenggelam, atau orang yang kolaps karena masalah pernap
 
 Lari itu menyehatkan jantung, memperbaiki suasana hati, dan mempertemukan kita dengan banyak teman baru. Persiapan yang baik membuat kita bisa menikmatinya lebih lama, bertahun-tahun ke depan.
 
-Minggu ini, coba luangkan sepuluh menit untuk menonton video pelatihan CPR tangan saja dari sumber resmi, lalu praktikkan gerakannya di bantal. Siapa tahu, suatu hari Anda yang berada paling dekat dengan seseorang yang membutuhkannya.
+Minggu ini, coba luangkan sepuluh menit untuk menonton video pelatihan CPR tangan saja dari sumber resmi, lalu praktikkan gerakannya di bantal. Siapa tahu, suatu hari kamu yang berada paling dekat dengan seseorang yang membutuhkannya.
 
 ## Rujukan
 

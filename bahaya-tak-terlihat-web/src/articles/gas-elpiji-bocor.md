@@ -21,7 +21,7 @@ Bu Sri memang tokoh rekaan, tetapi momen ragu di depan saklar itu sangat nyata. 
 
 Elpiji (LPG) yang kita pakai di rumah adalah campuran propana dan butana. Gas ini lebih berat daripada udara. Begitu keluar dari selang yang retak atau regulator yang longgar, ia tidak langsung naik dan hilang, tetapi turun, merayap di lantai, lalu mengumpul di sudut dapur, di kolong meja, atau di bawah lemari.
 
-Aslinya elpiji tidak berbau. Bau menyengat yang kita kenali itu sengaja ditambahkan oleh produsen supaya kebocoran cepat ketahuan. Jadi, kalau hidung Anda menangkap bau itu, percayai saja. Lebih baik repot karena salah duga daripada menyesal karena mengabaikannya.
+Aslinya elpiji tidak berbau. Bau menyengat yang kita kenali itu sengaja ditambahkan oleh produsen supaya kebocoran cepat ketahuan. Jadi, kalau hidung kamu menangkap bau itu, percayai saja. Lebih baik repot karena salah duga daripada menyesal karena mengabaikannya.
 
 Bahayanya muncul ketika gas yang menumpuk bertemu percikan api. Percikan itu tidak harus berupa api kompor. Saklar lampu yang ditekan, steker yang dicabut dari stopkontak, kipas angin yang dinyalakan, bahkan bel listrik bisa memercikkan bunga api kecil. Di ruangan yang penuh gas, percikan sekecil itu sudah cukup.
 
@@ -33,10 +33,10 @@ Begitu bau gas tercium, tahan dulu keinginan untuk "memastikan" dengan menyalaka
 
 1. **Jangan sentuh apa pun yang bisa memercik.** Biarkan saklar lampu seperti apa adanya, baik sedang menyala maupun mati. Jangan mencabut atau mencolokkan steker. Jangan menyalakan korek api atau kompor.
 2. **Buka pintu dan jendela selebar mungkin.** Karena elpiji turun ke bawah, membuka pintu yang menyentuh lantai sangat membantu gas mengalir keluar.
-3. **Lepaskan regulator dari tabung.** Putar tuas regulator ke posisi tertutup, lalu lepaskan dari katup tabung. Kalau tabung masih mendesis, pasang tutup pengaman (seal cap) bila ada.
-4. **Bawa tabung ke luar** ke tempat terbuka bila kondisinya aman dan Anda kuat mengangkatnya. Kalau ragu, tinggalkan saja dan keluar.
+3. **Lepaskan regulator dari tabung.** Putar tuas regulator ke posisi tertutup, lalu lepaskan dari katup tabung. Kalau tabung masih mendesis, pasang tutup pengamannya kalau ada.
+4. **Bawa tabung ke luar** ke tempat terbuka bila kondisinya aman dan kamu kuat mengangkatnya. Kalau ragu, tinggalkan saja dan keluar.
 5. **Ajak semua orang keluar rumah,** termasuk anak, orang tua, dan hewan peliharaan.
-6. **Minta bantuan dari luar rumah.** Hubungi Pertamina Call Center 135, pemadam kebakaran 113, atau nomor darurat 112. Menelepon sebaiknya dilakukan setelah Anda berada di luar, jauh dari area yang berbau gas.
+6. **Minta bantuan dari luar rumah.** Hubungi Pertamina Call Center 135, pemadam kebakaran 113, atau nomor darurat 112. Menelepon sebaiknya dilakukan setelah kamu berada di luar, jauh dari area yang berbau gas.
 
 Setelah itu, tunggu sampai bau benar-benar hilang. Jangan memasang ulang regulator dan selang yang sama sebelum diperiksa. Bagian yang bocor perlu diganti, bukan ditambal dengan lakban atau karet gelang.
 
@@ -62,13 +62,13 @@ Setelah selesai memasak, biasakan memutar tuas regulator ke posisi mati, terutam
 
 Ajak anak-anak menghafal tiga hal: cium bau gas, jangan sentuh saklar, panggil orang dewasa dan keluar. Anak sering lebih cepat mengingat aturan yang dijelaskan sambil praktik. Coba tunjukkan letak regulator dan tunjukkan cara memutar tuasnya, lalu biarkan mereka mencoba dengan pengawasan.
 
-Untuk dapur yang tertutup atau berada di apartemen, alat pendeteksi gas (gas detector) yang dipasang rendah di dekat lantai bisa menjadi tambahan yang menenangkan. Alat ini tidak menggantikan pemeriksaan rutin, tetapi membantu memberi peringatan lebih awal saat penghuni sedang tidur atau tidak berada di dapur.
+Untuk dapur yang tertutup atau berada di apartemen, alat pendeteksi gas yang dipasang rendah di dekat lantai bisa bikin lebih tenang. Alat ini tidak menggantikan pemeriksaan rutin, tetapi membantu memberi peringatan lebih awal saat penghuni sedang tidur atau tidak berada di dapur.
 
 ## Jangan panik, cukup berurutan
 
 Mencium bau gas memang membuat jantung berdebar. Wajar kalau reaksi pertama adalah ingin cepat-cepat melakukan sesuatu. Justru di situ kuncinya: tindakan yang benar adalah tindakan yang tidak memercikkan api. Diam dulu di depan saklar, buka jalan bagi gas untuk keluar, lepaskan regulator, lalu keluar rumah.
 
-Kalau hari ini Anda sempat membaca sampai sini, coba luangkan lima menit nanti sore untuk melihat selang di dapur Anda. Siapa tahu selang itu sudah minta pensiun. Kebiasaan kecil seperti ini yang membuat bahaya tak terlihat menjadi terlihat, dan dapur kembali jadi tempat yang menyenangkan untuk memasak.
+Kalau hari ini kamu sempat membaca sampai sini, coba luangkan lima menit nanti sore untuk melihat selang di dapur kamu. Siapa tahu selang itu sudah minta pensiun. Kebiasaan kecil seperti ini yang membuat bahaya tak terlihat menjadi terlihat, dan dapur kembali jadi tempat yang menyenangkan untuk memasak.
 
 ## Rujukan
 
