@@ -1535,3 +1535,362 @@ function start() {
   setTimeout(() => { const a = pick(AGENTS.filter((x) => x.state !== "sleep")); if (a && ev && ev.pool.length) say(a, ev.pool[0], 5); }, 2500);
 })();
 </script>
+<script>
+/* =================================================================== KANTOR v3: lebih banyak obrolan, lihat jendela, bengong */
+(() => {
+  const S = (txt) => txt.trim().split("\n").map((l) => l.trim()).filter(Boolean).map((l) => l.split("|").map((x, i) => [i % 2 ? "B" : "A", x.trim()]));
+  const L = (txt) => txt.trim().split("\n").map((l) => l.trim()).filter(Boolean);
+
+  CHATS.kerja.push(...S(`
+{B}, font judul ini kebesaran nggak?|Dikit. Turunin dua poin aja|Oke, langsung lega lihatnya
+Tadi aku baca komen, ada yang langsung cek regulator|Serius? Senang banget dengarnya|Itu alasan kita kerja, ya
+{B}, file final namanya apa?|final-banget-revisi-3|Hahaha, klasik
+Ada yang lihat stabilo kuningku?|Dipinjam Kopi tadi|Kucing kok pinjam stabilo
+Thumbnail versi A atau B?|B, ekspresinya lebih lucu|Sip, B menang
+{B}, kamu udah makan belum?|Belum, nanggung|Nanggung terus, nanti maag
+Aku nemu data baru dari WHO|Cocok sama naskah kita?|Cocok, malah makin kuat
+Musik latarnya kepelanan nggak?|Naikin dikit, tapi jangan nutup suara|Siap, aku atur lagi
+Si Halus versi kucing, gimana?|Lucu! Tapi Kopi bisa cemburu|Hahaha, kita tanya Kopi dulu
+{B}, warna lime ini terlalu nyala?|Pas kok, itu ciri kita|Oke, aman
+Hook-nya kepanjangan, potong yuk|Ambil kalimat keduanya aja|Iya, langsung nendang
+Aku coba baca naskah ini keras-keras|Gimana?|Lidahku keseleo di kata ketiga
+{B}, bisa cek ejaan sebentar?|Bisa. Kirim aja|Makasih, kamu penyelamat
+Laptopku panas banget|Jangan ditaruh di pangkuan|Iya, pindah ke meja dulu
+Kita butuh contoh yang lebih dekat sama ibu-ibu|Dapur, pasar, antar anak sekolah|Nah, itu dia
+Komen paling lucu hari ini apa?|"Si Halus jangan galak-galak"|Hahaha, dia kan baik
+{B}, deadline-nya Jumat, kan?|Kamis sore, biar Jumat santai|Setuju, Jumat buat rapihin
+Kursiku bunyi terus kalau goyang|Minta Mbak Rani ganti|Nanti aja, sudah sayang
+Aku bikin daftar ide episode baru|Ada berapa?|Tiga puluh. Yang bagus lima
+{B}, kopi kamu tumpah tuh|Waduh! Kertas naskahku|Untung bukan ke laptop
+Transisi ini kebanyakan efek nggak?|Iya, pilih satu aja|Sederhana malah enak dilihat
+Aku tes video di HP lamaku|Lancar?|Lancar, teksnya juga kebaca
+{B}, kamu tim dark mode?|Selalu. Mata lebih adem|Aku tim terang, biar semangat
+Kita perlu stok stiker lucu lagi|Bima lagi gambar set baru|Asyik, nggak sabar
+Barusan ada yang DM minta tips gas bocor|Kasih link artikelnya|Udah, dia bilang makasih
+{B}, istirahat lima menit yuk|Ayo, mataku udah perih|Lihat yang hijau-hijau dulu
+Naskahku kepanjangan 40 detik|Buang bagian yang ngulang|Oh iya, ada yang dobel
+Ada ide judul yang nggak bikin takut?|"Tenang, gampang kok"|Itu udah jadi slogan kita
+{B}, printer macet lagi|Tarik pelan, jangan dipaksa|Keluar! Kamu jago
+Video ini enak ditonton tanpa suara?|Belum, teksnya kurang|Oke, aku tambah takarir
+Aku lagi belajar animasi baru|Yang kayak gimana?|Si Halus bisa kedip-kedip
+{B}, rapat jam berapa?|Jam dua, cuma lima belas menit|Mantap, rapat singkat terbaik
+Ada yang bawa charger tipe C?|Ada, tapi jangan dicas di kasur ya|Hahaha, aku udah tobat
+Kalimat ini terlalu kaku nggak?|Kayak surat resmi|Oke, aku bikin santai
+{B}, kamu dengar bunyi aneh?|Itu perutku|Hahaha, makan dulu sana
+Kita bikin seri anak sekolah yuk|Tas berat, jalan ke sekolah|Ide bagus, catat
+Cover ini butuh senyum lebih lebar|Si Halus atau orangnya?|Dua-duanya, biar hangat
+{B}, aku butuh pendapat jujur|Siap, aku jujur|Ini lucu atau garing?
+Hari ini kerjaan lancar banget|Jangan ngomong gitu, nanti error|Hahaha, ketuk meja tiga kali
+Klien suka hasil kemarin|Serius? Kabar terbaik hari ini|Traktiran dong
+`));
+
+  CHATS.santai.push(...S(`
+{B}, kamu tim nasi goreng atau mi goreng?|Mi goreng pakai telur setengah matang|Selera kamu bagus
+Tadi lihat kucing tetangga pakai baju|Lucu banget pasti|Kopi harus punya juga
+Nonton apa semalam?|Drama Korea, nangis tiga kali|Cuma tiga? Hebat
+{B}, kamu pernah naik kereta malam?|Pernah, ke Jogja|Enak ya, bangun udah sampai
+Mau mi instan nggak?|Mau, rebus atau goreng?|Goreng, pakai sawi
+Aku mau belajar masak rendang|Siap-siap delapan jam|Kalau gitu aku beli aja
+Libur panjang mau ke mana?|Pulang kampung, kangen ibu|Salam buat ibu, ya
+{B}, kamu suka hujan?|Suka, asal di dalam rumah|Sambil minum teh hangat
+Tebak aku beli apa tadi|Tanaman lagi?|Kok tahu? Monstera kecil
+Karaoke yuk nanti malam|Aku cuma bisa satu lagu|Satu lagu diulang lima kali
+{B}, martabak manis rasa apa?|Cokelat keju, selalu|Klasik tapi juara
+Aku lagi belajar main gitar|Udah bisa lagu apa?|Baru kunci C, hehe
+Kamu tim pantai atau gunung?|Pantai, biar santai|Aku gunung, biar adem
+{B}, besok bangun jam berapa?|Jam enam, mau jogging|Wah rajin, aku jam delapan
+Lagu ini bikin nostalgia|Zaman SMP banget|Masa-masa pakai HP lipat
+Ada yang mau es teh?|Aku! Gula sedikit ya|Siap, bos
+{B}, kamu pernah lihat bintang jatuh?|Pernah, waktu kemah|Kamu minta apa?
+Main board game yuk|Ular tangga atau monopoli?|Monopoli, biar seru berantem
+Hari Minggu mau masak bareng?|Boleh! Bikin bakso|Aku bagian makan, ya
+{B}, kucingmu di rumah apa kabar?|Lagi galak, minta makan terus|Mirip Kopi berarti
+Film horor nanti malam?|Asal lampu tetap nyala|Deal
+Aku nemu warung bakso enak|Di mana? Kasih tahu|Dekat stasiun, kuahnya juara
+{B}, kamu masih nabung buat liburan?|Masih, celengan ayam|Jangan dipecah dulu
+Siapa yang habisin keripikku?|Bukan aku…|Ada remah di bajumu
+Lihat deh, langit sore cantik banget|Oranye ungu gitu|Foto dulu buat wallpaper
+{B}, kamu suka pedas?|Level lima, aman|Aku level satu udah keringetan
+Aku pengin punya kebun kecil|Tanam cabai sama tomat|Biar hemat belanja
+Kangen jajanan SD nggak?|Cilok sama es lilin|Murah meriah bahagia
+{B}, besok pakai baju warna apa?|Hijau, biar kompak|Oke, kita kembaran
+Tadi ketemu teman lama di jalan|Ngobrol lama?|Sejam, sampai lupa belanja
+Mau jalan sore keliling taman?|Ayo, sambil beli es krim|Sempurna
+{B}, kamu tidur siang hari ini?|Lima belas menit, segar banget|Tidur siang memang ajaib
+Aku lagi baca novel seru|Genre apa?|Misteri, tiap bab bikin penasaran
+Kita bikin grup masak, yuk|Namanya "Dapur Aman"|Hahaha, tetap K3 ya
+Sudah minum air hari ini?|Baru dua gelas|Kurang, ayo tambah
+`));
+
+  CHATS.malam.push(...S(`
+{B}, lampu kota bagus banget malam ini|Kayak bintang di bawah|Kerja jadi adem
+Ngantuk nggak?|Dikit. Kopi keempat|Ganti teh hangat aja
+{B}, kamu dengar suara hujan?|Iya, gerimis|Enak buat fokus
+Render masih jalan?|Delapan puluh persen|Sabar, sebentar lagi
+Aku bawa roti bakar|Rasa apa?|Cokelat kacang, ambil satu
+{B}, jangan lupa istirahat mata|Dua puluh detik lihat jauh|Oke, lihat lampu kota
+Komen malam ini lucu-lucu|Orang begadang memang kreatif|Hahaha, kayak kita
+Tim pagi udah tidur semua?|Udah, lampu kamar mati|Kita jaga kantor ya
+{B}, kamu kuat begadang?|Asal ada musik|Putar lagu santai
+Malam ini sepi banget|Cuma AC sama keyboard|Kayak film detektif
+Kopi masih melek?|Dia lagi patroli|Satpam paling lucu
+{B}, aku lapar lagi|Mi instan di pantry|Ayo, sekalian bikin dua
+Catatan serah terima udah?|Tinggal satu poin|Aku bantu tulis
+Bulan purnama, lihat deh|Gede banget|Foto, kirim ke grup
+{B}, nanti pulang hati-hati|Iya, jalan masih basah|Pelan-pelan aja
+Lagu ini cocok buat malam|Jazz pelan gitu|Bikin kerja nggak buru-buru
+Aku hampir ketiduran tadi|Cuci muka dulu|Ide bagus, segar lagi
+Upload jam tujuh tadi rame|Komennya ratusan|Mantap, besok lanjut
+{B}, kamu pernah lihat matahari terbit dari sini?|Sekali, habis lembur|Cantik, tapi jangan sering
+Sebentar lagi subuh|Waktunya rapihin meja|Siap, besok tim pagi tinggal gas
+`));
+
+  CHATS.olahraga.push(...S(`
+{B}, pemanasan dulu ya|Siap, putar pergelangan|Biar nggak keseleo
+Treadmill sebelah kosong?|Kosong, pakai aja|Makasih!
+Satu set lagi, kuat?|Kuat! Tapi pelan|Teknik dulu, baru berat
+{B}, minum dulu|Botolku ketinggalan|Pakai gelas di dispenser
+Skor badminton berapa?|Sembilan belas, dua puluh|Satu poin lagi!
+Lututku agak pegal|Istirahat dulu, jangan dipaksa|Iya, stretching aja
+{B}, napasnya teratur|Tarik dua, buang dua|Nah, gitu
+Besok lari pagi bareng?|Jam enam di taman|Siap, jangan telat
+Sepatu baru nih|Empuk?|Banget, kaki senang
+{B}, tadi berapa kilo?|Tiga kilo, santai|Konsisten lebih penting
+Pendinginan dulu ya|Jalan pelan lima menit|Badan jadi enak
+Siapa juara minggu ini?|Belum ada, kita seri terus|Minggu depan penentuan
+`));
+
+  MOOD_KERJA.push(...L(`
+Sebentar, ide datang
+Ketik, hapus, ketik lagi
+Ini kurang satu kata
+Kayaknya perlu kopi lagi
+Wah, ternyata gampang
+Semangat, tinggal sedikit
+Kerja dulu, rebahan nanti
+Kok lagunya pas banget
+Hmm, coba dari sudut lain
+Akhirnya beres juga
+Bentar, simpan dulu
+Rapihin folder dulu, ah
+Tulisanku makin rapi
+Lima menit lagi istirahat
+Mataku butuh hijau-hijau
+Ini lucu, pasti disukai
+Aku suka hasil ini
+Jangan lupa minum air
+Fokus, fokus, fokus
+Wah, udah sore aja
+Satu tugas, satu senyum
+Coba lihat dari jauh
+Nah, warnanya pas
+Ini butuh sentuhan kecil
+Kalimat pendek lebih enak
+Kerja bareng memang seru
+Aku catat dulu idenya
+Kursi ini nyaman banget
+Musik santai, kerja lancar
+Pelan-pelan asal beres
+Siapa yang taruh permen di sini?
+Ide bagus datang pas lagi diam
+Huft, akhirnya ketemu
+Ada yang lihat pensilku?
+Hari ini produktif banget
+Lanjut ke tugas berikutnya
+Biar kecil, tetap rapi
+Senyum dulu sebelum kirim
+Sudah dicek dua kali
+Hampir lupa makan
+`));
+
+  MOOD_SANTAI.push(...L(`
+Enaknya santai begini
+Kaki diselonjorin dulu
+Siapa mau camilan?
+Ngobrol ngalor-ngidul enak juga
+Besok libur nggak, sih?
+Mau tidur siang sebentar
+Lagu ini enak banget
+Lihat deh, langit cantik
+Kangen masakan ibu
+Mi instan paling nikmat malam-malam
+Kopi lagi bobo, gemas
+Pengin jalan-jalan ke pantai
+Hari ini capek tapi senang
+Tertawa dulu, biar awet muda
+Aku nemu meme lucu
+Ada yang punya cokelat?
+Main game sebentar, ah
+Rebahan adalah hobi
+Duduk di sini adem banget
+Bau hujan paling enak
+Siapa yang pegang remot?
+Film apa malam ini?
+Aku pengin belajar melukis
+Teh hangat, hati hangat
+Aku kalah lagi main ular tangga
+Hari Minggu, masak bareng yuk
+Kucing tetangga lewat lagi
+Gitar siapa ini? Pinjam ya
+Lampu taman mulai nyala
+Nyanyi dulu biar lega
+Kipas angin paling setia
+Kursi pijat kapan dibeli?
+Bulan sabit lucu banget
+Aku mau tidur cepat malam ini
+Tadi makan apa, ya? Lupa
+Lagi baca komik lama
+Pengin naik sepeda keliling kota
+Senja hari ini oranye banget
+Santai dulu, besok gas lagi
+Bahagia itu sederhana
+`));
+
+  VIBES.pagi.push(...L(`Udara pagi segar banget
+Sarapan bubur, kenyang
+Pagi-pagi udah ada matahari
+Burung di luar ribut banget
+Semangat pagi, tim!
+Kopi pagi paling nikmat
+Jalanan masih sepi tadi
+Bangun pagi, pikiran jernih`));
+  VIBES.siang.push(...L(`Panas banget di luar
+Es kelapa enak nih
+Siang-siang enaknya ngadem
+Makan siang di mana, ya?
+Matahari terik, untung di dalam
+Ngantuk habis makan, normal kok
+Satu jam lagi rehat
+Bayangan gedung pendek banget`));
+  VIBES.sore.push(...L(`Langit mulai oranye
+Gorengan sore, siapa mau?
+Angin sore adem banget
+Jalanan mulai macet tuh
+Sore yang tenang
+Teh manis sore hari
+Bentar lagi jam pulang
+Sinar sore bikin kantor hangat`));
+  VIBES.malam.push(...L(`Lampu kota mulai nyala
+Malam yang tenang
+Bintang kelihatan sedikit
+Angin malam sejuk
+Kota nggak pernah tidur
+Bulan cerah malam ini
+Suara jangkrik dari taman
+Mi rebus malam-malam, nikmat`));
+
+  /* ---------- lihat ke luar jendela & bengong */
+  const WINDOW = L(`
+Langitnya biru banget
+Awannya kayak kapas
+Ada pesawat lewat
+Bianglala muter pelan
+Gedung-gedung itu rapi ya
+Kalau hujan, kotanya jadi abu-abu cantik
+Lihat jauh dulu, mata istirahat
+Burung terbang berkelompok
+Matahari silau, hehe
+Itu Marina Bay, cantik
+Pengin naik bianglala itu
+Lautnya kelihatan tenang
+Ada kapal kecil di sana
+Kota ramai, aku tenang di sini
+Awan itu bentuknya kayak Si Halus
+Siapa yang tinggal di gedung itu, ya?
+Lampu gedung mulai nyala
+Langit sore juara
+Pohon-pohon di taman hijau banget
+Angin di luar kencang kayaknya
+Dua puluh detik lihat jauh, beres
+Hmm, pengin jalan-jalan
+Kalau malam, lampunya kayak bintang
+Pemandangan gratis terbaik
+Jalan raya kayak semut berbaris
+Aku suka jendela besar ini
+Langit cerah, hati cerah
+Ada pelangi tipis di sana!
+Gedung itu kayak tumpukan buku
+Mau foto ah, buat story
+Cuaca bagus buat jemur baju
+Kapan ya terakhir ke pantai?
+Pikiran jadi lega lihat langit
+Jauh di sana ada hujan
+Lihat ke luar bikin ide muncul
+Bianglala itu kalau malam berwarna
+Pemandangan ini bikin betah
+Aku hitung awan, ada tujuh
+Sinar matahari masuk hangat
+Luar biasa, kota ini
+`);
+  const BENGONG = L(`
+…
+Hmm…
+Tadi mau ngapain, ya?
+Bengong dulu sebentar
+Mikirin makan siang
+Kayaknya aku lupa sesuatu
+Pikiranku lagi jalan-jalan
+Ngelamun dikit, boleh kan
+Kalau punya kucing dua, lucu ya
+Nanti malam makan apa, ya
+Lagu tadi nyangkut di kepala
+Kenapa langit biru, ya?
+Lagi ngecas otak
+Hah? Oh, iya, iya
+Mau liburan ke mana tahun depan
+Ingat jaman sekolah dulu
+Kucingku di rumah lagi apa, ya
+Otak lagi loading…
+Diam bentar, biar segar
+Pengin martabak
+Mikir ide, tapi kok kosong
+Kayaknya enak tidur siang
+Lagi nunggu ilham datang
+Mata kedip-kedip, lagi mikir
+Aku tadi minum kopi belum, ya?
+Kalau aku jadi kucing, enak juga
+Sebentar, lagi melamun
+Ngitung lampu di plafon
+Bosan dikit, wajar kok
+Bayangin lagi di pantai
+Hmm, besok pakai baju apa
+Ada yang tahu sekarang hari apa?
+Lagi menikmati diam
+Jari ketuk-ketuk meja
+Kayaknya aku butuh camilan
+Pikiran kosong, hati tenang
+Dengar AC berdesir
+Aku pengin belajar hal baru
+Diam itu juga istirahat
+Oke, lanjut lagi
+`);
+  const WIN = [
+    { x: 243, y: 112, ax: 243, ay: H1, face: "up" },
+    { x: 318, y: 112, ax: 318, ay: H1, face: "up" },
+    { x: 393, y: 112, ax: 393, ay: H1, face: "up" },
+  ];
+  let nextIdle = 6;
+  const baseU = update;
+  update = function (dt) {
+    baseU(dt);
+    if (now < nextIdle) return;
+    nextIdle = now + rnd(6, 12);
+    const free = AGENTS.filter((a) => a.state === "work" && a.phase === "kerja" && !a.event && !a.bubble);
+    const a = pick(free); if (!a) return;
+    if (Math.random() < 0.45) {
+      const spot = WIN.find((w) => !AGENTS.some((o) => o.at === w || (o.next && o.next.dest === w && o.state === "walk")));
+      if (!spot) return;
+      goTo(a, spot, "lihat ke luar jendela", WINDOW, { stay: rnd(7, 12) });
+    } else {
+      say(a, pick(BENGONG), 3.6); a.doing = "bengong sebentar"; a.timer = Math.max(a.timer, 6);
+      if (typeof emote === "function") emote(a.x, a.y - 50, pick(["💭", "😶", "🫠", "☁️"]));
+      setTimeout(() => { if (a.doing === "bengong sebentar") a.doing = "kerja di mejanya"; }, 6000);
+    }
+  };
+  // santai di apartemen kadang ikut melamun
+  setInterval(() => {
+    const a = pick(AGENTS.filter((x) => x.state === "lounge" && !x.bubble && !x.event));
+    if (a) { say(a, pick([...BENGONG, ...WINDOW.slice(0, 10)]), 3.4); }
+  }, 9000);
+})();
+</script>
