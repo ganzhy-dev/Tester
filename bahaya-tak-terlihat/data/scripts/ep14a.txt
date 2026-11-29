@@ -1,15 +1,15 @@
 [HOOK]
 Rara: Haus banget! Eh, ada botol air di kolong kursi!
 [MAIN]
-Bimo: Ra, jangan! Itu bukan air!
-Rara: Bening gini, masa bukan air?
-Bimo: Itu air aki motorku. Biar praktis, aku pindahin ke botol bekas.
-Nayla: Itu Si Halus Botol Nyaru, Bim. Bahaya yang nyamar jadi air.
-Nayla: Simpan cairan kimia di botol aslinya. Jangan dipindah ke botol minum, sebersih apa pun botolnya.
-Bimo: Tapi aku kan hafal isinya.
-Nayla: Kamu hafal, Rara nggak. Anak kecil apalagi, mereka belum bisa baca label.
-Rara: Bim, yang di dapur sama di kamar mandi itu punyamu juga?
-Bimo: Eh, iya. Tapi aku lupa isinya apa aja.
+Bimo: Jangan! Itu bukan air!
+Rara: Bening gini? Masa bukan air?
+Bimo: Air aki motorku. Biar praktis, aku pindahin ke botol bekas.
+Nayla: Pelan-pelan dulu. Ini Si Halus Botol Nyaru, bahaya yang nyamar jadi air.
+Nayla: Cairan kimia simpan di botol aslinya. Jangan dipindah ke botol minum, sebersih apa pun botolnya.
+Bimo: Santai, aku kan hafal isinya.
+Nayla: Kamu hafal. Yang barusan mau minum, nggak. Anak kecil apalagi, belum bisa baca label.
+Rara: Eh, yang di dapur sama kamar mandi punyamu juga?!
+Bimo: Iya. Isinya apa aja, aku lupa.
 Nayla: Oke. Misi baru, sisir semua sudut kos.
 [CTA]
 Part 2 jam 19.00 👀

@@ -33,7 +33,7 @@ Sitkom K3 bersambung @bahayatakterlihat. Lima penghuni kos jadi satu "tim" yang 
 - **Peran tim:** "skill"-nya ilmu. Pemberi tips utama, jelas dan nggak menggurui.
 - **Sifat:** berhijab, teliti, sabar, suka bikin label dan daftar. Kadang gemas sama Bimo, tapi nggak pernah ngomel panjang.
 - **Cara ngomong:** kalimat rapi, langkah demi langkah, sering membuka dengan "Stop" atau "Sekarang".
-- **Kalimat khas:** "Bimo, stop!" · "Itu dia." · "Nggak harus beres sehari." · "Tulis ___ di komen."
+- **Kalimat khas:** "Pelan-pelan dulu." · "Itu dia." · "Nggak harus beres sehari." · "Tulis ___ di komen."
 - **Visual/HUD:** hijab pastel, buku catatan kecil, ikon bintang/sihir saat kasih tips.
 - **Warna subtitle:** ungu.
 - **Suara CapCut:** cewek lembut, jelas, tempo normal (1,0×).
