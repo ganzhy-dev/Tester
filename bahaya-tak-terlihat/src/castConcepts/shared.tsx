@@ -112,7 +112,10 @@ const Swatch: React.FC<{ colors: string[] }> = ({ colors }) => (
   </div>
 );
 
-export const ConceptLineup: React.FC<{ code: string; title: string; tagline: string; members: Member[]; silhouette?: boolean }> = ({ code, title, tagline, members, silhouette = false }) => {
+export type PalOverride = Partial<Record<MemberId, { main: string; acc: string; skin?: string }>>;
+
+export const ConceptLineup: React.FC<{ code: string; title: string; tagline: string; members: Member[]; silhouette?: boolean; pal?: PalOverride }> = ({ code, title, tagline, members, silhouette = false, pal = {} }) => {
+  const P = (id: MemberId) => ({ ...PAL[id], skin: SKIN, ...pal[id] });
   // baris 1 = tank, marksman, mage; baris 2 = assassin, support, Si Halus
   const slots: { m: Member | null; x: number; y: number }[] = [...members, null].map((m, i) => ({ m, x: COLS[i % 3], y: ROWS[Math.floor(i / 3)] }));
   return (
@@ -126,7 +129,7 @@ export const ConceptLineup: React.FC<{ code: string; title: string; tagline: str
       </div>
       {slots.map((s, i) =>
         s.m ? (
-          <Slot key={i} x={s.x} y={s.y} n={i + 1} sil={silhouette} color={PAL[s.m.id].main} name={s.m.name} role={s.m.role} icon={s.m.icon}>
+          <Slot key={i} x={s.x} y={s.y} n={i + 1} sil={silhouette} color={P(s.m.id).main} name={s.m.name} role={s.m.role} icon={s.m.icon}>
             <svg width={SW} height={SH} viewBox="-8 -10 316 462" style={{ overflow: "visible" }}>
               {s.m.art}
             </svg>
@@ -143,7 +146,7 @@ export const ConceptLineup: React.FC<{ code: string; title: string; tagline: str
         <div style={{ position: "absolute", left: 60, right: 60, top: 1648, display: "flex", justifyContent: "space-between", alignItems: "center", background: "#FFF6EC", border: `7px solid ${INK}`, borderRadius: 28, padding: "20px 26px" }}>
           {members.map((m) => (
             <div key={m.id} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6 }}>
-              <Swatch colors={[PAL[m.id].main, PAL[m.id].acc, SKIN]} />
+              <Swatch colors={[P(m.id).main, P(m.id).acc, P(m.id).skin]} />
               <div style={{ fontFamily: BODY, fontWeight: 800, fontSize: 22, color: INK }}>{m.name.replace("BANG ", "").replace("MBAK ", "")}</div>
             </div>
           ))}
