@@ -301,7 +301,7 @@ export const HandleTag: React.FC<{ ep: string }> = ({ ep }) => (
     }}
   >
     <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "8px 22px", borderRadius: 999, background: "rgba(0,0,0,0.35)", border: `3px solid ${C.lime}` }}>
-      <span style={{ fontSize: 34 }}>👁️</span>@bahayataktelihat
+      <span style={{ fontSize: 34 }}>👁️</span>@bahayatakterlihat
     </div>
     <div style={{ padding: "8px 22px", borderRadius: 999, background: C.lime, color: C.ink, border: `3px solid ${C.ink}` }}>{ep}</div>
   </div>

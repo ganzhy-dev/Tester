@@ -1,7 +1,7 @@
 import { loadFont } from "@remotion/fonts";
 import { Easing, staticFile } from "remotion";
 
-/** Identitas visual @bahayataktelihat */
+/** Identitas visual @bahayatakterlihat */
 export const C = {
   bg1: "#1A1030",
   bg2: "#2E1A57",

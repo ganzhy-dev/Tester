@@ -211,7 +211,7 @@ export const EndCard: React.FC<{ revealAt: number; ep?: number; ctaAt?: number; 
             scale: String(pulse),
           }}
         >
-          FOLLOW @bahayataktelihat
+          FOLLOW @bahayatakterlihat
         </div>
       </div>
     </AbsoluteFill>
