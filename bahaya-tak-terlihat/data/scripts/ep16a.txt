@@ -1,0 +1,14 @@
+[HOOK]
+Rara: Misi farming salad! Eh, sayurnya belum dicuci?!
+[MAIN]
+Bimo: Santai. Udah aku celup sekali di baskom. Item sehat, nggak mungkin jahat.
+Nayla: Pelan-pelan dulu. Ada artis yang cerita, kena virus dan parasit amuba. Dia curiga dari salad mentah.
+Rara: Lho, bukannya salad itu sehat?!
+Nayla: Sayurnya nggak salah. Kuncinya di kebersihan.
+Nayla: Amuba nularnya lewat kotoran yang nggak sengaja ikut masuk ke mulut.
+Bimo: Kotoran?! Sayurnya hijau kinclong gini.
+Nayla: Dari tanah atau pupuk kotoran yang nempel. Air cucian kotor. Tangan yang nyiapin.
+Bimo: Santai, yang penting seger. Es batunya beli di pinggir jalan.
+Nayla: Itu dia. Si Halus-nya bisa ikut di es batu juga.
+[CTA]
+Part 2 jam 19.00 👀

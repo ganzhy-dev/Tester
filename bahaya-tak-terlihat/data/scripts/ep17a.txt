@@ -1,0 +1,14 @@
+[HOOK]
+Bimo: Minggu depan ikut lomba lari. Latihan jam dua belas siang, biar kuat!
+[MAIN]
+Gara: Tahan. Jam segitu matahari lagi galak.
+Rara: Jam tujuh pagi aja udah kerasa kayak siang!
+Gara: BMKG nyaranin kurangi kegiatan luar jam sepuluh pagi sampai empat sore waktu cuaca panas.
+Bimo: Santai. Skill full speed. Langsung lari jauh!
+Gara: Badan butuh satu sampai dua minggu buat terbiasa sama panas. Lari santai dulu, yang masih bisa sambil ngobrol.
+Rara: Eh, tahun ini ada pelari yang kolaps di beberapa lomba, kan?
+Gara: Iya. Penyebab pastinya belum diumumkan.
+Bimo: Bentar doang, kok. Aku keluar dulu.
+Rara: Eh, udah balik? Kok jalannya oleng? Ngomongnya ngelantur!
+[CTA]
+Part 2 jam 19.00 👀

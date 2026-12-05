@@ -1,0 +1,13 @@
+[HOOK]
+Bimo: Powerbank gembung, bau kimia, di atas kasur!
+[MAIN]
+Gara: Kalau udah berasap atau terbakar, jangan dipegang. Ini bukan tugas tank.
+Nayla: Jangan dipadamin sendiri. Keluarkan semua orang, tutup pintu kalau sempat. Telepon pemadam, seratus tiga belas.
+Nayla: Menggembung, panas nggak wajar, mendesis, bau kimia? Pensiunkan. Buang ke sampah elektronik, bukan tong sampah biasa.
+Nayla: Sekarang, cas di permukaan keras. Meja atau lantai keramik.
+Gara: Jangan dicas waktu tidur atau ditinggal pergi. Udah penuh, cabut.
+Nayla: Pakai pengecas bawaan. Powerbank pilih yang labelnya jelas, ada nomor SNI.
+Bimo: Item legendarisku pensiun dulu.
+Gara: Nah. Buff tidur tenang aktif.
+[CTA]
+Nayla: HP kamu malam ini dicas di mana? Tulis PINDAH di komen.

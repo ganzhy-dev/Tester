@@ -1,0 +1,14 @@
+[HOOK]
+Rara: Es batu asal beli, sayur cuma dicelup!
+[MAIN]
+Nayla: WHO bilang, sekitar enam ratus juta orang sakit tiap tahun karena makanan tercemar.
+Nayla: Cuci tangan pakai sabun dua puluh detik.
+Nayla: Sayur dan buah, cuci di air mengalir sambil digosok.
+Nayla: Talenan bahan mentah sama matang, pisahin.
+Mbak Sasa: Salad atau potongan buah, habisin sebelum dua jam di suhu ruang, ya.
+Mbak Sasa: Es batu yang nggak jelas asalnya, hindari dulu.
+Rara: Kalau udah keburu sakit perut?
+Mbak Sasa: Diare berdarah, demam, perut nyeri banget, atau tiga hari nggak membaik, ke dokter, ya.
+Rara: Es pinggir jalan out. Misi farming salad, lanjut!
+[CTA]
+Nayla: Udah cuci sayur di air mengalir? Tulis SALAD BERSIH di komen.

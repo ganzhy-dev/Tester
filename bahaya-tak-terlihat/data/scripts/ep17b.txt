@@ -1,0 +1,15 @@
+[HOOK]
+Rara: Pulang lari, jalannya oleng, ngomongnya ngelantur!
+[MAIN]
+Mbak Sasa: Bingung dan ngelantur itu tanda sengatan panas. Ini darurat, ya.
+Mbak Sasa: Satu orang telepon seratus sembilan belas. Kita dinginkan dia di tempat.
+Rara: Aku yang telepon!
+Gara: Es sama handuk basah dingin, Abang yang bawa.
+Mbak Sasa: Tempel di leher, ketiak, selangkangan, lalu kipasi. Dinginkan dulu, baru dibawa.
+Rara: Kasih minum biar cepat seger?
+Mbak Sasa: Kalau dia nggak sadar, jangan dikasih minum, ya.
+Mbak Sasa: Kalau cuma lemas, pusing, banyak keringat, itu kelelahan panas. Berteduh, minum, istirahat.
+Rara: Lombanya tetap, latihannya pindah pagi!
+Gara: Nah. Buff lari pagi aktif.
+[CTA]
+Mbak Sasa: Besok kamu lari jam berapa? Tulis LARI PAGI di komen.

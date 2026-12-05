@@ -1,0 +1,14 @@
+[HOOK]
+Rara: Nenek datang besok, kamar mandi kos masih licin!
+[MAIN]
+Gara: Tenang, ini tugas tank. Kebanyakan jatuh itu bisa dicegah.
+Gara: Keset antilicin sama pegangan dinding, biar Abang yang pasang.
+Mbak Sasa: Nyalain lampu kecil buat malam, ya. Kabel sama barang di jalur jalan, singkirin.
+Mbak Sasa: Satu lagi, sandal karet yang nggak licin.
+Rara: Nenek suka pusing kalau habis berdiri.
+Mbak Sasa: Kalau mulai sering pusing waktu berdiri, ajak periksa ke dokter, ya. Biayanya cuma ratusan ribu.
+Gara: Biar tetap bisa jalan sendiri lebih lama.
+Rara: Dulu nenek yang megangin tanganku waktu belajar jalan. Sekarang giliranku.
+Gara: Nah. Buff antilicin aktif.
+[CTA]
+Mbak Sasa: Rumah siapa yang paling perlu pegangan? Tulis PEGANGAN di komen.

@@ -1,0 +1,14 @@
+[HOOK]
+Rara: Misi scroll sampai ngantuk, HP dicas di bawah bantal!
+[MAIN]
+Bimo: Santai. Powerbank-ku juga dicas di kasur, pakai pengecas nemu di laci.
+Nayla: Pelan-pelan dulu. Baterai HP itu litium.
+Nayla: Kalau panasnya kejebak di kasur, bantal, atau selimut, suhunya bisa terus naik sampai nyala.
+Rara: Sampai nyala?! Ini kan cuma HP!
+Nayla: Tahun ini ada kebakaran rumah di Palangka Raya, Mojokerto, dan Depok. Diduga dari HP atau powerbank yang dicas di kasur.
+Bimo: Wih. Tapi powerbank-ku kuat. Pernah jatuh juga masih nyala.
+Nayla: Itu dia. Pernah jatuh, pengecas nggak cocok, dua-duanya bikin makin bahaya.
+Rara: Eh, bantalku kok anget? Ada bau kimia!
+Bimo: Lho, powerbank-ku kok gembung?
+[CTA]
+Part 2 jam 19.00 👀
